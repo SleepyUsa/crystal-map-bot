@@ -1,0 +1,310 @@
+"""Игровая логика Crystal Map: чистая логика без Telegram + JSON-хранилище."""
+from __future__ import annotations
+
+import json
+import os
+import random
+import time
+from typing import Any
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_FILE = os.getenv("DATA_FILE") or os.path.join(BASE_DIR, "data", "players.json")
+
+REGEN_SECONDS = 45          # 1 энергия каждые 45 секунд
+BASE_MAX_ENERGY = 20
+ENERGY_PER_UPGRADE = 5
+DAILY_COOLDOWN = 24 * 3600
+PICKAXE_LUCK = 0.15         # +15% к весам редких кристаллов за уровень кирки
+LOCATION_LUCK_STEP = 0.06   # +6% удачи за каждый следующий уровень локации
+
+RARITIES: list[dict[str, Any]] = [
+    {"id": "quartz",   "name": "Кварц",           "emoji": "💠", "sell": 5,   "xp": 4,   "weight": 60.0, "tier": 0},
+    {"id": "amethyst", "name": "Аметист",         "emoji": "🟣", "sell": 14,  "xp": 9,   "weight": 25.0, "tier": 1},
+    {"id": "emerald",  "name": "Изумруд",         "emoji": "🟢", "sell": 35,  "xp": 18,  "weight": 10.0, "tier": 2},
+    {"id": "ruby",     "name": "Рубин",           "emoji": "🔴", "sell": 80,  "xp": 40,  "weight": 4.0,  "tier": 3},
+    {"id": "sapphire", "name": "Сапфир",          "emoji": "🔵", "sell": 180, "xp": 90,  "weight": 1.0,  "tier": 4},
+    {"id": "void",     "name": "Кристалл Бездны", "emoji": "🌌", "sell": 500, "xp": 250, "weight": 0.2,  "tier": 5},
+]
+RARITY_BY_ID = {r["id"]: r for r in RARITIES}
+
+LOCATIONS: list[dict[str, Any]] = [
+    {"id": "cave",    "name": "Пещера",            "emoji": "🕳",  "level": 1,  "cost": 10, "xp_mult": 1.0,  "luck": 0.00},
+    {"id": "mines",   "name": "Кристальные шахты", "emoji": "⛏",  "level": 2,  "cost": 12, "xp_mult": 1.25, "luck": 0.08},
+    {"id": "peak",    "name": "Ледяной пик",       "emoji": "🏔",  "level": 4,  "cost": 15, "xp_mult": 1.6,  "luck": 0.18},
+    {"id": "volcano", "name": "Вулкан",            "emoji": "🌋",  "level": 6,  "cost": 18, "xp_mult": 2.1,  "luck": 0.30},
+    {"id": "temple",  "name": "Затерянный храм",   "emoji": "🏛",  "level": 9,  "cost": 22, "xp_mult": 2.8,  "luck": 0.45},
+    {"id": "abyss",   "name": "Бездна",            "emoji": "🌌",  "level": 12, "cost": 28, "xp_mult": 3.8,  "luck": 0.65},
+]
+LOCATION_BY_ID = {loc["id"]: loc for loc in LOCATIONS}
+LOCATION_INDEX = {loc["id"]: i for i, loc in enumerate(LOCATIONS)}
+
+
+def get_location(loc_id: str) -> dict[str, Any] | None:
+    return LOCATION_BY_ID.get(loc_id)
+
+
+def xp_needed(level: int) -> int:
+    return 50 + (level - 1) * 45
+
+
+def pickaxe_cost(p: dict[str, Any]) -> int:
+    return round(60 * (p["pickaxe"] ** 1.7))
+
+
+def energy_cost(p: dict[str, Any]) -> int:
+    return round(45 * (p["energy_lvl"] ** 1.6))
+
+
+def new_player(uid: int, name: str, username: str | None = None) -> dict[str, Any]:
+    now = time.time()
+    return {
+        "id": uid,
+        "name": name or "Игрок",
+        "username": username or "",
+        "coins": 0,
+        "xp": 0,
+        "level": 1,
+        "energy": BASE_MAX_ENERGY,
+        "max_energy": BASE_MAX_ENERGY,
+        "last_energy_ts": now,
+        "pickaxe": 1,
+        "energy_lvl": 1,
+        "crystals": {},
+        "mined": 0,
+        "mined_value": 0,
+        "last_bonus": 0.0,
+        "created": now,
+    }
+
+
+def apply_regen(p: dict[str, Any], now: float | None = None) -> int:
+    """Начисляет восстановленную энергию. Возвращает, сколько добавилось."""
+    now = time.time() if now is None else now
+    if p["energy"] >= p["max_energy"]:
+        p["last_energy_ts"] = now
+        return 0
+    gained = int((now - p["last_energy_ts"]) // REGEN_SECONDS)
+    if gained <= 0:
+        return 0
+    new_energy = min(p["max_energy"], p["energy"] + gained)
+    real_gained = new_energy - p["energy"]
+    p["energy"] = new_energy
+    p["last_energy_ts"] += gained * REGEN_SECONDS
+    if p["energy"] >= p["max_energy"]:
+        p["last_energy_ts"] = now
+    return real_gained
+
+
+def seconds_to_next_energy(p: dict[str, Any], now: float | None = None) -> int:
+    if p["energy"] >= p["max_energy"]:
+        return 0
+    now = time.time() if now is None else now
+    return max(1, int(REGEN_SECONDS - ((now - p["last_energy_ts"]) % REGEN_SECONDS)))
+
+
+def rarity_chances(pickaxe: int, location_index: int) -> dict[str, float]:
+    """Шансы выпадения кристаллов (сумма = 1)."""
+    luck = 1.0 + PICKAXE_LUCK * (pickaxe - 1) + LOCATION_LUCK_STEP * location_index
+    weights: dict[str, float] = {}
+    for r in RARITIES:
+        w = r["weight"] if r["tier"] == 0 else r["weight"] * (luck ** r["tier"])
+        weights[r["id"]] = w
+    total = sum(weights.values())
+    return {k: v / total for k, v in weights.items()}
+
+
+def _roll_crystal(pickaxe: int, location_index: int, rng: random.Random) -> dict[str, Any]:
+    chances = rarity_chances(pickaxe, location_index)
+    roll = rng.random()
+    acc = 0.0
+    for r in RARITIES:
+        acc += chances[r["id"]]
+        if roll <= acc:
+            return r
+    return RARITIES[0]
+
+
+def dig(p: dict[str, Any], loc_id: str, rng: random.Random | None = None) -> dict[str, Any]:
+    """Копнуть в локации. Меняет p на месте. Возвращает результат-словарь."""
+    rng = rng or random
+    loc = get_location(loc_id)
+    if loc is None:
+        return {"ok": False, "error": "Локация не найдена", "reason": "unknown"}
+    apply_regen(p)
+    if p["level"] < loc["level"]:
+        return {"ok": False, "error": f"🔒 Локация откроется на {loc['level']} уровне", "reason": "locked"}
+    if p["energy"] < loc["cost"]:
+        wait = seconds_to_next_energy(p)
+        return {
+            "ok": False,
+            "error": "😴 Энергия закончилась",
+            "reason": "energy",
+            "wait": wait,
+        }
+
+    p["energy"] -= loc["cost"]
+    idx = LOCATION_INDEX[loc["id"]]
+
+    crystal = _roll_crystal(p["pickaxe"], idx, rng)
+    qty = 1
+    double_chance = min(0.45, 0.12 + 0.04 * (p["pickaxe"] - 1))
+    doubled = rng.random() < double_chance
+    if doubled:
+        qty = 2
+
+    value = crystal["sell"] * qty
+    xp_gain = round(crystal["xp"] * loc["xp_mult"]) * qty
+    coins_bonus = 0
+    if rng.random() < 0.12:
+        coins_bonus = round((8 + 4 * idx) * (1 + 0.15 * (p["level"] - 1)))
+
+    p["crystals"][crystal["id"]] = p["crystals"].get(crystal["id"], 0) + qty
+    p["mined"] += qty
+    p["mined_value"] += value
+    p["coins"] += coins_bonus
+
+    levels_gained = 0
+    p["xp"] += xp_gain
+    while p["xp"] >= xp_needed(p["level"]):
+        p["xp"] -= xp_needed(p["level"])
+        p["level"] += 1
+        levels_gained += 1
+
+    return {
+        "ok": True,
+        "location": loc,
+        "crystal": crystal,
+        "qty": qty,
+        "value": value,
+        "xp": xp_gain,
+        "doubled": doubled,
+        "coins_bonus": coins_bonus,
+        "levels_gained": levels_gained,
+        "new_level": p["level"],
+        "energy": p["energy"],
+    }
+
+
+def sell_all(p: dict[str, Any]) -> dict[str, int]:
+    """Продаёт все кристаллы из инвентаря."""
+    count = 0
+    coins = 0
+    for cid, c in list(p["crystals"].items()):
+        if c > 0 and cid in RARITY_BY_ID:
+            count += c
+            coins += c * RARITY_BY_ID[cid]["sell"]
+    p["crystals"] = {}
+    p["coins"] += coins
+    return {"count": count, "coins": coins}
+
+
+def inventory_value(p: dict[str, Any]) -> tuple[int, int]:
+    count = 0
+    value = 0
+    for cid, c in p["crystals"].items():
+        if c > 0 and cid in RARITY_BY_ID:
+            count += c
+            value += c * RARITY_BY_ID[cid]["sell"]
+    return count, value
+
+
+def buy_pickaxe(p: dict[str, Any]) -> dict[str, Any]:
+    cost = pickaxe_cost(p)
+    if p["coins"] < cost:
+        return {"ok": False, "error": f"Не хватает {cost - p['coins']} 💰", "cost": cost}
+    p["coins"] -= cost
+    p["pickaxe"] += 1
+    return {"ok": True, "level": p["pickaxe"], "cost": cost}
+
+
+def buy_energy(p: dict[str, Any]) -> dict[str, Any]:
+    cost = energy_cost(p)
+    if p["coins"] < cost:
+        return {"ok": False, "error": f"Не хватает {cost - p['coins']} 💰", "cost": cost}
+    p["coins"] -= cost
+    p["energy_lvl"] += 1
+    p["max_energy"] += ENERGY_PER_UPGRADE
+    p["energy"] = min(p["max_energy"], p["energy"] + ENERGY_PER_UPGRADE)
+    return {"ok": True, "level": p["energy_lvl"], "max_energy": p["max_energy"], "cost": cost}
+
+
+def daily_bonus(p: dict[str, Any], now: float | None = None) -> dict[str, Any]:
+    now = time.time() if now is None else now
+    elapsed = now - p.get("last_bonus", 0.0)
+    if elapsed < DAILY_COOLDOWN:
+        return {"ok": False, "remaining": int(DAILY_COOLDOWN - elapsed)}
+    reward = 100 + 25 * p["level"]
+    p["coins"] += reward
+    p["energy"] = p["max_energy"]
+    p["last_energy_ts"] = now
+    p["last_bonus"] = now
+    return {"ok": True, "coins": reward}
+
+
+def leaderboard(players: dict[str, dict[str, Any]], limit: int = 10) -> list[dict[str, Any]]:
+    rows = sorted(
+        players.values(),
+        key=lambda x: (x.get("mined_value", 0), x.get("level", 1), x.get("mined", 0)),
+        reverse=True,
+    )
+    return rows[:limit]
+
+
+def rank_of(players: dict[str, dict[str, Any]], uid: int) -> int:
+    rows = sorted(
+        players.values(),
+        key=lambda x: (x.get("mined_value", 0), x.get("level", 1), x.get("mined", 0)),
+        reverse=True,
+    )
+    for i, row in enumerate(rows, start=1):
+        if str(row.get("id")) == str(uid):
+            return i
+    return len(rows)
+
+
+class Store:
+    """Простое JSON-хранилище игроков (файл на диске)."""
+
+    def __init__(self, path: str | None = None):
+        self.path = path or DATA_FILE
+        self.players: dict[str, dict[str, Any]] = {}
+        self._load()
+
+    def _load(self) -> None:
+        try:
+            with open(self.path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                self.players = {str(k): v for k, v in data.items()}
+        except (FileNotFoundError, json.JSONDecodeError, OSError):
+            self.players = {}
+
+    def save(self) -> None:
+        directory = os.path.dirname(self.path)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        tmp = self.path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(self.players, f, ensure_ascii=False)
+        os.replace(tmp, self.path)
+
+    def get(self, uid: int, name: str | None = None, username: str | None = None) -> dict[str, Any]:
+        key = str(uid)
+        p = self.players.get(key)
+        if p is None:
+            p = new_player(int(uid), name or "Игрок", username)
+            self.players[key] = p
+        else:
+            if name:
+                p["name"] = name
+            if username is not None:
+                p["username"] = username or ""
+            # страховка от старых/неполных записей
+            for k, v in new_player(int(uid), p.get("name") or "Игрок").items():
+                p.setdefault(k, v)
+        apply_regen(p)
+        return p
+
+    def save_player(self, p: dict[str, Any]) -> None:
+        self.players[str(p["id"])] = p
+        self.save()

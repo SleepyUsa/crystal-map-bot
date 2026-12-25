@@ -1,0 +1,68 @@
+"""Проверки Mini App API: подпись initData и payload игрока.
+
+Запуск: BOT_TOKEN=... python test_webapp.py (или без токена — возьмёт тестовый).
+"""
+import hashlib
+import hmac
+import json
+import os
+import tempfile
+import time
+import urllib.parse
+
+os.environ.setdefault("BOT_TOKEN", "123456:TEST_TOKEN")
+os.environ.setdefault("DATA_FILE", os.path.join(tempfile.gettempdir(), "cm_test_webapp.json"))
+
+import bot  # noqa: E402
+import game  # noqa: E402
+
+
+def check(name, cond):
+    if not cond:
+        raise AssertionError(f"FAIL: {name}")
+    print(f"ok  - {name}")
+
+
+def make_init_data(user: dict, token: str, auth_date: int | None = None) -> str:
+    fields = {
+        "auth_date": str(int(auth_date if auth_date is not None else time.time())),
+        "query_id": "AAE_test",
+        "user": json.dumps(user, separators=(",", ":")),
+    }
+    data_check = "\n".join(f"{k}={v}" for k, v in sorted(fields.items()))
+    secret = hmac.new(b"WebAppData", token.encode(), hashlib.sha256).digest()
+    fields["hash"] = hmac.new(secret, data_check.encode(), hashlib.sha256).hexdigest()
+    return urllib.parse.urlencode(fields)
+
+
+user = {"id": 42, "first_name": "Тест", "username": "test_user"}
+
+# 1. Валидная подпись
+valid = make_init_data(user, bot.BOT_TOKEN)
+u = bot.validate_init_data(valid)
+check("валидный initData принимается", u is not None and u["id"] == 42)
+
+# 2. Подпись чужим токеном
+forged = make_init_data(user, "999:OTHER_TOKEN")
+check("чужой токен отклоняется", bot.validate_init_data(forged) is None)
+
+# 3. Подмена данных
+tampered = valid.replace("test_user", "admin")
+check("подмена данных отклоняется", bot.validate_init_data(tampered) is None)
+
+# 4. Просроченный auth_date
+old = make_init_data(user, bot.BOT_TOKEN, auth_date=int(time.time()) - 3 * 86400)
+check("просроченный initData отклоняется", bot.validate_init_data(old) is None)
+
+# 5. Мусор
+check("пустая строка отклоняется", bot.validate_init_data("") is None)
+check("мусор отклоняется", bot.validate_init_data("hash=abc&user=xyz") is None)
+
+# 6. payload игрока
+p = game.new_player(42, "Тест", "test_user")
+p["coins"] = 77
+payload = bot.player_payload(p)
+check("payload содержит нужные поля", all(k in payload for k in ("name", "level", "coins", "energy", "xp_needed", "pickaxe", "crystals")))
+check("payload считает xp_needed", payload["xp_needed"] == game.xp_needed(1))
+
+print("\nВсе проверки Mini App пройдены ✅")

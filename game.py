@@ -5,7 +5,10 @@ import json
 import os
 import random
 import time
+import logging
 from typing import Any
+
+log = logging.getLogger("crystal-map.game")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.getenv("DATA_FILE") or os.path.join(BASE_DIR, "data", "players.json")
@@ -73,6 +76,8 @@ def new_player(uid: int, name: str, username: str | None = None) -> dict[str, An
         "mined": 0,
         "mined_value": 0,
         "last_bonus": 0.0,
+        "characters": {},              # выбитые герои: id -> сколько штук
+        "equipped": "",                # экипированный герой
         "factories": [{"level": 1}],   # стартовый завод: 1 монета в минуту
         "factory_ts": now,             # с какого момента копится копилка заводов
         "factory_bank": 0.0,           # уже накоплено (дробная часть при пересчёте)
@@ -257,6 +262,97 @@ def daily_bonus(p: dict[str, Any], now: float | None = None) -> dict[str, Any]:
     return {"ok": True, "coins": reward}
 
 
+# ---------- Персонажи: крутка и экипировка (на сервере) ----------
+ROLL_COST = 25
+
+CHAR_RARITIES: dict[str, dict[str, Any]] = {
+    "rare":   {"label": "Редкий",      "weight": 60.0},
+    "epic":   {"label": "Эпик",        "weight": 27.0},
+    "mythic": {"label": "Мифик",       "weight": 10.0},
+    "legend": {"label": "Легендарный", "weight": 3.0},
+}
+CHAR_POOL: list[tuple[str, str]] = [
+    ("archer", "rare"), ("doctor", "rare"), ("butcher", "rare"),
+    ("phantom", "epic"), ("pyromancer", "epic"), ("glitch", "epic"),
+    ("miner", "mythic"), ("lumberjack", "mythic"),
+    ("chessmaster", "legend"),
+]
+CHAR_IDS = {cid for cid, _ in CHAR_POOL}
+
+
+def char_chances() -> dict[str, float]:
+    """Шанс выпадения каждого персонажа в процентах (сумма = 100)."""
+    counts: dict[str, int] = {}
+    for _, r in CHAR_POOL:
+        counts[r] = counts.get(r, 0) + 1
+    return {cid: CHAR_RARITIES[r]["weight"] / counts[r] for cid, r in CHAR_POOL}
+
+
+def owned_characters(p: dict[str, Any]) -> dict[str, int]:
+    """Чистый словарь выбитых героев id -> количество (только существующие id)."""
+    out: dict[str, int] = {}
+    for cid, cnt in (p.get("characters") or {}).items():
+        try:
+            n = int(cnt)
+        except (TypeError, ValueError):
+            continue
+        if cid in CHAR_IDS and n > 0:
+            out[cid] = n
+    return out
+
+
+def equipped_character(p: dict[str, Any]) -> str:
+    eq = p.get("equipped") or ""
+    return eq if eq in owned_characters(p) else ""
+
+
+def roll_character(p: dict[str, Any], rng: Any = None) -> dict[str, Any]:
+    """Крутка: списывает ROLL_COST монет, выбирает героя, сохраняет в коллекцию."""
+    rng = rng or random
+    if p["coins"] < ROLL_COST:
+        return {"ok": False, "error": "not_enough", "cost": ROLL_COST}
+    p["coins"] -= ROLL_COST
+    chances = char_chances()
+    r = rng.random() * 100.0
+    acc = 0.0
+    chosen = CHAR_POOL[-1][0]
+    for cid, _ in CHAR_POOL:
+        acc += chances[cid]
+        if r <= acc:
+            chosen = cid
+            break
+    chars = p.setdefault("characters", {})
+    is_new = int(chars.get(chosen, 0) or 0) <= 0
+    chars[chosen] = int(chars.get(chosen, 0) or 0) + 1
+    if not equipped_character(p):
+        p["equipped"] = chosen
+    return {"ok": True, "id": chosen, "is_new": is_new, "coins_spent": ROLL_COST}
+
+
+def equip_character(p: dict[str, Any], char_id: str) -> dict[str, Any]:
+    if char_id not in CHAR_IDS:
+        return {"ok": False, "error": "unknown_character"}
+    if owned_characters(p).get(char_id, 0) <= 0:
+        return {"ok": False, "error": "not_owned"}
+    p["equipped"] = char_id
+    return {"ok": True, "equipped": char_id}
+
+
+def import_characters(p: dict[str, Any], ids: Any) -> dict[str, Any]:
+    """Одноразовый перенос героев, которые раньше хранились только в браузере."""
+    if not isinstance(ids, list):
+        ids = []
+    chars = p.setdefault("characters", {})
+    added = 0
+    for cid in ids:
+        if isinstance(cid, str) and cid in CHAR_IDS and int(chars.get(cid, 0) or 0) <= 0:
+            chars[cid] = 1
+            added += 1
+    if not equipped_character(p) and owned_characters(p):
+        p["equipped"] = next(iter(owned_characters(p).keys()))
+    return {"ok": True, "added": added}
+
+
 # ---------- Заводы (пассивный доход) ----------
 FACTORY_MAX = 6                 # максимум заводов у игрока
 FACTORY_MAX_LEVEL = 10          # максимальный уровень одного завода
@@ -395,41 +491,82 @@ class Store:
         self.players: dict[str, dict[str, Any]] = {}
         self._load()
 
+    def _read_file(self, path: str) -> dict[str, dict[str, Any]]:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            return {}
+        out: dict[str, dict[str, Any]] = {}
+        for k, v in data.items():
+            if isinstance(v, dict):
+                out[str(k)] = v
+        return out
+
     def _load(self) -> None:
-        try:
-            with open(self.path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            if isinstance(data, dict):
-                self.players = {str(k): v for k, v in data.items()}
-        except (FileNotFoundError, json.JSONDecodeError, OSError):
-            self.players = {}
+        for candidate in (self.path, self.path + ".bak"):
+            try:
+                self.players = self._read_file(candidate)
+                return
+            except (FileNotFoundError, json.JSONDecodeError, OSError, ValueError):
+                continue
+        self.players = {}
 
     def save(self) -> None:
+        import shutil
         directory = os.path.dirname(self.path)
         if directory:
             os.makedirs(directory, exist_ok=True)
         tmp = self.path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(self.players, f, ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())
+        # бэкап прошлой удачной версии — пригодится, если основной файл повредится
+        if os.path.exists(self.path):
+            try:
+                shutil.copyfile(self.path, self.path + ".bak")
+            except OSError:
+                pass
         os.replace(tmp, self.path)
+
+    def save_safe(self) -> None:
+        """Сохранение не должно ронять запрос, даже если диск недоступен."""
+        try:
+            self.save()
+        except OSError:
+            log.warning("Не удалось сохранить данные игроков в %s", self.path)
 
     def get(self, uid: int, name: str | None = None, username: str | None = None) -> dict[str, Any]:
         key = str(uid)
         p = self.players.get(key)
-        if p is None:
+        changed = False
+        if p is None or not isinstance(p, dict):
             p = new_player(int(uid), name or "Игрок", username)
             self.players[key] = p
+            changed = True
         else:
-            if name:
+            if name and p.get("name") != name:
                 p["name"] = name
-            if username is not None:
+                changed = True
+            if username is not None and p.get("username") != (username or ""):
                 p["username"] = username or ""
+                changed = True
             # страховка от старых/неполных записей
             for k, v in new_player(int(uid), p.get("name") or "Игрок").items():
-                p.setdefault(k, v)
-        apply_regen(p)
+                if k not in p:
+                    p[k] = v
+                    changed = True
+            if not isinstance(p.get("factories"), list) or not p["factories"]:
+                p["factories"] = [{"level": 1}]
+                changed = True
+            if not isinstance(p.get("characters"), dict):
+                p["characters"] = {}
+                changed = True
+        gained = apply_regen(p)
+        if gained or changed:
+            self.save_safe()
         return p
 
     def save_player(self, p: dict[str, Any]) -> None:
         self.players[str(p["id"])] = p
-        self.save()
+        self.save_safe()

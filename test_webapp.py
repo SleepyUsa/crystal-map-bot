@@ -145,4 +145,22 @@ m1, m2 = asyncio.run(_run_se())
 check("safe_edit при ошибке редактирования шлёт новое сообщение", m1.answered == 1 and m1.edited == 0)
 check("safe_edit в обычном случае редактирует", m2.edited == 1 and m2.answered == 0)
 
+
+# 10. Новые поля payload: магазин, задания и инвентарь
+pp2 = bot.player_payload(qp if "qp" in globals() else p)
+check(
+    "payload отдаёт магазин, квесты и инвентарь",
+    "shop" in pp2 and "quests" in pp2 and "inventory" in pp2
+    and pp2["shop"]["pickaxe"]["level"] >= 1
+    and pp2["quests"]["total"] >= 8
+    and isinstance(pp2["inventory"].get("value"), int),
+)
+
+# 11. Новые маршруты Mini App зарегистрированы
+routes = {r.resource.canonical for r in bot.build_web_app(bot.Bot("123456:TEST_TOKEN"), bot.Dispatcher()).router.routes()}
+check(
+    "все API-маршруты зарегистрированы",
+    {"/api/me", "/api/bonus", "/api/factories", "/api/characters", "/api/inventory", "/api/shop", "/api/quests"}.issubset(routes),
+)
+
 print("\nВсе проверки Mini App пройдены ✅")

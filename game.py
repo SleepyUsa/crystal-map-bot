@@ -81,6 +81,12 @@ def new_player(uid: int, name: str, username: str | None = None) -> dict[str, An
         "factories": [{"level": 1}],   # стартовый завод: 1 монета в минуту
         "factory_ts": now,             # с какого момента копится копилка заводов
         "factory_bank": 0.0,           # уже накоплено (дробная часть при пересчёте)
+        "sold_total": 0,               # всего монет от продажи кристаллов
+        "rolls_total": 0,              # всего круток персонажей
+        "collected_total": 0,          # всего монет собрано с заводов
+        "bonuses_total": 0,            # всего получено бонусов
+        "pickaxe_buys": 0,             # всего улучшений кирки
+        "quests": {"claimed": []},     # выполненные задания
         "created": now,
     }
 
@@ -203,6 +209,7 @@ def sell_all(p: dict[str, Any]) -> dict[str, int]:
             coins += c * RARITY_BY_ID[cid]["sell"]
     p["crystals"] = {}
     p["coins"] += coins
+    p["sold_total"] = int(p.get("sold_total", 0)) + coins
     return {"count": count, "coins": coins}
 
 
@@ -222,6 +229,7 @@ def buy_pickaxe(p: dict[str, Any]) -> dict[str, Any]:
         return {"ok": False, "error": f"Не хватает {cost - p['coins']} 💰", "cost": cost}
     p["coins"] -= cost
     p["pickaxe"] += 1
+    p["pickaxe_buys"] = int(p.get("pickaxe_buys", 0)) + 1
     return {"ok": True, "level": p["pickaxe"], "cost": cost}
 
 
@@ -259,6 +267,7 @@ def daily_bonus(p: dict[str, Any], now: float | None = None) -> dict[str, Any]:
     p["energy"] = p["max_energy"]
     p["last_energy_ts"] = now
     p["last_bonus"] = now
+    p["bonuses_total"] = int(p.get("bonuses_total", 0)) + 1
     return {"ok": True, "coins": reward}
 
 
@@ -326,6 +335,7 @@ def roll_character(p: dict[str, Any], rng: Any = None) -> dict[str, Any]:
     chars[chosen] = int(chars.get(chosen, 0) or 0) + 1
     if not equipped_character(p):
         p["equipped"] = chosen
+    p["rolls_total"] = int(p.get("rolls_total", 0)) + 1
     return {"ok": True, "id": chosen, "is_new": is_new, "coins_spent": ROLL_COST}
 
 
@@ -397,6 +407,7 @@ def factory_collect(p: dict[str, Any], now: float | None = None) -> dict[str, An
     p["coins"] += coins
     p["factory_bank"] = pending - coins
     p["factory_ts"] = now
+    p["collected_total"] = int(p.get("collected_total", 0)) + coins
     return {"ok": True, "coins": coins}
 
 
@@ -459,6 +470,96 @@ def factories_info(p: dict[str, Any], now: float | None = None) -> dict[str, Any
         "buy_cost": None if count >= FACTORY_MAX else factory_buy_cost(count),
         "max": FACTORY_MAX,
         "max_level": FACTORY_MAX_LEVEL,
+    }
+
+
+# ---------- Задания и магазин (на сервере) ----------
+
+QUESTS: list[dict[str, Any]] = [
+    {"id": "dig5",     "title": "Первые находки",  "desc": "Выкопай 5 кристаллов в шахте",  "icon": "gem",     "goal": 5,   "reward": 30,  "stat": lambda p: p.get("mined", 0)},
+    {"id": "dig25",    "title": "Глубокий забой",  "desc": "Выкопай 25 кристаллов",         "icon": "mine",    "goal": 25,  "reward": 120, "stat": lambda p: p.get("mined", 0)},
+    {"id": "sell",     "title": "Торговец",        "desc": "Продай кристаллы на 100 монет", "icon": "coin",    "goal": 100, "reward": 60,  "stat": lambda p: p.get("sold_total", 0)},
+    {"id": "pickaxe",  "title": "Мастер кирки",    "desc": "Улучши кирку до 2 уровня",      "icon": "pick",    "goal": 2,   "reward": 75,  "stat": lambda p: p.get("pickaxe", 1)},
+    {"id": "factory",  "title": "Первая прибыль",  "desc": "Собери 10 монет с заводов",     "icon": "factory", "goal": 10,  "reward": 50,  "stat": lambda p: p.get("collected_total", 0)},
+    {"id": "bonus",    "title": "Верный старатель","desc": "Забери ежедневный бонус",       "icon": "gift",    "goal": 1,   "reward": 40,  "stat": lambda p: p.get("bonuses_total", 0)},
+    {"id": "roll",     "title": "Коллекционер",    "desc": "Сделай 3 крутки персонажей",    "icon": "roll",    "goal": 3,   "reward": 80,  "stat": lambda p: p.get("rolls_total", 0)},
+    {"id": "chars",    "title": "Знакомство",      "desc": "Собери 3 разных героя",         "icon": "hero",    "goal": 3,   "reward": 100, "stat": lambda p: len(owned_characters(p))},
+]
+QUEST_BY_ID = {q["id"]: q for q in QUESTS}
+
+
+def _claimed_quests(p: dict[str, Any]) -> set[str]:
+    q = p.get("quests")
+    if not isinstance(q, dict):
+        q = {"claimed": []}
+        p["quests"] = q
+    claimed = q.get("claimed")
+    if not isinstance(claimed, list):
+        claimed = []
+        q["claimed"] = claimed
+    return {str(x) for x in claimed}
+
+
+def quests_info(p: dict[str, Any]) -> dict[str, Any]:
+    claimed = _claimed_quests(p)
+    items = []
+    for q in QUESTS:
+        prog = max(0, min(q["goal"], int(q["stat"](p) or 0)))
+        done = prog >= q["goal"]
+        is_claimed = q["id"] in claimed
+        items.append({
+            "id": q["id"],
+            "title": q["title"],
+            "desc": q["desc"],
+            "icon": q["icon"],
+            "goal": q["goal"],
+            "progress": prog,
+            "done": done,
+            "claimed": is_claimed,
+            "reward": q["reward"],
+        })
+    return {
+        "list": items,
+        "ready": sum(1 for x in items if x["done"] and not x["claimed"]),
+        "claimed": len(claimed),
+        "total": len(items),
+    }
+
+
+def claim_quest(p: dict[str, Any], qid: str) -> dict[str, Any]:
+    q = QUEST_BY_ID.get(str(qid or ""))
+    if q is None:
+        return {"ok": False, "error": "unknown_quest"}
+    claimed = _claimed_quests(p)
+    if q["id"] in claimed:
+        return {"ok": False, "error": "already_claimed"}
+    if int(q["stat"](p) or 0) < q["goal"]:
+        return {"ok": False, "error": "not_ready"}
+    claimed.add(q["id"])
+    p["quests"]["claimed"] = sorted(claimed)
+    p["coins"] += q["reward"]
+    return {"ok": True, "id": q["id"], "coins": q["reward"]}
+
+
+def shop_info(p: dict[str, Any]) -> dict[str, Any]:
+    lvl = int(p.get("pickaxe", 1))
+    elvl = int(p.get("energy_lvl", 1))
+    mx = int(p.get("max_energy", BASE_MAX_ENERGY))
+    return {
+        "coins": int(p.get("coins", 0)),
+        "pickaxe": {
+            "level": lvl,
+            "cost": pickaxe_cost(p),
+            "luck": round(PICKAXE_LUCK * 100 * (lvl - 1), 1),
+            "double": min(45, 12 + 4 * (lvl - 1)),
+        },
+        "energy": {
+            "level": elvl,
+            "cost": energy_cost(p),
+            "max_energy": mx,
+            "next_max": mx + ENERGY_PER_UPGRADE,
+            "bonus": ENERGY_PER_UPGRADE,
+        },
     }
 
 

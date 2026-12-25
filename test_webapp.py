@@ -65,4 +65,22 @@ payload = bot.player_payload(p)
 check("payload содержит нужные поля", all(k in payload for k in ("name", "level", "coins", "energy", "xp_needed", "pickaxe", "crystals")))
 check("payload считает xp_needed", payload["xp_needed"] == game.xp_needed(1))
 
+# 7. Ежедневный бонус: поля payload, выдача и кулдаун
+check(
+    "payload отдаёт поля бонуса",
+    payload["bonus_ready"] is True
+    and payload["bonus_next_in"] == 0
+    and payload["bonus_reward"] == 100 + 25 * p["level"],
+)
+p["energy"] = 0
+before = p["coins"]
+res = game.daily_bonus(p, now=time.time())
+check("бонус выдаётся и начисляет монеты", res["ok"] and p["coins"] == before + res["coins"])
+check("бонус восстанавливает энергию", p["energy"] == p["max_energy"])
+info = game.daily_bonus_info(p)
+check("после бонуса кулдаун 24 часа", (not info["ready"]) and info["remaining"] > 23 * 3600)
+res2 = game.daily_bonus(p)
+check("повторный бонус не выдаётся", (not res2["ok"]) and res2["remaining"] > 0)
+check("payload после бонуса: не готов", bot.player_payload(p)["bonus_ready"] is False)
+
 print("\nВсе проверки Mini App пройдены ✅")

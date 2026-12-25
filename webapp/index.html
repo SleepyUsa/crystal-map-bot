@@ -1,35 +1,33 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#0b0f0e">
+<meta name="theme-color" content="#faf9f6">
 <title>Crystal Map</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Neucha&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: #0b0f0e;
-    --panel: #121916;
-    --panel-2: #17201c;
-    --panel-3: #0e1412;
-    --line: #243029;
-    --line-2: #31413a;
-    --text: #e9efe9;
-    --muted: #8a9a91;
-    --dim: #5f6f67;
-    --gold: #f5b13d;
-    --teal: #4fc9bd;
-    --coral: #f2705b;
-    --lime: #a3d15a;
-    --sky: #5aa9f0;
-    --rose: #e2719b;
-    --violet: #9d8df5;
-    --orange: #f08a4b;
-    --sand: #e6c26a;
-    --hard: #060908;
+    --bg: #faf9f6;
+    --ink: #161514;
+    --ink-soft: rgba(22, 21, 20, 0.66);
+    --ink-faint: rgba(22, 21, 20, 0.4);
+    --dot: rgba(22, 21, 20, 0.075);
+    --hatch: rgba(22, 21, 20, 0.55);
+    --shadow: rgba(22, 21, 20, 0.14);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0d0d0c;
+    --ink: #f2f0e9;
+    --ink-soft: rgba(242, 240, 233, 0.68);
+    --ink-faint: rgba(242, 240, 233, 0.42);
+    --dot: rgba(242, 240, 233, 0.07);
+    --hatch: rgba(242, 240, 233, 0.55);
+    --shadow: rgba(0, 0, 0, 0.5);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -39,33 +37,19 @@
     padding: 0;
     min-height: 100%;
     background: var(--bg);
-    color: var(--text);
-    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink);
+    font-family: "Neucha", "Comic Sans MS", "Segoe Print", cursive;
+    font-size: 16px;
     -webkit-font-smoothing: antialiased;
+    transition: background 0.2s ease, color 0.2s ease;
   }
 
   body {
-    background:
-      radial-gradient(900px 460px at 88% -12%, rgba(79, 201, 189, 0.10), transparent 60%),
-      radial-gradient(700px 400px at -10% 0%, rgba(245, 177, 61, 0.08), transparent 55%),
-      var(--bg);
-    background-attachment: fixed;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
+    background-size: 22px 22px;
     min-height: 100dvh;
     overflow-x: hidden;
-  }
-
-  /* мелкая сетка-растр, как на миллиметровке шахтёра */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-    background-size: 26px 26px;
-    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 75%);
-    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 75%);
   }
 
   svg { display: block; }
@@ -75,264 +59,291 @@
     width: 100%;
     max-width: 500px;
     margin: 0 auto;
-    padding: calc(14px + env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom));
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
   }
+
+  /* ---------- Общий «нарисованный от руки» контур ---------- */
+  .sk { position: relative; }
+
+  .sk::before, .sk::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--ink);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .sk::before {
+    border-radius: var(--r1, 14px 20px 16px 22px / 20px 14px 22px 16px);
+    filter: url(#rough);
+  }
+
+  .sk::after {
+    inset: -1.5px;
+    border-width: 1.4px;
+    opacity: 0.5;
+    border-radius: var(--r2, 22px 14px 20px 16px / 16px 22px 14px 20px);
+    filter: url(#rough2);
+    transform: rotate(var(--skew, 0.45deg));
+  }
+
+  .sk > * { position: relative; z-index: 1; }
+
+  .pen { filter: url(#pen); }
 
   /* ---------- HUD ---------- */
   .hud {
-    position: relative;
-    padding: 15px 15px 14px;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: linear-gradient(180deg, #151d19 0%, #101613 100%);
-    box-shadow: 0 3px 0 var(--hard), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    padding: 16px 16px 16px;
+    transform: rotate(-0.35deg);
+    --r1: 16px 24px 14px 22px / 22px 14px 24px 16px;
+    --r2: 24px 14px 22px 16px / 14px 22px 16px 24px;
   }
 
   .hud-top { display: flex; align-items: center; gap: 12px; }
 
   .emblem {
-    position: relative;
-    width: 46px;
-    height: 46px;
-    flex: 0 0 46px;
-    border-radius: 12px;
-    border: 1px solid rgba(245, 177, 61, 0.45);
-    background: #1a221d;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
     display: grid;
     place-items: center;
-    font-family: "Unbounded", sans-serif;
+    font-family: "Caveat", cursive;
     font-weight: 700;
-    font-size: 17px;
-    color: var(--gold);
+    font-size: 30px;
+    line-height: 1;
+    --r1: 10px 16px 12px 18px / 16px 10px 18px 12px;
+    --r2: 16px 10px 18px 12px / 12px 18px 10px 16px;
+    --skew: -1.6deg;
   }
-
-  .emblem::before, .emblem::after {
-    content: "";
-    position: absolute;
-    width: 7px;
-    height: 7px;
-    border: 1px solid rgba(245, 177, 61, 0.55);
-  }
-  .emblem::before { left: -4px; top: -4px; border-right: none; border-bottom: none; }
-  .emblem::after { right: -4px; bottom: -4px; border-left: none; border-top: none; }
 
   .who { flex: 1; min-width: 0; }
 
   .who .name {
-    font-family: "Unbounded", sans-serif;
-    font-weight: 600;
-    font-size: 14px;
-    letter-spacing: 0.1px;
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 27px;
+    line-height: 1.05;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .who .role {
-    margin-top: 4px;
-    font-size: 11px;
-    letter-spacing: 0.7px;
-    text-transform: uppercase;
-    color: var(--dim);
-    font-weight: 700;
+    margin-top: 2px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .who .role b { color: var(--sand); font-weight: 700; }
+  .who .role b { color: var(--ink); font-weight: 400; }
 
-  .counters { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+  .sq-btn {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 0;
+    --r1: 9px 14px 10px 13px / 13px 9px 14px 10px;
+    --r2: 13px 9px 14px 10px / 10px 14px 9px 13px;
+    --skew: -1.2deg;
+    transition: transform 0.12s ease;
+  }
+
+  .sq-btn:active { transform: scale(0.92); }
+  .sq-btn svg { width: 20px; height: 20px; }
+
+  .chips { display: flex; gap: 10px; margin-top: 13px; }
 
   .counter {
+    flex: 1;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 8px;
-    border-radius: 8px;
-    border: 1px solid var(--line);
-    background: var(--panel-3);
-    font-family: "Unbounded", sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1;
+    justify-content: center;
+    gap: 7px;
+    padding: 5px 8px;
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 21px;
+    line-height: 1.1;
     white-space: nowrap;
+    --r1: 10px 16px 12px 15px / 15px 10px 16px 12px;
+    --r2: 15px 10px 16px 12px / 12px 16px 10px 15px;
+    --skew: 0.8deg;
   }
 
-  .counter svg { width: 13px; height: 13px; }
-  .counter.coins { color: var(--gold); border-color: rgba(245, 177, 61, 0.32); }
-  .counter.energy { color: var(--teal); border-color: rgba(79, 201, 189, 0.32); }
+  .counter:nth-child(2) { --skew: -0.7deg; }
+  .counter .ci { display: inline-flex; }
+  .counter .ci svg { width: 16px; height: 16px; }
 
-  .bars { display: grid; gap: 10px; margin-top: 14px; }
+  .bars { display: grid; gap: 11px; margin-top: 14px; }
 
   .bar-row {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
 
-  .bar-row .lbl {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--dim);
-  }
+  .bar-row .lbl { font-size: 14px; color: var(--ink-soft); }
 
   .bar-row .val {
-    font-family: "Unbounded", sans-serif;
-    font-size: 10.5px;
-    font-weight: 500;
-    color: var(--text);
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 1;
   }
 
-  .seg { display: flex; gap: 3px; height: 7px; }
+  .bar {
+    position: relative;
+    height: 15px;
+    padding: 3px;
+    --r1: 6px 11px 7px 10px / 10px 6px 11px 7px;
+    --r2: 10px 6px 11px 7px / 7px 11px 6px 10px;
+    --skew: 0.25deg;
+  }
 
-  .seg i { flex: 1; background: #1c2722; border-radius: 1px; }
+  .bar > i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 2px 5px 3px 6px / 5px 2px 6px 3px;
+    background: repeating-linear-gradient(-55deg, var(--hatch) 0 2.2px, transparent 2.2px 6px);
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-  .seg.xp i.on { background: var(--teal); }
-  .seg.energy i.on { background: var(--gold); }
+  .bar.energy > i {
+    background: repeating-linear-gradient(-55deg, var(--ink) 0 2.4px, transparent 2.4px 7px);
+  }
 
   /* ---------- Заголовок секции ---------- */
   .head {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 10px;
-    margin: 22px 2px 12px;
+    margin: 24px 4px 14px;
   }
 
   .head h2 {
     margin: 0;
-    font-family: "Unbounded", sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    white-space: nowrap;
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 27px;
+    line-height: 1;
   }
 
-  .head .rule { flex: 1; height: 1px; background: var(--line); }
-
   .head .hint {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--dim);
+    margin-left: auto;
+    font-size: 14px;
+    color: var(--ink-faint);
     white-space: nowrap;
   }
 
   /* ---------- Сетка окошек ---------- */
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px 13px;
+    padding: 2px;
+  }
 
   .tile {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 9px;
-    min-height: 116px;
-    padding: 13px 13px 12px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--panel);
-    color: var(--text);
+    gap: 5px;
+    min-height: 126px;
+    padding: 14px 13px 12px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
     font: inherit;
     text-align: left;
     cursor: pointer;
-    overflow: hidden;
-    box-shadow: 0 3px 0 var(--hard), inset 0 1px 0 rgba(255, 255, 255, 0.035);
-    transition: transform 0.12s ease, border-color 0.15s ease;
-    animation: tileIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    transform: rotate(var(--rot, 0deg));
+    transition: transform 0.14s ease;
+    animation: tileIn 0.35s ease both;
+    --skew: 0.5deg;
   }
+
+  .tile:nth-child(4n+1) { --rot: -0.9deg; --r1: 14px 22px 15px 20px / 20px 14px 22px 15px; --r2: 22px 14px 20px 16px / 15px 22px 14px 20px; }
+  .tile:nth-child(4n+2) { --rot: 0.7deg; --r1: 20px 13px 22px 14px / 14px 20px 13px 22px; --r2: 13px 20px 14px 22px / 22px 13px 20px 14px; --skew: -0.4deg; }
+  .tile:nth-child(4n+3) { --rot: 0.5deg; --r1: 15px 19px 13px 21px / 21px 15px 19px 13px; --r2: 19px 15px 21px 13px / 13px 21px 15px 19px; --skew: 0.6deg; }
+  .tile:nth-child(4n+4) { --rot: -0.6deg; --r1: 21px 15px 19px 13px / 13px 21px 15px 19px; --r2: 15px 21px 13px 19px / 19px 13px 21px 15px; --skew: -0.5deg; }
 
   @keyframes tileIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: none; }
+    from { opacity: 0; transform: translateY(8px) rotate(var(--rot, 0deg)); }
+    to { opacity: 1; transform: rotate(var(--rot, 0deg)); }
   }
 
-  .tile::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 62%;
-    height: 2px;
-    background: linear-gradient(90deg, var(--accent), transparent);
-    opacity: 0.75;
-  }
-
-  .tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--hard); border-color: var(--line-2); }
-
-  @media (hover: hover) {
-    .tile:hover { border-color: var(--line-2); }
+  .tile:active {
+    transform: scale(0.955) rotate(var(--rot, 0deg));
   }
 
   .tile .num {
     position: absolute;
-    top: 12px;
+    top: 9px;
     right: 12px;
-    font-family: "Unbounded", sans-serif;
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.6px;
-    color: var(--dim);
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 1;
+    color: var(--ink-faint);
+    z-index: 1;
   }
 
   .tile .ic {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    display: grid;
-    place-items: center;
-    color: var(--accent);
-    background: #0e1412;
-    border: 1px solid var(--line-2);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+    display: inline-flex;
+    margin-top: 2px;
+    color: var(--ink);
   }
 
-  .tile .ic svg { width: 21px; height: 21px; }
+  .tile .ic svg { width: 34px; height: 34px; }
 
   .tile .tt {
-    font-family: "Unbounded", sans-serif;
-    font-size: 11.5px;
-    font-weight: 500;
-    letter-spacing: 0.1px;
-    line-height: 1.3;
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1;
+    margin-top: 2px;
   }
 
   .tile .ts {
-    margin-top: -3px;
-    font-size: 11px;
-    line-height: 1.35;
-    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.2;
+    color: var(--ink-soft);
   }
 
   .tile .soon {
     margin-top: auto;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.9px;
-    text-transform: uppercase;
-    color: var(--dim);
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--ink-faint);
   }
 
-  .tile .soon i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .tile .soon i {
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--ink-faint);
+    transform: rotate(8deg);
+  }
 
   .foot {
-    margin: 22px 0 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--dim);
+    margin: 26px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink-faint);
+    transform: rotate(-0.4deg);
   }
-
-  .foot .rule { width: 22px; height: 1px; background: var(--line); }
 
   /* ---------- Модальное «окошко» ---------- */
   .backdrop {
@@ -342,11 +353,12 @@
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
-    background: rgba(4, 7, 6, 0.74);
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    background-color: color-mix(in srgb, var(--bg) 82%, transparent);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.18s ease;
   }
 
   .backdrop.open { opacity: 1; pointer-events: auto; }
@@ -361,130 +373,129 @@
     max-height: 86dvh;
     display: flex;
     flex-direction: column;
-    border-radius: 16px;
-    border: 1px solid var(--line-2);
-    background: #131a17;
-    box-shadow: 0 5px 0 var(--hard), 0 30px 70px rgba(0, 0, 0, 0.55);
-    transform: translateY(24px);
+    background: var(--bg);
+    transform: translateY(22px) rotate(0.3deg);
     opacity: 0;
-    transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.2s ease;
-    overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.18s ease;
+    --r1: 14px 24px 15px 22px / 22px 14px 24px 15px;
+    --r2: 24px 14px 22px 16px / 15px 22px 14px 24px;
+    --skew: -0.5deg;
   }
 
-  .backdrop.open .window { transform: none; opacity: 1; }
+  .backdrop.open .window { transform: rotate(0.3deg); opacity: 1; }
 
   .win-bar {
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 11px 11px 11px 14px;
-    background: var(--panel-2);
-    border-bottom: 1px solid var(--line);
+    gap: 10px;
+    padding: 12px 12px 8px 16px;
     flex: 0 0 auto;
   }
 
   .win-bar .idx {
-    font-family: "Unbounded", sans-serif;
-    font-size: 9.5px;
-    font-weight: 600;
-    color: var(--accent);
-    letter-spacing: 0.5px;
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 21px;
+    line-height: 1;
+    color: var(--ink-soft);
   }
 
   .win-bar .name {
-    font-family: "Unbounded", sans-serif;
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: 0.7px;
-    text-transform: uppercase;
-    color: var(--text);
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 23px;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .win-close {
     margin-left: auto;
-    width: 30px;
-    height: 30px;
-    flex: 0 0 30px;
-    border-radius: 9px;
-    border: 1px solid var(--line-2);
-    background: var(--panel-3);
-    color: var(--muted);
-    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
     display: grid;
     place-items: center;
-    transition: color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 0;
+    --r1: 8px 13px 9px 12px / 12px 8px 13px 9px;
+    --r2: 12px 8px 13px 9px / 9px 13px 8px 12px;
+    --skew: 1deg;
+    transition: transform 0.12s ease;
   }
 
-  .win-close:active { transform: scale(0.92); }
-  .win-close svg { width: 13px; height: 13px; }
+  .win-close:active { transform: scale(0.9); }
+  .win-close svg { width: 15px; height: 15px; }
 
-  .win-body { padding: 17px 18px 22px; overflow-y: auto; overscroll-behavior: contain; }
+  .squig {
+    height: 2px;
+    margin: 0 12px;
+    background: var(--ink);
+    filter: url(#rough);
+    opacity: 0.85;
+    flex: 0 0 auto;
+  }
+
+  .win-body { padding: 14px 18px 22px; overflow-y: auto; overscroll-behavior: contain; }
 
   .m-top { display: flex; align-items: center; gap: 13px; }
 
   .m-ic {
-    width: 54px;
-    height: 54px;
-    flex: 0 0 54px;
-    border-radius: 13px;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
     display: grid;
     place-items: center;
-    color: var(--accent);
-    background: var(--panel-3);
-    border: 1px solid var(--line-2);
-    position: relative;
+    color: var(--ink);
+    --r1: 10px 17px 12px 16px / 16px 10px 17px 12px;
+    --r2: 17px 10px 16px 12px / 12px 17px 10px 16px;
+    --skew: -1.2deg;
   }
 
-  .m-ic svg { width: 26px; height: 26px; }
-
-  .m-ic::after {
-    content: "";
-    position: absolute;
-    right: -3px;
-    bottom: -3px;
-    width: 9px;
-    height: 9px;
-    background: var(--accent);
-    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-    opacity: 0.9;
-  }
+  .m-ic svg { width: 30px; height: 30px; }
 
   .m-title {
     margin: 0;
-    font-family: "Unbounded", sans-serif;
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.15;
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 31px;
+    line-height: 1;
   }
 
-  .m-sub { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .m-sub { margin-top: 3px; font-size: 14.5px; color: var(--ink-soft); }
 
   .m-status {
     display: inline-flex;
     align-items: center;
     gap: 7px;
     margin-top: 15px;
-    padding: 5px 9px;
-    border-radius: 7px;
-    border: 1px dashed var(--line-2);
-    color: var(--accent);
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    padding: 4px 11px;
+    font-size: 13.5px;
+    color: var(--ink);
+    --r1: 8px 13px 9px 12px / 12px 8px 13px 9px;
+    --r2: 12px 8px 13px 9px / 9px 13px 8px 12px;
+    --skew: 0.6deg;
   }
 
-  .m-status i { width: 6px; height: 6px; background: var(--accent); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .m-status i {
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--ink);
+    transform: rotate(10deg);
+  }
 
-  .m-desc { margin: 12px 0 0; font-size: 13.5px; line-height: 1.55; color: #c3cfc7; }
+  .m-desc { margin: 12px 0 0; font-size: 15.5px; line-height: 1.4; color: var(--ink); }
 
   .m-label {
     margin: 19px 0 7px;
-    font-size: 9.5px;
+    font-family: "Caveat", cursive;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: var(--dim);
+    font-size: 20px;
+    line-height: 1;
+    color: var(--ink-soft);
   }
 
   .m-list { margin: 0; padding: 0; list-style: none; }
@@ -493,95 +504,109 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 1px;
-    border-bottom: 1px dashed var(--line);
-    font-size: 13.5px;
-    line-height: 1.35;
+    padding: 8px 2px;
+    border-bottom: 1.5px dashed var(--ink-faint);
+    font-size: 15.5px;
+    line-height: 1.25;
   }
 
-  .m-list li:last-child { border-bottom: none; padding-bottom: 2px; }
+  .m-list li:last-child { border-bottom: none; }
 
-  .m-list li .d { width: 7px; height: 7px; flex: 0 0 7px; color: var(--accent); }
+  .m-list li .d { width: 9px; height: 9px; flex: 0 0 9px; display: inline-flex; color: var(--ink); }
+  .m-list li .d svg { width: 9px; height: 9px; }
 
   .m-list li .tag {
     margin-left: auto;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    color: var(--dim);
+    font-size: 12.5px;
+    color: var(--ink-faint);
     white-space: nowrap;
   }
 
   .stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--panel-3);
+    margin-top: 2px;
+    --r1: 10px 16px 11px 15px / 15px 10px 16px 11px;
+    --r2: 16px 10px 15px 11px / 11px 16px 10px 15px;
+    --skew: -0.4deg;
   }
 
-  .stat { padding: 10px 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .stat { padding: 8px 12px; border-right: 1.5px solid var(--ink-faint); border-bottom: 1.5px solid var(--ink-faint); }
   .stat:nth-child(2n) { border-right: none; }
   .stat:nth-last-child(-n+2) { border-bottom: none; }
 
-  .stat .k {
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 0.9px;
-    text-transform: uppercase;
-    color: var(--dim);
-  }
+  .stat .k { font-size: 12.5px; color: var(--ink-soft); line-height: 1.1; }
 
   .stat .v {
-    margin-top: 4px;
-    font-family: "Unbounded", sans-serif;
-    font-size: 14px;
-    font-weight: 600;
+    margin-top: 2px;
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1;
   }
 </style>
 </head>
 <body>
+<!-- Фильтры «дрожащей руки»: делают ровные линии кривыми, как будто рисовали карандашом -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="rough" x="-6%" y="-8%" width="112%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="rough2" x="-6%" y="-8%" width="112%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="19" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="pen" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
 <div class="wrap">
-  <header class="hud">
+  <header class="hud sk">
     <div class="hud-top">
-      <div class="emblem" id="avatar">К</div>
+      <div class="emblem sk"><span id="avatar">К</span></div>
       <div class="who">
         <div class="name" id="playerName">Игрок</div>
         <div class="role">старатель · <b id="roleLevel">ур. 1</b></div>
       </div>
-      <div class="counters">
-        <div class="counter coins" id="coinsChip"><span id="coinIcon"></span><span id="playerCoins">0</span></div>
-        <div class="counter energy" id="energyChip"><span id="boltIcon"></span><span id="energyVal">20/20</span></div>
-      </div>
+      <button class="sq-btn sk" id="themeBtn" type="button" aria-label="Сменить тему"></button>
     </div>
+
+    <div class="chips">
+      <div class="counter sk"><span class="ci" id="coinIcon"></span><span id="playerCoins">0</span></div>
+      <div class="counter sk"><span class="ci" id="boltIcon"></span><span id="energyVal">20/20</span></div>
+    </div>
+
     <div class="bars">
       <div>
-        <div class="bar-row"><span class="lbl">Опыт</span><span class="val" id="xpText">0 / 50</span></div>
-        <div class="seg xp" id="xpSeg"></div>
+        <div class="bar-row"><span class="lbl">опыт</span><span class="val" id="xpText">0 / 50</span></div>
+        <div class="bar sk xp"><i id="xpFill"></i></div>
       </div>
       <div>
-        <div class="bar-row"><span class="lbl">Энергия</span><span class="val" id="energyText">20 / 20</span></div>
-        <div class="seg energy" id="energySeg"></div>
+        <div class="bar-row"><span class="lbl">энергия</span><span class="val" id="energyText">20 / 20</span></div>
+        <div class="bar sk energy"><i id="energyFill"></i></div>
       </div>
     </div>
   </header>
 
   <div class="head">
-    <h2>Разделы</h2>
-    <span class="rule"></span>
-    <span class="hint">8 окон</span>
+    <h2>разделы</h2>
+    <span class="hint">8 окошек</span>
   </div>
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot"><span class="rule"></span>Crystal Map · терминал v0.1<span class="rule"></span></div>
+  <div class="foot">Crystal Map · нарисовано от руки · v0.2</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
-  <div class="window" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="window sk" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <div class="win-bar" id="winBar"></div>
+    <div class="squig"></div>
     <div class="win-body" id="winBody"></div>
   </div>
 </div>
@@ -597,8 +622,6 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor("#0b0f0e");
-      if (tg.setBackgroundColor) tg.setBackgroundColor("#0b0f0e");
     }
   } catch (e) { /* не в Telegram — работаем как обычная страница */ }
 
@@ -611,9 +634,9 @@
     } catch (e) {}
   }
 
-  // ---------- Свой набор иконок (stroke = currentColor) ----------
-  function S(inner, vb) {
-    return '<svg viewBox="0 0 ' + (vb || "24 24") + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  // ---------- Свой набор рисованных иконок (stroke = currentColor) ----------
+  function S(inner) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
   }
 
   var ICONS = {
@@ -625,11 +648,43 @@
     top: S('<path d="M8.2 4.4h7.6v5.2a3.8 3.8 0 0 1-7.6 0z"/><path d="M8.2 6H5.4v1.5c0 1.8 1.1 3 2.8 3.2M15.8 6h2.8v1.5c0 1.8-1.1 3-2.8 3.2"/><path d="M12 13.5V17M8.6 19.8h6.8M10 17h4"/>'),
     quests: S('<circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="3.9"/><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2"/>'),
     settings: S('<path d="M4 7.2h8.4M16.6 7.2H20M4 12h2.6M10.6 12H20M4 16.8h10.4M18.4 16.8H20"/><circle cx="14.6" cy="7.2" r="2"/><circle cx="8.6" cy="12" r="2"/><circle cx="16.4" cy="16.8" r="2"/>'),
-    coin: S('<circle cx="12" cy="12" r="8.4"/><path d="M12 7.8 15.4 12 12 16.2 8.6 12z"/>', "24 24"),
-    bolt: S('<path d="M13.2 3.2 6 13.6h4.7L10.6 20.8 18 10.2h-4.8z"/>', "24 24"),
-    diamond: '<svg viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M4 .6 7.4 4 4 7.4.6 4z"/></svg>',
-    close: S('<path d="M5 5l14 14M19 5 5 19"/>', "24 24")
+    coin: S('<circle cx="12" cy="12" r="8.4"/><path d="M12 7.8 15.4 12 12 16.2 8.6 12z"/>'),
+    bolt: S('<path d="M13.2 3.2 6 13.6h4.7L10.6 20.8 18 10.2h-4.8z"/>'),
+    sun: S('<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>'),
+    moon: S('<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>'),
+    diamond: '<svg viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M4 .8 7.2 4 4 7.2.8 4z"/></svg>',
+    close: S('<path d="M5 5l14 14M19 5 5 19"/>')
   };
+
+  // ---------- Тема: белая (бумага, чёрный контур) / чёрная (чёрный фон, белый контур) ----------
+  var THEME_KEY = "cm_theme";
+  var themeBtn = document.getElementById("themeBtn");
+
+  function applyTheme(theme) {
+    var dark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    themeBtn.innerHTML = dark ? ICONS.sun : ICONS.moon;
+    themeBtn.setAttribute("aria-label", dark ? "Включить белую тему" : "Включить чёрную тему");
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#0d0d0c" : "#faf9f6");
+    try {
+      if (tg) {
+        if (tg.setHeaderColor) tg.setHeaderColor(dark ? "#0d0d0c" : "#faf9f6");
+        if (tg.setBackgroundColor) tg.setBackgroundColor(dark ? "#0d0d0c" : "#faf9f6");
+      }
+    } catch (e) {}
+    try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
+  }
+
+  var savedTheme = "light";
+  try { savedTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (e) {}
+  applyTheme(savedTheme);
+
+  themeBtn.addEventListener("click", function () {
+    haptic("light");
+    var cur = document.documentElement.getAttribute("data-theme");
+    applyTheme(cur === "dark" ? "light" : "dark");
+  });
 
   // ---------- Демо-данные для предпросмотра вне Telegram ----------
   var DEMO_PLAYER = {
@@ -640,53 +695,53 @@
   var state = { player: DEMO_PLAYER };
 
   // ---------- Окошки ----------
-  // accent — цвет акцента, icon — ключ из ICONS, features — список будущих фич.
+  // icon — ключ из ICONS, features — список будущих фич. Чтобы добавить окошко — допиши объект сюда.
   var SECTIONS = [
     {
-      id: "profile", num: "01", icon: "profile", accent: "#e6c26a",
-      title: "Профиль", sub: "Твой герой и статистика", live: true,
+      id: "profile", num: "01", icon: "profile", live: true,
+      title: "Профиль", sub: "твой герой и статистика",
       desc: "Всё о твоём герое: уровень, опыт, достижения и звания.",
       features: ["Достижения и звания", "Подробная статистика добычи", "Кастомизация аватара и рамок"]
     },
     {
-      id: "map", num: "02", icon: "map", accent: "#4fc9bd",
-      title: "Карта", sub: "Локации и путешествия",
+      id: "map", num: "02", icon: "map",
+      title: "Карта", sub: "локации и путешествия",
       desc: "Карта мира с локациями, событиями и секретами.",
       features: ["6 локаций с разными кристаллами", "Секретные места и боссы", "События по расписанию"]
     },
     {
-      id: "inventory", num: "03", icon: "inventory", accent: "#5aa9f0",
-      title: "Инвентарь", sub: "Кристаллы и предметы",
+      id: "inventory", num: "03", icon: "inventory",
+      title: "Инвентарь", sub: "кристаллы и предметы",
       desc: "Все добытые кристаллы и предметы в одном месте.",
       features: ["Коллекция кристаллов", "Редкие находки", "Быстрая продажа"]
     },
     {
-      id: "shop", num: "04", icon: "shop", accent: "#a3d15a",
-      title: "Магазин", sub: "Улучшения и скины",
+      id: "shop", num: "04", icon: "shop",
+      title: "Магазин", sub: "улучшения и скины",
       desc: "Улучшения кирки, заряда и не только.",
       features: ["Кирки и буры", "Скины и рамки", "Бустеры на добычу"]
     },
     {
-      id: "bonus", num: "05", icon: "bonus", accent: "#e2719b",
-      title: "Бонус", sub: "Ежедневные награды",
+      id: "bonus", num: "05", icon: "bonus",
+      title: "Бонус", sub: "ежедневные награды",
       desc: "Ежедневные подарки и награды за серии входов.",
       features: ["Ежедневный бонус", "Награда за серию", "Колесо фортуны"]
     },
     {
-      id: "top", num: "06", icon: "top", accent: "#f08a4b",
-      title: "Топ", sub: "Рейтинг игроков",
+      id: "top", num: "06", icon: "top",
+      title: "Топ", sub: "рейтинг игроков",
       desc: "Лучшие старатели Crystal Map.",
       features: ["Топ по ценности коллекции", "Топ по уровню", "Недельные лиги"]
     },
     {
-      id: "quests", num: "07", icon: "quests", accent: "#9d8df5",
-      title: "Квесты", sub: "Задания и награды",
+      id: "quests", num: "07", icon: "quests",
+      title: "Квесты", sub: "задания и награды",
       desc: "Задания, за которые дают монеты и редкие кристаллы.",
       features: ["Ежедневные квесты", "Цепочки заданий", "Награды за серии"]
     },
     {
-      id: "settings", num: "08", icon: "settings", accent: "#8b9c93",
-      title: "Настройки", sub: "Звук, уведомления, профиль",
+      id: "settings", num: "08", icon: "settings",
+      title: "Настройки", sub: "звук, уведомления, профиль",
       desc: "Настрой бота под себя.",
       features: ["Уведомления", "Звуки и вибрация", "Смена имени"]
     }
@@ -704,9 +759,8 @@
   var backdrop = document.getElementById("backdrop");
   var winBar = document.getElementById("winBar");
   var winBody = document.getElementById("winBody");
-  var xpSeg = document.getElementById("xpSeg");
-  var energySeg = document.getElementById("energySeg");
-  var SEGMENTS = 12;
+  var xpFill = document.getElementById("xpFill");
+  var energyFill = document.getElementById("energyFill");
 
   document.getElementById("coinIcon").innerHTML = ICONS.coin;
   document.getElementById("boltIcon").innerHTML = ICONS.bolt;
@@ -720,9 +774,9 @@
     var html = "";
     SECTIONS.forEach(function (s, i) {
       html +=
-        '<button class="tile" type="button" data-id="' + s.id + '" style="--accent:' + s.accent + ';animation-delay:' + (i * 40) + 'ms">' +
+        '<button class="tile sk" type="button" data-id="' + s.id + '" style="animation-delay:' + (i * 35) + 'ms">' +
           '<span class="num">' + s.num + '</span>' +
-          '<span class="ic">' + ICONS[s.icon] + '</span>' +
+          '<span class="ic pen">' + ICONS[s.icon] + '</span>' +
           '<span class="tt">' + s.title + '</span>' +
           '<span class="ts">' + s.sub + '</span>' +
           '<span class="soon"><i></i>скоро</span>' +
@@ -737,15 +791,6 @@
     });
   }
 
-  function renderSegs(el, value, max) {
-    var filled = max > 0 ? Math.round(value / max * SEGMENTS) : 0;
-    if (value > 0 && filled === 0) filled = 1;
-    filled = Math.max(0, Math.min(SEGMENTS, filled));
-    var html = "";
-    for (var i = 0; i < SEGMENTS; i++) html += "<i" + (i < filled ? ' class="on"' : "") + "></i>";
-    el.innerHTML = html;
-  }
-
   function renderHero() {
     var p = state.player;
     var name = p.name || "Игрок";
@@ -756,20 +801,20 @@
     setText("xpText", p.xp + " / " + p.xp_needed);
     setText("energyText", p.energy + " / " + p.max_energy);
     document.getElementById("avatar").textContent = name.trim().charAt(0).toUpperCase() || "И";
-    renderSegs(xpSeg, p.xp, p.xp_needed);
-    renderSegs(energySeg, p.energy, p.max_energy);
+    xpFill.style.width = Math.max(0, Math.min(100, Math.round(p.xp / Math.max(1, p.xp_needed) * 100))) + "%";
+    energyFill.style.width = Math.max(0, Math.min(100, Math.round(p.energy / Math.max(1, p.max_energy) * 100))) + "%";
   }
 
   function profileHtml(p) {
     var cells = [
-      ["Уровень", p.level],
-      ["Опыт", p.xp + " / " + p.xp_needed],
-      ["Монеты", p.coins],
-      ["Энергия", p.energy + " / " + p.max_energy],
-      ["Кирка", "ур. " + p.pickaxe],
-      ["Добыто", p.mined + " шт."]
+      ["уровень", p.level],
+      ["опыт", p.xp + " / " + p.xp_needed],
+      ["монеты", p.coins],
+      ["энергия", p.energy + " / " + p.max_energy],
+      ["кирка", "ур. " + p.pickaxe],
+      ["добыто", p.mined + " шт."]
     ];
-    var html = '<div class="stats">';
+    var html = '<div class="stats sk">';
     cells.forEach(function (c) {
       html += '<div class="stat"><div class="k">' + c[0] + '</div><div class="v">' + c[1] + '</div></div>';
     });
@@ -781,28 +826,27 @@
     var s = SECTION_BY_ID[id];
     if (!s) return;
 
-    winBar.style.setProperty("--accent", s.accent);
     winBar.innerHTML =
       '<span class="idx">' + s.num + '</span>' +
       '<span class="name">' + s.title + '</span>' +
-      '<button class="win-close" type="button" id="winClose" aria-label="Закрыть">' + ICONS.close + '</button>';
+      '<button class="win-close sk" type="button" id="winClose" aria-label="Закрыть">' + ICONS.close + '</button>';
 
     var html = "" +
-      '<div class="m-top" style="--accent:' + s.accent + '">' +
-        '<div class="m-ic">' + ICONS[s.icon] + '</div>' +
+      '<div class="m-top">' +
+        '<div class="m-ic sk"><span class="pen">' + ICONS[s.icon] + '</span></div>' +
         '<div>' +
           '<h3 class="m-title" id="mTitle">' + s.title + '</h3>' +
           '<div class="m-sub">' + s.sub + '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="m-status" style="--accent:' + s.accent + '"><i></i>в разработке · скоро</div>' +
+      '<div class="m-status sk"><i></i>в разработке · скоро</div>' +
       '<p class="m-desc">' + s.desc + '</p>';
 
     if (s.live) {
-      html += '<div class="m-label">Сейчас у тебя</div>' + profileHtml(state.player);
+      html += '<div class="m-label">сейчас у тебя</div>' + profileHtml(state.player);
     }
 
-    html += '<div class="m-label">Что появится здесь</div><ul class="m-list" style="--accent:' + s.accent + '">';
+    html += '<div class="m-label">что появится здесь</div><ul class="m-list">';
     s.features.forEach(function (f) {
       html += '<li><span class="d">' + ICONS.diamond + '</span><span>' + esc(f) + '</span><span class="tag">скоро</span></li>';
     });
@@ -824,14 +868,13 @@
     try { if (tg && tg.BackButton) tg.BackButton.hide(); } catch (e) {}
   }
 
-  winBody.addEventListener("click", function (e) {
+  function onCloseClick(e) {
     var btn = e.target.closest ? e.target.closest("#winClose") : null;
     if (btn) { haptic("light"); closeModal(); }
-  });
-  winBar.addEventListener("click", function (e) {
-    var btn = e.target.closest ? e.target.closest("#winClose") : null;
-    if (btn) { haptic("light"); closeModal(); }
-  });
+  }
+
+  winBody.addEventListener("click", onCloseClick);
+  winBar.addEventListener("click", onCloseClick);
   backdrop.addEventListener("click", function (e) { if (e.target === backdrop) closeModal(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
 

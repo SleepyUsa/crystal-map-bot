@@ -73,6 +73,9 @@ def new_player(uid: int, name: str, username: str | None = None) -> dict[str, An
         "mined": 0,
         "mined_value": 0,
         "last_bonus": 0.0,
+        "factories": [{"level": 1}],   # стартовый завод: 1 монета в минуту
+        "factory_ts": now,             # с какого момента копится копилка заводов
+        "factory_bank": 0.0,           # уже накоплено (дробная часть при пересчёте)
         "created": now,
     }
 
@@ -252,6 +255,115 @@ def daily_bonus(p: dict[str, Any], now: float | None = None) -> dict[str, Any]:
     p["last_energy_ts"] = now
     p["last_bonus"] = now
     return {"ok": True, "coins": reward}
+
+
+# ---------- Заводы (пассивный доход) ----------
+FACTORY_MAX = 6                 # максимум заводов у игрока
+FACTORY_MAX_LEVEL = 10          # максимальный уровень одного завода
+FACTORY_CAP_SECONDS = 8 * 3600  # копилка завода копит не больше 8 часов
+FACTORY_UPGRADE_BASE = 25       # улучшение завода уровня L стоит 25 * L^2
+FACTORY_BUY_BASE = 40           # N-й завод стоит 40 * N^2
+
+
+def factory_rate(p: dict[str, Any]) -> int:
+    """Суммарный доход всех заводов: монет в минуту."""
+    return sum(int(f.get("level", 1)) for f in p.get("factories", []))
+
+
+def factory_upgrade_cost(level: int) -> int:
+    return FACTORY_UPGRADE_BASE * level * level
+
+
+def factory_buy_cost(count: int) -> int:
+    return FACTORY_BUY_BASE * count * count
+
+
+def factory_pending(p: dict[str, Any], now: float | None = None) -> float:
+    """Сколько монет уже накопилось в копилке заводов."""
+    now = time.time() if now is None else now
+    elapsed = min(max(0.0, now - float(p.get("factory_ts", now))), FACTORY_CAP_SECONDS)
+    return float(p.get("factory_bank", 0.0)) + factory_rate(p) * elapsed / 60.0
+
+
+def _factory_materialize(p: dict[str, Any], now: float) -> None:
+    """Фиксирует накопленное в bank и запускает таймер заново (перед сменой дохода)."""
+    p["factory_bank"] = factory_pending(p, now)
+    p["factory_ts"] = now
+
+
+def factory_collect(p: dict[str, Any], now: float | None = None) -> dict[str, Any]:
+    """Забрать накопленные заводами монеты."""
+    now = time.time() if now is None else now
+    pending = factory_pending(p, now)
+    coins = int(pending)
+    if coins <= 0:
+        return {"ok": False, "error": "empty", "coins": 0}
+    p["coins"] += coins
+    p["factory_bank"] = pending - coins
+    p["factory_ts"] = now
+    return {"ok": True, "coins": coins}
+
+
+def factory_buy(p: dict[str, Any], now: float | None = None) -> dict[str, Any]:
+    """Построить ещё один завод (начинает с 1 уровня)."""
+    now = time.time() if now is None else now
+    factories = p.setdefault("factories", [])
+    count = len(factories)
+    if count >= FACTORY_MAX:
+        return {"ok": False, "error": "max"}
+    cost = factory_buy_cost(count)
+    if p["coins"] < cost:
+        return {"ok": False, "error": "not_enough", "cost": cost}
+    _factory_materialize(p, now)
+    p["coins"] -= cost
+    factories.append({"level": 1})
+    return {"ok": True, "cost": cost, "count": len(factories)}
+
+
+def factory_upgrade(p: dict[str, Any], index: int, now: float | None = None) -> dict[str, Any]:
+    """Улучшить завод: +1 монета в минуту."""
+    now = time.time() if now is None else now
+    factories = p.setdefault("factories", [])
+    if not (0 <= index < len(factories)):
+        return {"ok": False, "error": "no_factory"}
+    level = int(factories[index].get("level", 1))
+    if level >= FACTORY_MAX_LEVEL:
+        return {"ok": False, "error": "max_level"}
+    cost = factory_upgrade_cost(level)
+    if p["coins"] < cost:
+        return {"ok": False, "error": "not_enough", "cost": cost}
+    _factory_materialize(p, now)
+    p["coins"] -= cost
+    factories[index]["level"] = level + 1
+    return {"ok": True, "cost": cost, "level": level + 1, "index": index}
+
+
+def factories_info(p: dict[str, Any], now: float | None = None) -> dict[str, Any]:
+    """Данные о заводах для Mini App."""
+    now = time.time() if now is None else now
+    factories = []
+    for i, f in enumerate(p.get("factories", [])):
+        lvl = int(f.get("level", 1))
+        factories.append({
+            "index": i,
+            "level": lvl,
+            "rate": lvl,
+            "upgrade_cost": None if lvl >= FACTORY_MAX_LEVEL else factory_upgrade_cost(lvl),
+        })
+    count = len(factories)
+    rate = factory_rate(p)
+    pending = factory_pending(p, now)
+    return {
+        "factories": factories,
+        "rate": rate,
+        "pending": int(pending),
+        "pending_exact": round(pending, 3),
+        "cap": int(rate * FACTORY_CAP_SECONDS / 60),
+        "cap_seconds": FACTORY_CAP_SECONDS,
+        "buy_cost": None if count >= FACTORY_MAX else factory_buy_cost(count),
+        "max": FACTORY_MAX,
+        "max_level": FACTORY_MAX_LEVEL,
+    }
 
 
 def leaderboard(players: dict[str, dict[str, Any]], limit: int = 10) -> list[dict[str, Any]]:

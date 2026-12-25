@@ -1013,6 +1013,258 @@
 
   .b-claim:active { transform: scale(0.97); }
   .b-claim[disabled] { opacity: 0.6; }
+
+  /* ---------- Заводы ---------- */
+  .f-bank {
+    position: relative;
+    padding: 13px 14px 14px;
+    --r1: 12px 18px 13px 17px / 17px 12px 18px 13px;
+    --r2: 18px 12px 17px 13px / 13px 18px 12px 17px;
+    --skew: 0.4deg;
+    --skew2: -0.35deg;
+  }
+
+  .f-bank-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .f-bank-k { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .f-bank-rate { font-size: 12.5px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+
+  .f-bank-sum { display: flex; align-items: baseline; gap: 7px; margin-top: 6px; }
+
+  .f-bank-sum #fPending {
+    display: inline-block;
+    font-weight: 800;
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: -0.5px;
+  }
+
+  .f-bank-sum #fPending.bump { animation: fBump 0.36s ease; }
+
+  @keyframes fBump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.14); }
+    100% { transform: scale(1); }
+  }
+
+  .f-bank-cur { font-size: 14px; color: var(--ink-soft); }
+  .f-bank .bar { margin-top: 10px; }
+  .f-bank-cap { margin-top: 7px; font-size: 12px; line-height: 1.3; color: var(--ink-faint); }
+
+  .f-collect {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px 10px;
+    border: none;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 800;
+    font-size: 16.5px;
+    line-height: 1.1;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+    --r1: 11px 17px 12px 16px / 16px 11px 17px 12px;
+    --r2: 17px 11px 16px 12px / 12px 17px 11px 16px;
+    --skew: 0.5deg;
+    --skew2: -0.4deg;
+  }
+
+  .f-collect:active { transform: scale(0.97); }
+  .f-collect[disabled] { opacity: 0.5; cursor: default; }
+
+  .f-msg { min-height: 18px; margin-top: 8px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--ink-soft); }
+
+  .f-list { margin: 0; padding: 0; list-style: none; }
+
+  .f-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 2px;
+    border-bottom: 1.5px dashed var(--ink-faint);
+  }
+
+  .f-row:last-child { border-bottom: none; }
+
+  .f-row-ic {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    border: 1.8px solid var(--ink);
+    border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+  }
+
+  .f-row-ic svg { width: 20px; height: 20px; }
+
+  .f-row-txt { min-width: 0; display: block; }
+  .f-row-nm { display: block; font-weight: 800; font-size: 15px; line-height: 1.1; }
+  .f-row-sub { display: block; margin-top: 3px; font-size: 12px; line-height: 1.1; color: var(--ink-soft); }
+
+  .f-btn {
+    margin-left: auto;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border: none;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 800;
+    font-size: 12.5px;
+    line-height: 1.1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+    --r1: 8px 12px 9px 13px / 12px 8px 13px 9px;
+    --r2: 12px 8px 13px 9px / 9px 13px 8px 12px;
+    --skew: 0.7deg;
+    --skew2: -0.6deg;
+  }
+
+  .f-btn:active { transform: scale(0.95); }
+  .f-btn b { font-weight: 800; }
+  .f-btn.poor { opacity: 0.55; }
+  .f-max { margin-left: auto; padding: 6px 4px; font-size: 12px; font-weight: 800; color: var(--ink-faint); white-space: nowrap; }
+
+  .f-buy {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px 13px;
+    border: none;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+    --r1: 12px 18px 13px 17px / 17px 12px 18px 13px;
+    --r2: 18px 12px 17px 13px / 13px 18px 12px 17px;
+    --skew: -0.4deg;
+    --skew2: 0.35deg;
+  }
+
+  .f-buy:active { transform: scale(0.975); }
+  .f-buy.poor { opacity: 0.6; }
+  .f-buy-txt { display: block; min-width: 0; }
+  .f-buy-t { display: block; font-weight: 800; font-size: 15.5px; line-height: 1.1; }
+  .f-buy-s { display: block; margin-top: 3px; font-size: 12px; line-height: 1.1; color: var(--ink-soft); }
+  .f-buy-c { margin-left: auto; font-weight: 800; font-size: 17px; line-height: 1; white-space: nowrap; }
+
+  .f-limit {
+    margin-top: 14px;
+    padding: 12px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink-soft);
+    --r1: 12px 18px 13px 17px / 17px 12px 18px 13px;
+    --r2: 18px 12px 17px 13px / 13px 18px 12px 17px;
+    --skew: -0.4deg;
+    --skew2: 0.35deg;
+  }
+
+  /* ---------- Инвентарь ---------- */
+  :root {
+    --c-quartz: #5b7c99;
+    --c-amethyst: #7b3fd4;
+    --c-emerald: #1c8a4b;
+    --c-ruby: #d92d20;
+    --c-sapphire: #1f6fd0;
+    --c-void: #b03bbf;
+  }
+
+  [data-theme="dark"] {
+    --c-quartz: #b9c9d9;
+    --c-amethyst: #cba8ff;
+    --c-emerald: #7be38f;
+    --c-ruby: #ff7b72;
+    --c-sapphire: #7db8ff;
+    --c-void: #f08bff;
+  }
+
+  .inv-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+
+  .inv-tab {
+    flex: 1;
+    padding: 10px 8px;
+    border: none;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 800;
+    font-size: 14.5px;
+    line-height: 1.1;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    --r1: 10px 16px 11px 15px / 15px 10px 16px 11px;
+    --r2: 16px 10px 15px 11px / 11px 16px 10px 15px;
+    --skew: 0.6deg;
+    --skew2: -0.5deg;
+  }
+
+  .inv-tab:nth-child(2) { --skew: -0.55deg; --skew2: 0.45deg; }
+  .inv-tab:active { transform: scale(0.97); }
+  .inv-tab > span { position: relative; z-index: 1; }
+  .inv-tab.active { background: var(--ink); color: var(--bg); }
+
+  .inv-sum {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 6px;
+    padding: 11px 6px;
+    --r1: 10px 16px 11px 15px / 15px 10px 16px 11px;
+    --r2: 16px 10px 15px 11px / 11px 16px 10px 15px;
+    --skew: -0.35deg;
+    --skew2: 0.3deg;
+  }
+
+  .inv-sum-c { flex: 1; text-align: center; }
+  .inv-sum-c span { display: block; font-size: 11.5px; line-height: 1.1; color: var(--ink-soft); }
+  .inv-sum-c b { display: block; margin-top: 4px; font-weight: 800; font-size: 19px; line-height: 1; }
+
+  .inv-list { margin: 0; padding: 0; list-style: none; }
+
+  .inv-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 2px;
+    border-bottom: 1.5px dashed var(--ink-faint);
+    color: var(--rc);
+  }
+
+  .inv-row:last-child { border-bottom: none; }
+  .inv-row.empty { opacity: 0.42; }
+
+  .inv-row-ic {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: grid;
+    place-items: center;
+    border: 1.8px solid var(--rc);
+    border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+  }
+
+  .inv-row-ic svg { width: 20px; height: 20px; }
+
+  .inv-row-txt { min-width: 0; display: block; }
+  .inv-row-nm { display: block; font-weight: 800; font-size: 15px; line-height: 1.1; }
+  .inv-row-sub { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.1; color: var(--ink-soft); }
+
+  .inv-row-right { margin-left: auto; text-align: right; }
+  .inv-row-cnt { display: block; font-weight: 800; font-size: 16px; line-height: 1.1; }
+  .inv-row-sum { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.1; color: var(--ink-soft); }
+
+  .inv-hint { margin: 12px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink-soft); text-align: center; }
+  .inv-hint.top { margin: 0 0 6px; text-align: left; }
 </style>
 </head>
 <body>
@@ -1069,7 +1321,7 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v0.7</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v0.8</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
@@ -1131,7 +1383,9 @@
     glitch: S('<path d="M4 6.6h7.6M13.8 6.6h6.2M6.4 10.4h11.2M4 14.2h5.8M12.2 14.2h7.8M4 18h11.4M17.6 18h2.4"/>'),
     miner: S('<path d="M5.2 15.2a6.8 6.8 0 0 1 13.6 0"/><path d="M3.8 15.2h16.4"/><circle cx="12" cy="11.4" r="2.1"/><path d="M12 4.6v1.4"/>'),
     lumberjack: S('<path d="M5.4 19.8 15.4 8.4"/><path d="M13.4 4.8c2.8-.2 5.2 1.2 6.6 3.8-2.3.5-4.2 1.8-5.6 3.8-1.8-2-2.2-5-1-7.6z"/>'),
-    chessmaster: S('<path d="M12 3.6v3.4M10.3 5.3h3.4"/><path d="M8.8 12.4c0-2 1.4-3.5 3.2-3.5s3.2 1.5 3.2 3.5c0 1.5-.7 2.5-1.5 3.5h-3.4c-.8-1-1.5-2-1.5-3.5z"/><path d="M8 19.8h8M8.8 16h6.4l.8 3.8H8z"/>')
+    chessmaster: S('<path d="M12 3.6v3.4M10.3 5.3h3.4"/><path d="M8.8 12.4c0-2 1.4-3.5 3.2-3.5s3.2 1.5 3.2 3.5c0 1.5-.7 2.5-1.5 3.5h-3.4c-.8-1-1.5-2-1.5-3.5z"/><path d="M8 19.8h8M8.8 16h6.4l.8 3.8H8z"/>'),
+    factory: S('<path d="M4 19.4V9.8l4.6 2.6V9.8l4.6 2.6V9.8l4.6 2.6v7z"/><path d="M17.8 12.4V5.2h2.6v14.2"/><path d="M6.8 16.6h1.8M10.4 16.6h1.8M14 16.6h1.8"/>'),
+    gem: S('<path d="M12 3.2 19 8.2l-2.8 11.6H7.8L5 8.2z"/><path d="M5 8.2h14M9.2 8.2 12 3.2l2.8 5M9.2 8.2l1.6 11.6M14.8 8.2l-1.6 11.6"/>')
   };
 
   // ---------- Тема: при входе всегда чёрная, переключатель — в шапке ----------
@@ -1163,7 +1417,8 @@
   // ---------- Демо-данные для предпросмотра вне Telegram ----------
   var DEMO_PLAYER = {
     name: "Игрок", level: 3, xp: 40, xp_needed: 140, coins: 245,
-    energy: 14, max_energy: 20, pickaxe: 2, mined: 37, mined_value: 410
+    energy: 14, max_energy: 20, pickaxe: 2, mined: 37, mined_value: 410,
+    crystals: { quartz: 12, amethyst: 5, emerald: 2, ruby: 1 }
   };
 
   var state = { player: DEMO_PLAYER };
@@ -1184,8 +1439,8 @@
       features: ["Крутка за монеты и кристаллы", "Редкие и легендарные персонажи", "Гарантированный редкий герой за серию круток"]
     },
     {
-      id: "inventory", num: "03", icon: "inventory",
-      title: "Инвентарь", sub: "кристаллы и предметы",
+      id: "inventory", num: "03", icon: "inventory", live: true,
+      title: "Инвентарь", sub: "кристаллы и персонажи",
       desc: "Все добытые кристаллы и предметы в одном месте.",
       features: ["Коллекция кристаллов", "Редкие находки", "Быстрая продажа"]
     },
@@ -1202,10 +1457,10 @@
       features: ["Ежедневный бонус", "Награда за серию", "Колесо фортуны"]
     },
     {
-      id: "top", num: "06", icon: "top",
-      title: "Топ", sub: "рейтинг игроков",
-      desc: "Лучшие старатели Crystal Map.",
-      features: ["Топ по ценности коллекции", "Топ по уровню", "Недельные лиги"]
+      id: "factories", num: "06", icon: "factory", live: true,
+      title: "Заводы", sub: "фабрики монет",
+      desc: "Твои заводы: каждый приносит монеты каждую минуту.",
+      features: ["Пассивный доход каждую минуту", "Улучшение и новые заводы", "Копилка на 8 часов"]
     },
     {
       id: "quests", num: "07", icon: "quests",
@@ -1300,6 +1555,16 @@
     var v = Math.round(x * 10) / 10;
     return String(v).replace(".", ",") + "%";
   }
+
+  // ---------- Кристаллы (для инвентаря) ----------
+  var CRYSTALS = [
+    { id: "quartz",   name: "Кварц",           sell: 5,   cls: "c-quartz" },
+    { id: "amethyst", name: "Аметист",         sell: 14,  cls: "c-amethyst" },
+    { id: "emerald",  name: "Изумруд",         sell: 35,  cls: "c-emerald" },
+    { id: "ruby",     name: "Рубин",           sell: 80,  cls: "c-ruby" },
+    { id: "sapphire", name: "Сапфир",          sell: 180, cls: "c-sapphire" },
+    { id: "void",     name: "Кристалл Бездны", sell: 500, cls: "c-void" }
+  ];
 
   function esc(t) {
     return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -1855,6 +2120,333 @@
     applyBonusClaimed(reward);
   }
 
+  // ---------- Заводы ----------
+  var FACT_KEY = "cm_fact_v1";
+  var FACT_MAX = 6;
+  var FACT_MAX_LEVEL = 10;
+  var FACT_CAP_SECONDS = 8 * 3600;
+  var factState = { list: [{ level: 1 }], ts: 0, bank: 0, busy: false, timer: 0, msgTimer: 0 };
+
+  function plural(n, one, few, many) {
+    var a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return many;
+    if (b > 1 && b < 5) return few;
+    if (b === 1) return one;
+    return many;
+  }
+
+  function formatNum(n) {
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  }
+
+  function factRate(list) {
+    var s = 0;
+    for (var i = 0; i < list.length; i++) s += (list[i].level || 1);
+    return s;
+  }
+
+  function factUpgradeCost(level) { return 25 * level * level; }
+  function factBuyCost(count) { return 40 * count * count; }
+
+  function factPendingNow() {
+    var rate = factRate(factState.list);
+    var elapsed = Math.min(Math.max(0, (Date.now() - factState.ts) / 1000), FACT_CAP_SECONDS);
+    return factState.bank + rate * elapsed / 60;
+  }
+
+  function factCapCoins() { return factRate(factState.list) * FACT_CAP_SECONDS / 60; }
+
+  function syncFactsFromPlayer() {
+    var f = state.player && state.player.factories;
+    if (!f || !Array.isArray(f.factories)) return false;
+    factState.list = f.factories.map(function (x) { return { level: x.level || 1 }; });
+    factState.ts = Date.now();
+    factState.bank = (typeof f.pending_exact === "number") ? f.pending_exact : (f.pending || 0);
+    return true;
+  }
+
+  function loadDemoFacts() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(FACT_KEY) || "null");
+      if (saved && Array.isArray(saved.list) && saved.list.length) {
+        factState.list = saved.list.slice(0, FACT_MAX).map(function (x) {
+          return { level: Math.max(1, Math.min(FACT_MAX_LEVEL, Number(x && x.level) || 1)) };
+        });
+        factState.ts = Number(saved.ts) || Date.now();
+        factState.bank = Math.max(0, Number(saved.bank) || 0);
+        return;
+      }
+    } catch (e) {}
+    factState.list = [{ level: 1 }];
+    factState.ts = Date.now();
+    factState.bank = 0;
+  }
+
+  function saveDemoFacts() {
+    try {
+      localStorage.setItem(FACT_KEY, JSON.stringify({ list: factState.list, ts: factState.ts, bank: factState.bank }));
+    } catch (e) {}
+  }
+
+  function refreshFacts() {
+    if (isTelegram) {
+      if (!syncFactsFromPlayer()) loadDemoFacts();
+    } else {
+      loadDemoFacts();
+    }
+  }
+
+  function factoriesHtml() {
+    var rate = factRate(factState.list);
+    var coins = coinsNow();
+    var rows = factState.list.map(function (f, i) {
+      var lvl = f.level || 1;
+      var cost = lvl >= FACT_MAX_LEVEL ? null : factUpgradeCost(lvl);
+      var btn = cost === null
+        ? '<span class="f-max">макс</span>'
+        : '<button class="f-btn sk' + (coins < cost ? ' poor' : '') + '" type="button" data-fact="upgrade" data-i="' + i + '"><span>Улучшить</span><b>' + cost + '</b></button>';
+      return '<li class="f-row">' +
+        '<span class="f-row-ic">' + ICONS.factory + '</span>' +
+        '<span class="f-row-txt">' +
+          '<span class="f-row-nm">Завод №' + (i + 1) + '</span>' +
+          '<span class="f-row-sub">ур. ' + lvl + ' · ' + lvl + ' ' + plural(lvl, "монета", "монеты", "монет") + ' в минуту</span>' +
+        '</span>' +
+        btn +
+      '</li>';
+    }).join("");
+
+    var count = factState.list.length;
+    var buyCost = count >= FACT_MAX ? null : factBuyCost(count);
+    var buy = buyCost === null
+      ? '<div class="f-limit sk"><span>построено максимум заводов — ' + FACT_MAX + ' из ' + FACT_MAX + '</span></div>'
+      : '<button class="f-buy sk' + (coins < buyCost ? ' poor' : '') + '" type="button" data-fact="buy">' +
+          '<span class="f-buy-txt"><span class="f-buy-t">Построить завод №' + (count + 1) + '</span><span class="f-buy-s">+1 монета в минуту</span></span>' +
+          '<b class="f-buy-c">' + buyCost + '</b>' +
+        '</button>';
+
+    return '' +
+      '<div class="f-bank sk" id="fBank">' +
+        '<div class="f-bank-top">' +
+          '<span class="f-bank-k">копилка заводов</span>' +
+          '<span class="f-bank-rate">+' + rate + ' ' + plural(rate, "монета", "монеты", "монет") + ' в минуту</span>' +
+        '</div>' +
+        '<div class="f-bank-sum"><span id="fPending">0</span><span class="f-bank-cur">монет</span></div>' +
+        '<div class="bar sk"><i id="fFill"></i></div>' +
+        '<div class="f-bank-cap" id="fCap"></div>' +
+        '<button class="f-collect sk" id="fCollect" type="button">Собрать</button>' +
+      '</div>' +
+      '<div class="f-msg" id="fMsg"></div>' +
+      '<div class="m-label">твои заводы · ' + count + ' из ' + FACT_MAX + '</div>' +
+      '<ul class="f-list">' + rows + '</ul>' +
+      buy +
+      '<p class="inv-hint">Заводы копят монеты, даже когда ты не в игре. Копилка вмещает 8 часов дохода, а улучшение завода добавляет +1 монету в минуту.</p>';
+  }
+
+  function updateFactoriesLive() {
+    var pendEl = document.getElementById("fPending");
+    if (!pendEl) return;
+    var pending = factPendingNow();
+    var coins = Math.floor(pending);
+    var cap = factCapCoins();
+    pendEl.textContent = formatNum(coins);
+    var fill = document.getElementById("fFill");
+    if (fill) fill.style.width = Math.max(0, Math.min(100, Math.round(pending / Math.max(1, cap) * 100))) + "%";
+    var capEl = document.getElementById("fCap");
+    if (capEl) capEl.textContent = "копилка вмещает " + formatNum(Math.round(cap)) + " " + plural(Math.round(cap), "монету", "монеты", "монет");
+    var btn = document.getElementById("fCollect");
+    if (btn) {
+      btn.disabled = coins <= 0 || factState.busy;
+      btn.textContent = coins > 0 ? "Собрать " + formatNum(coins) + " " + plural(coins, "монету", "монеты", "монет") : "Копилка пуста";
+    }
+  }
+
+  function renderFactories() {
+    var bank = document.getElementById("fBank");
+    if (!bank) return;
+    winBody.innerHTML = factoriesHtml();
+    updateFactoriesLive();
+  }
+
+  function startFactoriesTimer() {
+    stopFactoriesTimer();
+    factState.timer = setInterval(function () {
+      if (!document.getElementById("fPending")) { stopFactoriesTimer(); return; }
+      updateFactoriesLive();
+    }, 1000);
+  }
+
+  function stopFactoriesTimer() {
+    if (factState.timer) { clearInterval(factState.timer); factState.timer = 0; }
+  }
+
+  function flashFact(text) {
+    var el = document.getElementById("fMsg");
+    if (!el) return;
+    el.textContent = text;
+    if (factState.msgTimer) clearTimeout(factState.msgTimer);
+    factState.msgTimer = setTimeout(function () {
+      var e = document.getElementById("fMsg");
+      if (e && e.textContent === text) e.textContent = "";
+    }, 2200);
+  }
+
+  function toastFact(text) {
+    var bank = document.getElementById("fBank");
+    if (!bank) return;
+    var toast = document.createElement("div");
+    toast.className = "b-toast";
+    toast.textContent = text;
+    bank.appendChild(toast);
+    setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 1600);
+  }
+
+  function demoFactCollect() {
+    var pending = factPendingNow();
+    var coins = Math.floor(pending);
+    if (coins <= 0) return { ok: false, error: "empty" };
+    state.player.coins = (state.player.coins || 0) + coins;
+    factState.bank = pending - coins;
+    factState.ts = Date.now();
+    saveDemoFacts();
+    return { ok: true, coins: coins };
+  }
+
+  function demoFactBuy() {
+    if (factState.list.length >= FACT_MAX) return { ok: false, error: "max" };
+    var cost = factBuyCost(factState.list.length);
+    if ((state.player.coins || 0) < cost) return { ok: false, error: "not_enough", cost: cost };
+    factState.bank = factPendingNow();
+    factState.ts = Date.now();
+    state.player.coins -= cost;
+    factState.list.push({ level: 1 });
+    saveDemoFacts();
+    return { ok: true, cost: cost };
+  }
+
+  function demoFactUpgrade(index) {
+    var f = factState.list[index];
+    if (!f) return { ok: false, error: "no_factory" };
+    var lvl = f.level || 1;
+    if (lvl >= FACT_MAX_LEVEL) return { ok: false, error: "max_level" };
+    var cost = factUpgradeCost(lvl);
+    if ((state.player.coins || 0) < cost) return { ok: false, error: "not_enough", cost: cost };
+    factState.bank = factPendingNow();
+    factState.ts = Date.now();
+    state.player.coins -= cost;
+    f.level = lvl + 1;
+    saveDemoFacts();
+    return { ok: true, cost: cost, level: f.level };
+  }
+
+  function factAction(action, index) {
+    if (factState.busy) return;
+    factState.busy = true;
+    if (isTelegram) {
+      fetch("/api/factories", {
+        method: "POST",
+        headers: { "X-Telegram-Init-Data": tg.initData || "", "Content-Type": "application/json" },
+        body: JSON.stringify({ action: action, index: index })
+      }).then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }).then(function (data) {
+        factState.busy = false;
+        if (data && data.player) state.player = data.player;
+        if (!syncFactsFromPlayer()) refreshFacts();
+        renderHero();
+        afterFactAction(action, data && data.result, data && data.ok);
+      }).catch(function () {
+        factState.busy = false;
+        flashFact("связь пропала — попробуй ещё раз");
+        updateFactoriesLive();
+      });
+      return;
+    }
+    var res;
+    if (action === "collect") res = demoFactCollect();
+    else if (action === "buy") res = demoFactBuy();
+    else res = demoFactUpgrade(index);
+    factState.busy = false;
+    afterFactAction(action, res, res.ok);
+  }
+
+  function afterFactAction(action, res, ok) {
+    if (ok) renderHero();
+    if (ok && action === "collect" && res) {
+      haptic("medium");
+      toastFact("+" + res.coins + " " + plural(res.coins, "монета", "монеты", "монет"));
+    } else if (ok) {
+      haptic("medium");
+    } else if (res && res.error === "not_enough") {
+      haptic("rigid");
+      flashFact("не хватает монет" + (res.cost ? " — нужно " + res.cost : ""));
+    } else if (res && res.error === "max") {
+      haptic("rigid");
+      flashFact("больше " + FACT_MAX + " заводов не построить");
+    } else if (res && res.error === "max_level") {
+      haptic("rigid");
+      flashFact("завод уже максимального уровня");
+    }
+    renderFactories();
+  }
+
+  function openFactories() {
+    refreshFacts();
+    winBody.innerHTML = factoriesHtml();
+    updateFactoriesLive();
+    startFactoriesTimer();
+  }
+
+  // ---------- Инвентарь: вкладки «Кристаллы» и «Персонажи» ----------
+  var invState = { tab: "crystals" };
+
+  function invCrystalsHtml() {
+    var have = (state.player && state.player.crystals) || {};
+    var totalCount = 0, totalValue = 0;
+    var rows = CRYSTALS.map(function (c) {
+      var n = Number(have[c.id]) || 0;
+      totalCount += n;
+      totalValue += n * c.sell;
+      return '<li class="inv-row' + (n > 0 ? '' : ' empty') + '" style="--rc:var(--' + c.cls + ')">' +
+        '<span class="inv-row-ic">' + ICONS.gem + '</span>' +
+        '<span class="inv-row-txt">' +
+          '<span class="inv-row-nm">' + c.name + '</span>' +
+          '<span class="inv-row-sub">' + c.sell + ' ' + plural(c.sell, "монета", "монеты", "монет") + ' за штуку</span>' +
+        '</span>' +
+        '<span class="inv-row-right">' +
+          '<b class="inv-row-cnt">×' + n + '</b>' +
+          '<span class="inv-row-sum">' + formatNum(n * c.sell) + ' монет</span>' +
+        '</span>' +
+      '</li>';
+    }).join("");
+    return '' +
+      '<div class="inv-sum sk">' +
+        '<div class="inv-sum-c"><span>всего кристаллов</span><b>' + formatNum(totalCount) + '</b></div>' +
+        '<div class="inv-sum-c"><span>общая стоимость</span><b>' + formatNum(totalValue) + '</b></div>' +
+      '</div>' +
+      '<ul class="inv-list">' + rows + '</ul>' +
+      (totalCount === 0 ? '<p class="inv-hint">Кристаллов пока нет — добывай их в шахте через бота, и они появятся здесь.</p>' : '');
+  }
+
+  function invCharsHtml() {
+    return '' +
+      '<p class="inv-hint top">Собрано ' + rollState.owned.length + ' из ' + CHARACTERS.length + '. Нажми на героя, чтобы увидеть способность и описание.</p>' +
+      '<ul class="g-list">' + rowsHtml() + '</ul>';
+  }
+
+  function inventoryHtml() {
+    var tab = invState.tab;
+    var tabs = '<div class="inv-tabs">' +
+      '<button class="inv-tab sk' + (tab === "crystals" ? " active" : "") + '" type="button" data-inv="crystals"><span>Кристаллы</span></button>' +
+      '<button class="inv-tab sk' + (tab === "chars" ? " active" : "") + '" type="button" data-inv="chars"><span>Персонажи</span></button>' +
+    '</div>';
+    return tabs + '<div class="inv-body" id="invBody">' + (tab === "chars" ? invCharsHtml() : invCrystalsHtml()) + '</div>';
+  }
+
+  function openInventory() {
+    winBody.innerHTML = inventoryHtml();
+  }
+
   function genericHtml(s) {
     var html = "" +
       '<div class="m-top">' +
@@ -1894,6 +2486,10 @@
       openRoll();
     } else if (s.id === "bonus") {
       openBonus();
+    } else if (s.id === "factories") {
+      openFactories();
+    } else if (s.id === "inventory") {
+      openInventory();
     } else {
       winBody.innerHTML = genericHtml(s);
     }
@@ -1910,6 +2506,7 @@
   function closeModal() {
     if (!backdrop.classList.contains("open")) return;
     stopBonusTimer();
+    stopFactoriesTimer();
     openId = null;
     if (rollState.spinning) {
       if (rollState.raf) cancelAnimationFrame(rollState.raf);
@@ -1939,6 +2536,21 @@
     if (!t || !t.closest) return;
     if (t.closest("#gSpin")) { haptic("light"); spin(); return; }
     if (t.closest("#bClaim")) { claimBonus(); return; }
+    if (t.closest("#fCollect")) { haptic("light"); factAction("collect", 0); return; }
+    var fb = t.closest("[data-fact]");
+    if (fb) {
+      haptic("light");
+      factAction(fb.getAttribute("data-fact"), Number(fb.getAttribute("data-i") || 0));
+      return;
+    }
+    var invTab = t.closest("[data-inv]");
+    if (invTab) {
+      invState.tab = invTab.getAttribute("data-inv");
+      haptic("light");
+      winBody.innerHTML = inventoryHtml();
+      winBody.scrollTop = 0;
+      return;
+    }
     var rowH = t.closest(".g-row-h");
     if (rowH) {
       var row = rowH.parentNode;
@@ -1980,6 +2592,13 @@
       if (openId === "bonus" && document.getElementById("bTimer")) {
         updateBonusUi();
         startBonusTimer();
+      }
+      if (openId === "factories" && syncFactsFromPlayer()) {
+        renderFactories();
+        startFactoriesTimer();
+      }
+      if (openId === "inventory" && document.getElementById("invBody")) {
+        winBody.innerHTML = inventoryHtml();
       }
     }
   });

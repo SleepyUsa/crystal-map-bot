@@ -16,7 +16,7 @@ from aiohttp import web
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
-from aiogram.exceptions import TelegramBadRequest
+from aiogram.exceptions import TelegramAPIError, TelegramBadRequest
 from aiogram.filters import Command, CommandStart
 from aiogram.types import (
     BotCommand,
@@ -73,11 +73,29 @@ def get_player(user) -> dict:
 
 
 async def safe_edit(cb: CallbackQuery, text: str, kb: InlineKeyboardMarkup | None = None) -> None:
+    """Редактирует сообщение, а если его нельзя изменить (старое, удалено) — шлёт новое."""
     try:
         await cb.message.edit_text(text, reply_markup=kb)
     except TelegramBadRequest as e:
-        if "message is not modified" not in str(e):
-            raise
+        msg = str(e).lower()
+        if "message is not modified" in msg:
+            return
+        log.info("safe_edit: edit не удался (%s), отправляю новое сообщение", e)
+        await cb.message.answer(text, reply_markup=kb)
+    except TelegramAPIError as e:
+        log.warning("safe_edit: Telegram API ошибка (%s), пробую отправить новое", e)
+        try:
+            await cb.message.answer(text, reply_markup=kb)
+        except TelegramAPIError:
+            log.exception("safe_edit: не смог даже отправить новое сообщение")
+    except Exception:  # noqa: BLE001 — неожиданная ошибка не должна ронять обработчик
+        log.exception("safe_edit: непредвиденная ошибка при редактировании")
+        try:
+            chat = getattr(cb.message, "chat", None)
+            if chat is not None and cb.bot is not None:
+                await cb.bot.send_message(chat.id, text, reply_markup=kb)
+        except Exception:  # noqa: BLE001
+            log.exception("safe_edit: не удалось отправить новое сообщение")
 
 
 # ---------- клавиатуры и тексты ----------
@@ -512,6 +530,9 @@ def player_payload(p: dict) -> dict:
         "bonus_next_in": game.daily_bonus_info(p)["remaining"],
         "bonus_reward": game.daily_bonus_info(p)["reward"],
         "factories": game.factories_info(p),
+        "characters": game.owned_characters(p),
+        "equipped": game.equipped_character(p),
+        "roll_cost": game.ROLL_COST,
     }
 
 
@@ -585,6 +606,37 @@ async def api_factories(request: web.Request) -> web.Response:
     })
 
 
+async def api_characters(request: web.Request) -> web.Response:
+    """Персонажи из Mini App: крутка (за монеты), экипировка и перенос старых."""
+    user = _webapp_user(request)
+    if user is None:
+        return web.json_response({"error": "unauthorized"}, status=401)
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001
+        body = {}
+    if not isinstance(body, dict):
+        body = {}
+    action = str(body.get("action") or "")
+    p = store.get(int(user["id"]), user.get("first_name") or "Игрок", user.get("username"))
+    if action == "roll":
+        res = game.roll_character(p)
+    elif action == "equip":
+        res = game.equip_character(p, str(body.get("id") or ""))
+    elif action == "import":
+        res = game.import_characters(p, body.get("ids"))
+    else:
+        res = {"ok": False, "error": "unknown_action"}
+    if res.get("ok"):
+        store.save_player(p)
+    return web.json_response({
+        "ok": bool(res.get("ok")),
+        "error": res.get("error"),
+        "result": res,
+        "player": player_payload(p),
+    })
+
+
 # ---------- запуск ----------
 
 async def set_commands(bot: Bot) -> None:
@@ -628,6 +680,7 @@ def build_web_app(bot: Bot, dp: Dispatcher) -> web.Application:
     app.router.add_get("/api/me", api_me)
     app.router.add_post("/api/bonus", api_bonus)
     app.router.add_post("/api/factories", api_factories)
+    app.router.add_post("/api/characters", api_characters)
     SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=WEBHOOK_SECRET).register(
         app, path=WEBHOOK_PATH
     )

@@ -1,33 +1,36 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="light">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#faf9f6">
+<meta name="theme-color" content="#0d0d0c">
 <title>Crystal Map</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Neucha&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
+    --font-hand: "Caveat", "Comic Sans MS", cursive;
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
     --bg: #faf9f6;
-    --ink: #161514;
-    --ink-soft: rgba(22, 21, 20, 0.66);
-    --ink-faint: rgba(22, 21, 20, 0.4);
-    --dot: rgba(22, 21, 20, 0.075);
-    --hatch: rgba(22, 21, 20, 0.55);
-    --shadow: rgba(22, 21, 20, 0.14);
+    --ink: #141312;
+    --ink-soft: #3d3a36;
+    --ink-faint: #6b665f;
+    --dot: rgba(20, 19, 18, 0.07);
+    --hatch: #141312;
+    --hatch-soft: #4a4640;
   }
 
   [data-theme="dark"] {
     --bg: #0d0d0c;
-    --ink: #f2f0e9;
-    --ink-soft: rgba(242, 240, 233, 0.68);
-    --ink-faint: rgba(242, 240, 233, 0.42);
-    --dot: rgba(242, 240, 233, 0.07);
-    --hatch: rgba(242, 240, 233, 0.55);
-    --shadow: rgba(0, 0, 0, 0.5);
+    --ink: #f7f5ee;
+    --ink-soft: #d3cfc4;
+    --ink-faint: #a5a094;
+    --dot: rgba(247, 245, 238, 0.07);
+    --hatch: #f7f5ee;
+    --hatch-soft: #b9b4a8;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -38,16 +41,19 @@
     min-height: 100%;
     background: var(--bg);
     color: var(--ink);
-    font-family: "Neucha", "Comic Sans MS", "Segoe Print", cursive;
-    font-size: 16px;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.3;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     transition: background 0.2s ease, color 0.2s ease;
   }
 
   body {
     background-color: var(--bg);
     background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
-    background-size: 22px 22px;
+    background-size: 24px 24px;
     min-height: 100dvh;
     overflow-x: hidden;
   }
@@ -62,7 +68,8 @@
     padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
   }
 
-  /* ---------- Общий «нарисованный от руки» контур ---------- */
+  /* ---------- Общий «нарисованный от руки» контур ----------
+     Кривизна и наклон — только у рамок (псевдоэлементы), текст остаётся ровным и чётким. */
   .sk { position: relative; }
 
   .sk::before, .sk::after {
@@ -77,15 +84,16 @@
   .sk::before {
     border-radius: var(--r1, 14px 20px 16px 22px / 20px 14px 22px 16px);
     filter: url(#rough);
+    transform: rotate(var(--skew, 0.35deg));
   }
 
   .sk::after {
     inset: -1.5px;
     border-width: 1.4px;
-    opacity: 0.5;
+    opacity: 0.45;
     border-radius: var(--r2, 22px 14px 20px 16px / 16px 22px 14px 20px);
     filter: url(#rough2);
-    transform: rotate(var(--skew, 0.45deg));
+    transform: rotate(var(--skew2, -0.3deg));
   }
 
   .sk > * { position: relative; z-index: 1; }
@@ -95,9 +103,10 @@
   /* ---------- HUD ---------- */
   .hud {
     padding: 16px 16px 16px;
-    transform: rotate(-0.35deg);
     --r1: 16px 24px 14px 22px / 22px 14px 24px 16px;
     --r2: 24px 14px 22px 16px / 14px 22px 16px 24px;
+    --skew: -0.35deg;
+    --skew2: 0.3deg;
   }
 
   .hud-top { display: flex; align-items: center; gap: 12px; }
@@ -108,21 +117,22 @@
     flex: 0 0 48px;
     display: grid;
     place-items: center;
-    font-family: "Caveat", cursive;
+    font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 30px;
+    font-size: 31px;
     line-height: 1;
     --r1: 10px 16px 12px 18px / 16px 10px 18px 12px;
     --r2: 16px 10px 18px 12px / 12px 18px 10px 16px;
-    --skew: -1.6deg;
+    --skew: 1.4deg;
+    --skew2: -1.1deg;
   }
 
   .who { flex: 1; min-width: 0; }
 
   .who .name {
-    font-family: "Caveat", cursive;
+    font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 27px;
+    font-size: 29px;
     line-height: 1.05;
     white-space: nowrap;
     overflow: hidden;
@@ -130,34 +140,36 @@
   }
 
   .who .role {
-    margin-top: 2px;
-    font-size: 14px;
+    margin-top: 1px;
+    font-size: 13.5px;
     color: var(--ink-soft);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .who .role b { color: var(--ink); font-weight: 400; }
+  .who .role b { color: var(--ink); font-weight: 700; }
 
   .sq-btn {
-    width: 40px;
-    height: 40px;
-    flex: 0 0 40px;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
     display: grid;
     place-items: center;
     background: transparent;
     color: var(--ink);
     cursor: pointer;
     padding: 0;
+    border: none;
     --r1: 9px 14px 10px 13px / 13px 9px 14px 10px;
     --r2: 13px 9px 14px 10px / 10px 14px 9px 13px;
-    --skew: -1.2deg;
+    --skew: 1.2deg;
+    --skew2: -0.9deg;
     transition: transform 0.12s ease;
   }
 
   .sq-btn:active { transform: scale(0.92); }
-  .sq-btn svg { width: 20px; height: 20px; }
+  .sq-btn svg { width: 21px; height: 21px; }
 
   .chips { display: flex; gap: 10px; margin-top: 13px; }
 
@@ -166,21 +178,22 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    padding: 5px 8px;
-    font-family: "Caveat", cursive;
+    gap: 8px;
+    padding: 4px 8px;
+    font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 21px;
-    line-height: 1.1;
+    font-size: 23px;
+    line-height: 1.15;
     white-space: nowrap;
     --r1: 10px 16px 12px 15px / 15px 10px 16px 12px;
     --r2: 15px 10px 16px 12px / 12px 16px 10px 15px;
-    --skew: 0.8deg;
+    --skew: 0.7deg;
+    --skew2: -0.6deg;
   }
 
-  .counter:nth-child(2) { --skew: -0.7deg; }
+  .counter:nth-child(2) { --skew: -0.6deg; --skew2: 0.5deg; }
   .counter .ci { display: inline-flex; }
-  .counter .ci svg { width: 16px; height: 16px; }
+  .counter .ci svg { width: 17px; height: 17px; }
 
   .bars { display: grid; gap: 11px; margin-top: 14px; }
 
@@ -191,12 +204,12 @@
     margin-bottom: 5px;
   }
 
-  .bar-row .lbl { font-size: 14px; color: var(--ink-soft); }
+  .bar-row .lbl { font-size: 13.5px; color: var(--ink-soft); }
 
   .bar-row .val {
-    font-family: "Caveat", cursive;
+    font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 19px;
+    font-size: 21px;
     line-height: 1;
   }
 
@@ -206,7 +219,8 @@
     padding: 3px;
     --r1: 6px 11px 7px 10px / 10px 6px 11px 7px;
     --r2: 10px 6px 11px 7px / 7px 11px 6px 10px;
-    --skew: 0.25deg;
+    --skew: 0.2deg;
+    --skew2: -0.2deg;
   }
 
   .bar > i {
@@ -214,12 +228,12 @@
     height: 100%;
     width: 0%;
     border-radius: 2px 5px 3px 6px / 5px 2px 6px 3px;
-    background: repeating-linear-gradient(-55deg, var(--hatch) 0 2.2px, transparent 2.2px 6px);
+    background: repeating-linear-gradient(-55deg, var(--hatch-soft) 0 2.2px, transparent 2.2px 6px);
     transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .bar.energy > i {
-    background: repeating-linear-gradient(-55deg, var(--ink) 0 2.4px, transparent 2.4px 7px);
+    background: repeating-linear-gradient(-55deg, var(--hatch) 0 2.4px, transparent 2.4px 7px);
   }
 
   /* ---------- Заголовок секции ---------- */
@@ -232,15 +246,15 @@
 
   .head h2 {
     margin: 0;
-    font-family: "Caveat", cursive;
+    font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 27px;
+    font-size: 29px;
     line-height: 1;
   }
 
   .head .hint {
     margin-left: auto;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--ink-faint);
     white-space: nowrap;
   }
@@ -249,7 +263,7 @@
   .grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 15px 13px;
+    gap: 14px 13px;
     padding: 2px;
   }
 
@@ -259,7 +273,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 5px;
-    min-height: 126px;
+    min-height: 128px;
     padding: 14px 13px 12px;
     border: none;
     background: transparent;
@@ -267,33 +281,31 @@
     font: inherit;
     text-align: left;
     cursor: pointer;
-    transform: rotate(var(--rot, 0deg));
     transition: transform 0.14s ease;
     animation: tileIn 0.35s ease both;
     --skew: 0.5deg;
+    --skew2: -0.4deg;
   }
 
-  .tile:nth-child(4n+1) { --rot: -0.9deg; --r1: 14px 22px 15px 20px / 20px 14px 22px 15px; --r2: 22px 14px 20px 16px / 15px 22px 14px 20px; }
-  .tile:nth-child(4n+2) { --rot: 0.7deg; --r1: 20px 13px 22px 14px / 14px 20px 13px 22px; --r2: 13px 20px 14px 22px / 22px 13px 20px 14px; --skew: -0.4deg; }
-  .tile:nth-child(4n+3) { --rot: 0.5deg; --r1: 15px 19px 13px 21px / 21px 15px 19px 13px; --r2: 19px 15px 21px 13px / 13px 21px 15px 19px; --skew: 0.6deg; }
-  .tile:nth-child(4n+4) { --rot: -0.6deg; --r1: 21px 15px 19px 13px / 13px 21px 15px 19px; --r2: 15px 21px 13px 19px / 19px 13px 21px 15px; --skew: -0.5deg; }
+  .tile:nth-child(4n+1) { --r1: 14px 22px 15px 20px / 20px 14px 22px 15px; --r2: 22px 14px 20px 16px / 15px 22px 14px 20px; --skew: -0.55deg; --skew2: 0.45deg; }
+  .tile:nth-child(4n+2) { --r1: 20px 13px 22px 14px / 14px 20px 13px 22px; --r2: 13px 20px 14px 22px / 22px 13px 20px 14px; --skew: 0.45deg; --skew2: -0.35deg; }
+  .tile:nth-child(4n+3) { --r1: 15px 19px 13px 21px / 21px 15px 19px 13px; --r2: 19px 15px 21px 13px / 13px 21px 15px 19px; --skew: 0.35deg; --skew2: -0.45deg; }
+  .tile:nth-child(4n+4) { --r1: 21px 15px 19px 13px / 13px 21px 15px 19px; --r2: 15px 21px 13px 19px / 19px 13px 21px 15px; --skew: -0.4deg; --skew2: 0.35deg; }
 
   @keyframes tileIn {
-    from { opacity: 0; transform: translateY(8px) rotate(var(--rot, 0deg)); }
-    to { opacity: 1; transform: rotate(var(--rot, 0deg)); }
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
   }
 
-  .tile:active {
-    transform: scale(0.955) rotate(var(--rot, 0deg));
-  }
+  .tile:active { transform: scale(0.955); }
 
   .tile .num {
     position: absolute;
     top: 9px;
     right: 12px;
-    font-family: "Caveat", cursive;
+    font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 19px;
+    font-size: 20px;
     line-height: 1;
     color: var(--ink-faint);
     z-index: 1;
@@ -308,16 +320,16 @@
   .tile .ic svg { width: 34px; height: 34px; }
 
   .tile .tt {
-    font-family: "Caveat", cursive;
+    font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 24px;
+    font-size: 25px;
     line-height: 1;
     margin-top: 2px;
   }
 
   .tile .ts {
-    font-size: 13.5px;
-    line-height: 1.2;
+    font-size: 13px;
+    line-height: 1.3;
     color: var(--ink-soft);
   }
 
@@ -326,7 +338,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--ink-faint);
   }
 
@@ -340,9 +352,8 @@
   .foot {
     margin: 26px 0 0;
     text-align: center;
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--ink-faint);
-    transform: rotate(-0.4deg);
   }
 
   /* ---------- Модальное «окошко» ---------- */
@@ -355,7 +366,7 @@
     justify-content: center;
     padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
     background: var(--bg);
-    background-color: color-mix(in srgb, var(--bg) 82%, transparent);
+    background-color: color-mix(in srgb, var(--bg) 84%, transparent);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.18s ease;
@@ -374,15 +385,16 @@
     display: flex;
     flex-direction: column;
     background: var(--bg);
-    transform: translateY(22px) rotate(0.3deg);
+    transform: translateY(22px);
     opacity: 0;
     transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.18s ease;
     --r1: 14px 24px 15px 22px / 22px 14px 24px 15px;
     --r2: 24px 14px 22px 16px / 15px 22px 14px 24px;
-    --skew: -0.5deg;
+    --skew: -0.4deg;
+    --skew2: 0.35deg;
   }
 
-  .backdrop.open .window { transform: rotate(0.3deg); opacity: 1; }
+  .backdrop.open .window { transform: none; opacity: 1; }
 
   .win-bar {
     display: flex;
@@ -393,17 +405,17 @@
   }
 
   .win-bar .idx {
-    font-family: "Caveat", cursive;
+    font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 21px;
+    font-size: 22px;
     line-height: 1;
     color: var(--ink-soft);
   }
 
   .win-bar .name {
-    font-family: "Caveat", cursive;
+    font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 23px;
+    font-size: 25px;
     line-height: 1;
     white-space: nowrap;
     overflow: hidden;
@@ -412,18 +424,20 @@
 
   .win-close {
     margin-left: auto;
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
     display: grid;
     place-items: center;
     background: transparent;
     color: var(--ink);
     cursor: pointer;
     padding: 0;
+    border: none;
     --r1: 8px 13px 9px 12px / 12px 8px 13px 9px;
     --r2: 12px 8px 13px 9px / 9px 13px 8px 12px;
-    --skew: 1deg;
+    --skew: 0.9deg;
+    --skew2: -0.7deg;
     transition: transform 0.12s ease;
   }
 
@@ -452,20 +466,21 @@
     color: var(--ink);
     --r1: 10px 17px 12px 16px / 16px 10px 17px 12px;
     --r2: 17px 10px 16px 12px / 12px 17px 10px 16px;
-    --skew: -1.2deg;
+    --skew: 1.1deg;
+    --skew2: -0.9deg;
   }
 
   .m-ic svg { width: 30px; height: 30px; }
 
   .m-title {
     margin: 0;
-    font-family: "Caveat", cursive;
+    font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 31px;
+    font-size: 32px;
     line-height: 1;
   }
 
-  .m-sub { margin-top: 3px; font-size: 14.5px; color: var(--ink-soft); }
+  .m-sub { margin-top: 3px; font-size: 13.5px; color: var(--ink-soft); }
 
   .m-status {
     display: inline-flex;
@@ -473,11 +488,12 @@
     gap: 7px;
     margin-top: 15px;
     padding: 4px 11px;
-    font-size: 13.5px;
+    font-size: 12.5px;
     color: var(--ink);
     --r1: 8px 13px 9px 12px / 12px 8px 13px 9px;
     --r2: 12px 8px 13px 9px / 9px 13px 8px 12px;
     --skew: 0.6deg;
+    --skew2: -0.5deg;
   }
 
   .m-status i {
@@ -487,13 +503,13 @@
     transform: rotate(10deg);
   }
 
-  .m-desc { margin: 12px 0 0; font-size: 15.5px; line-height: 1.4; color: var(--ink); }
+  .m-desc { margin: 12px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
 
   .m-label {
     margin: 19px 0 7px;
-    font-family: "Caveat", cursive;
+    font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 20px;
+    font-size: 22px;
     line-height: 1;
     color: var(--ink-soft);
   }
@@ -504,10 +520,10 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 2px;
+    padding: 9px 2px;
     border-bottom: 1.5px dashed var(--ink-faint);
-    font-size: 15.5px;
-    line-height: 1.25;
+    font-size: 14px;
+    line-height: 1.3;
   }
 
   .m-list li:last-child { border-bottom: none; }
@@ -517,7 +533,7 @@
 
   .m-list li .tag {
     margin-left: auto;
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--ink-faint);
     white-space: nowrap;
   }
@@ -528,26 +544,27 @@
     margin-top: 2px;
     --r1: 10px 16px 11px 15px / 15px 10px 16px 11px;
     --r2: 16px 10px 15px 11px / 11px 16px 10px 15px;
-    --skew: -0.4deg;
+    --skew: -0.35deg;
+    --skew2: 0.3deg;
   }
 
   .stat { padding: 8px 12px; border-right: 1.5px solid var(--ink-faint); border-bottom: 1.5px solid var(--ink-faint); }
   .stat:nth-child(2n) { border-right: none; }
   .stat:nth-last-child(-n+2) { border-bottom: none; }
 
-  .stat .k { font-size: 12.5px; color: var(--ink-soft); line-height: 1.1; }
+  .stat .k { font-size: 12px; color: var(--ink-soft); line-height: 1.2; }
 
   .stat .v {
     margin-top: 2px;
-    font-family: "Caveat", cursive;
+    font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 24px;
+    font-size: 25px;
     line-height: 1;
   }
 </style>
 </head>
 <body>
-<!-- Фильтры «дрожащей руки»: делают ровные линии кривыми, как будто рисовали карандашом -->
+<!-- Фильтры «дрожащей руки»: делают ровные линии рамок кривыми, как будто рисовали карандашом -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <filter id="rough" x="-6%" y="-8%" width="112%" height="116%">
@@ -600,7 +617,7 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v0.2</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v0.3</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
@@ -656,12 +673,11 @@
     close: S('<path d="M5 5l14 14M19 5 5 19"/>')
   };
 
-  // ---------- Тема: белая (бумага, чёрный контур) / чёрная (чёрный фон, белый контур) ----------
-  var THEME_KEY = "cm_theme";
+  // ---------- Тема: при входе всегда чёрная, переключатель — в шапке ----------
   var themeBtn = document.getElementById("themeBtn");
 
   function applyTheme(theme) {
-    var dark = theme === "dark";
+    var dark = theme !== "light";
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     themeBtn.innerHTML = dark ? ICONS.sun : ICONS.moon;
     themeBtn.setAttribute("aria-label", dark ? "Включить белую тему" : "Включить чёрную тему");
@@ -673,12 +689,9 @@
         if (tg.setBackgroundColor) tg.setBackgroundColor(dark ? "#0d0d0c" : "#faf9f6");
       }
     } catch (e) {}
-    try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
   }
 
-  var savedTheme = "light";
-  try { savedTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (e) {}
-  applyTheme(savedTheme);
+  applyTheme("dark");
 
   themeBtn.addEventListener("click", function () {
     haptic("light");

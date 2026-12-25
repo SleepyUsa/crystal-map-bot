@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#070b14">
+<title>Crystal Map</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #070b14;
+    --bg2: #0c1322;
+    --panel: rgba(255, 255, 255, 0.05);
+    --panel-2: rgba(255, 255, 255, 0.08);
+    --line: rgba(255, 255, 255, 0.09);
+    --line-2: rgba(255, 255, 255, 0.14);
+    --text: #eef2ff;
+    --muted: #8b96b3;
+    --cyan: #4fd1ff;
+    --violet: #8b5cf6;
+    --gold: #ffd166;
+    --radius: 24px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background:
+      radial-gradient(900px 520px at 10% -10%, rgba(79, 209, 255, 0.18), transparent 60%),
+      radial-gradient(760px 480px at 105% 8%, rgba(139, 92, 246, 0.22), transparent 58%),
+      radial-gradient(700px 500px at 50% 115%, rgba(255, 209, 102, 0.08), transparent 60%),
+      linear-gradient(180deg, #070b14 0%, #0a1120 55%, #070b14 100%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* лёгкие «звёзды» на фоне */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,0.55), transparent 100%),
+      radial-gradient(1px 1px at 78% 12%, rgba(255,255,255,0.4), transparent 100%),
+      radial-gradient(1.5px 1.5px at 62% 42%, rgba(255,255,255,0.35), transparent 100%),
+      radial-gradient(1px 1px at 28% 66%, rgba(255,255,255,0.3), transparent 100%),
+      radial-gradient(1.5px 1.5px at 88% 74%, rgba(255,255,255,0.35), transparent 100%),
+      radial-gradient(1px 1px at 42% 88%, rgba(255,255,255,0.3), transparent 100%);
+    opacity: 0.8;
+  }
+
+  .wrap {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- Шапка-герой ---------- */
+  .hero {
+    position: relative;
+    padding: 18px;
+    border-radius: 28px;
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    top: -60px;
+    right: -50px;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(79, 209, 255, 0.28), transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .avatar {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: #06101f;
+    background: linear-gradient(135deg, #7fe3ff, #8b5cf6 70%);
+    box-shadow: 0 8px 22px rgba(79, 209, 255, 0.35);
+  }
+
+  .avatar .dot {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #34d399;
+    border: 3px solid #0d1424;
+  }
+
+  .who { flex: 1; min-width: 0; }
+
+  .who .name {
+    font-size: 17px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .who .lvl {
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .who .lvl b { color: var(--gold); font-weight: 700; }
+
+  .coins {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(255, 209, 102, 0.1);
+    border: 1px solid rgba(255, 209, 102, 0.25);
+    white-space: nowrap;
+  }
+
+  .bars { margin-top: 16px; display: grid; gap: 12px; }
+
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .bar-head b { color: var(--text); font-weight: 600; }
+
+  .bar {
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .bar > i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bar.xp > i { background: linear-gradient(90deg, #8b5cf6, #4fd1ff); box-shadow: 0 0 12px rgba(79, 209, 255, 0.5); }
+  .bar.energy > i { background: linear-gradient(90deg, #facc15, #fb923c); box-shadow: 0 0 12px rgba(250, 204, 21, 0.45); }
+
+  /* ---------- Заголовок меню ---------- */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 24px 4px 12px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+  }
+
+  .section-head span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ---------- Сетка окошек ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 14px 13px;
+    min-height: 118px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+    color: var(--text);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    overflow: hidden;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    animation: tileIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes tileIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120px 90px at 85% 0%, var(--g2), transparent 70%);
+    opacity: 0.16;
+    pointer-events: none;
+  }
+
+  .tile:active {
+    transform: scale(0.955);
+    border-color: var(--line-2);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  @media (hover: hover) {
+    .tile:hover { border-color: var(--line-2); transform: translateY(-2px); }
+  }
+
+  .tile-icon {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    box-shadow: 0 8px 20px -6px var(--g2);
+  }
+
+  .tile-title {
+    position: relative;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .tile-sub {
+    position: relative;
+    font-size: 11.5px;
+    line-height: 1.3;
+    color: var(--muted);
+    margin-top: -4px;
+  }
+
+  .tile-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: var(--gold);
+    background: rgba(255, 209, 102, 0.1);
+    border: 1px solid rgba(255, 209, 102, 0.22);
+  }
+
+  .footnote {
+    margin: 22px 0 0;
+    text-align: center;
+    font-size: 11.5px;
+    color: rgba(139, 150, 179, 0.75);
+  }
+
+  /* ---------- Модальное «окошко» ---------- */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(3, 6, 12, 0.62);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  .backdrop.open { opacity: 1; pointer-events: auto; }
+
+  @media (min-width: 560px) {
+    .backdrop { align-items: center; padding: 24px; }
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 86dvh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 28px;
+    background: linear-gradient(180deg, #131c31 0%, #0c1322 100%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 34px 90px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transform: translateY(26px) scale(0.97);
+    opacity: 0;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  }
+
+  .backdrop.open .modal { transform: translateY(0) scale(1); opacity: 1; }
+
+  .modal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 4px;
+  }
+
+  .dots { display: inline-flex; gap: 6px; }
+
+  .dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .dots i:nth-child(1) { background: rgba(255, 107, 107, 0.7); }
+  .dots i:nth-child(2) { background: rgba(255, 209, 102, 0.7); }
+  .dots i:nth-child(3) { background: rgba(52, 211, 153, 0.7); }
+
+  .modal-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+
+  .modal-close:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.12); color: var(--text); }
+
+  .modal-body {
+    padding: 8px 20px 22px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .m-head { display: flex; align-items: center; gap: 14px; }
+
+  .m-icon {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    box-shadow: 0 14px 30px -8px var(--g2);
+  }
+
+  .m-title { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.1; }
+
+  .m-sub { margin-top: 4px; font-size: 13px; color: var(--muted); }
+
+  .m-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(255, 209, 102, 0.1);
+    border: 1px solid rgba(255, 209, 102, 0.24);
+  }
+
+  .m-desc {
+    margin: 14px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #c7d0e6;
+  }
+
+  .m-section {
+    margin: 18px 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .m-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+  .m-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  .m-list li .em { font-size: 17px; flex: 0 0 22px; text-align: center; }
+
+  .m-list li .soon {
+    margin-left: auto;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    white-space: nowrap;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .stat {
+    padding: 11px 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .stat .k { font-size: 11.5px; color: var(--muted); }
+
+  .stat .v { margin-top: 3px; font-size: 17px; font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="avatar" id="avatar">К<span class="dot"></span></div>
+      <div class="who">
+        <div class="name" id="playerName">Игрок</div>
+        <div class="lvl">🏆 Уровень <b id="playerLevel">1</b> · ⛏ Кирка <b id="playerPick">1</b></div>
+      </div>
+      <div class="coins">💰 <span id="playerCoins">0</span></div>
+    </div>
+    <div class="bars">
+      <div>
+        <div class="bar-head"><span>📈 Опыт</span><span><b id="xpText">0/50</b></span></div>
+        <div class="bar xp"><i id="xpFill"></i></div>
+      </div>
+      <div>
+        <div class="bar-head"><span>⚡ Энергия</span><span><b id="energyText">20/20</b></span></div>
+        <div class="bar energy"><i id="energyFill"></i></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="section-head">
+    <h2>Меню</h2>
+    <span>нажми на окошко</span>
+  </div>
+
+  <div class="grid" id="menuGrid"></div>
+
+  <p class="footnote">💎 Crystal Map · здесь скоро появится много всего интересного</p>
+</div>
+
+<div class="backdrop" id="backdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-bar">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <button class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  var isTelegram = !!(tg && tg.initData);
+
+  try {
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#070b14");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#070b14");
+    }
+  } catch (e) { /* не в Telegram — работаем как обычная страница */ }
+
+  function haptic(kind) {
+    try {
+      if (tg && tg.HapticFeedback) {
+        if (kind === "select") tg.HapticFeedback.selectionChanged();
+        else tg.HapticFeedback.impactOccurred(kind || "light");
+      }
+    } catch (e) {}
+  }
+
+  // Демо-данные для предпросмотра вне Telegram
+  var DEMO_PLAYER = {
+    name: "Игрок", level: 3, xp: 40, xp_needed: 140, coins: 245,
+    energy: 14, max_energy: 20, pickaxe: 2, mined: 37, mined_value: 410
+  };
+
+  var state = { player: DEMO_PLAYER };
+
+  // ---------- Конфиг окошек ----------
+  // Чтобы добавить новое окошко — просто допиши объект в SECTIONS.
+  // live: true — окно умеет показывать живые данные из /api/me.
+  var SECTIONS = [
+    {
+      id: "profile", emoji: "👤", title: "Профиль", sub: "Твой герой и статистика",
+      g: ["#4fd1ff", "#8b5cf6"], live: true,
+      desc: "Всё о твоём герое: уровень, опыт, достижения и звания.",
+      features: [
+        ["🏅", "Достижения и звания"],
+        ["📊", "Подробная статистика добычи"],
+        ["🖼", "Кастомизация аватара и рамок"]
+      ]
+    },
+    {
+      id: "map", emoji: "🗺", title: "Карта", sub: "Локации и путешествия",
+      g: ["#22d3ee", "#0ea5e9"],
+      desc: "Карта мира с локациями, событиями и секретами.",
+      features: [
+        ["🕳", "6 локаций с разными кристаллами"],
+        ["🗝", "Секретные места и боссы"],
+        ["⏰", "События по расписанию"]
+      ]
+    },
+    {
+      id: "inventory", emoji: "🎒", title: "Инвентарь", sub: "Кристаллы и предметы",
+      g: ["#a78bfa", "#6366f1"],
+      desc: "Все добытые кристаллы и предметы в одном месте.",
+      features: [
+        ["💎", "Коллекция кристаллов"],
+        ["✨", "Редкие находки"],
+        ["💰", "Быстрая продажа"]
+      ]
+    },
+    {
+      id: "shop", emoji: "🛒", title: "Магазин", sub: "Улучшения и скины",
+      g: ["#fbbf24", "#f97316"],
+      desc: "Улучшения кирки, заряда и не только.",
+      features: [
+        ["⛏", "Кирки и буры"],
+        ["🎨", "Скины и рамки"],
+        ["🚀", "Бустеры на добычу"]
+      ]
+    },
+    {
+      id: "bonus", emoji: "🎁", title: "Бонус", sub: "Ежедневные награды",
+      g: ["#fb7185", "#ec4899"],
+      desc: "Ежедневные подарки и награды за серии входов.",
+      features: [
+        ["📅", "Ежедневный бонус"],
+        ["🔥", "Награда за серию"],
+        ["🎡", "Колесо фортуны"]
+      ]
+    },
+    {
+      id: "top", emoji: "🏆", title: "Топ", sub: "Рейтинг игроков",
+      g: ["#facc15", "#f59e0b"],
+      desc: "Лучшие старатели Crystal Map.",
+      features: [
+        ["🥇", "Топ по ценности коллекции"],
+        ["📈", "Топ по уровню"],
+        ["🏅", "Недельные лиги"]
+      ]
+    },
+    {
+      id: "quests", emoji: "🎯", title: "Квесты", sub: "Задания и награды",
+      g: ["#34d399", "#10b981"],
+      desc: "Задания, за которые дают монеты и редкие кристаллы.",
+      features: [
+        ["📜", "Ежедневные квесты"],
+        ["🔗", "Цепочки заданий"],
+        ["🎁", "Награды за серии"]
+      ]
+    },
+    {
+      id: "settings", emoji: "⚙️", title: "Настройки", sub: "Звук, уведомления, профиль",
+      g: ["#94a3b8", "#64748b"],
+      desc: "Настрой бота под себя.",
+      features: [
+        ["🔔", "Уведомления"],
+        ["🔊", "Звуки и вибрация"],
+        ["✏️", "Смена имени"]
+      ]
+    }
+  ];
+
+  var SECTION_BY_ID = {};
+  SECTIONS.forEach(function (s) { SECTION_BY_ID[s.id] = s; });
+
+  // ---------- Отрисовка ----------
+  var grid = document.getElementById("menuGrid");
+  var backdrop = document.getElementById("backdrop");
+  var modalBody = document.getElementById("modalBody");
+  var modalClose = document.getElementById("modalClose");
+
+  function renderGrid() {
+    var html = "";
+    SECTIONS.forEach(function (s, i) {
+      html +=
+        '<button class="tile" type="button" data-id="' + s.id + '" ' +
+        'style="--g1:' + s.g[0] + ';--g2:' + s.g[1] + ';animation-delay:' + (i * 45) + 'ms">' +
+          '<span class="tile-badge">скоро</span>' +
+          '<span class="tile-icon">' + s.emoji + '</span>' +
+          '<span class="tile-title">' + s.title + '</span>' +
+          '<span class="tile-sub">' + s.sub + '</span>' +
+        '</button>';
+    });
+    grid.innerHTML = html;
+    Array.prototype.forEach.call(grid.querySelectorAll(".tile"), function (el) {
+      el.addEventListener("click", function () {
+        haptic("light");
+        openModal(el.getAttribute("data-id"));
+      });
+    });
+  }
+
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+
+  function renderHero() {
+    var p = state.player;
+    setText("playerName", p.name || "Игрок");
+    setText("playerLevel", p.level);
+    setText("playerPick", p.pickaxe);
+    setText("playerCoins", p.coins);
+    setText("xpText", p.xp + "/" + p.xp_needed);
+    setText("energyText", p.energy + "/" + p.max_energy);
+    var avatar = document.getElementById("avatar");
+    avatar.firstChild.nodeValue = (p.name || "И").trim().charAt(0).toUpperCase();
+    document.getElementById("xpFill").style.width = Math.min(100, Math.round(p.xp / Math.max(1, p.xp_needed) * 100)) + "%";
+    document.getElementById("energyFill").style.width = Math.min(100, Math.round(p.energy / Math.max(1, p.max_energy) * 100)) + "%";
+  }
+
+  function profileHtml(p) {
+    return '' +
+      '<div class="stats">' +
+        '<div class="stat"><div class="k">🏆 Уровень</div><div class="v">' + p.level + '</div></div>' +
+        '<div class="stat"><div class="k">📈 Опыт</div><div class="v">' + p.xp + '/' + p.xp_needed + '</div></div>' +
+        '<div class="stat"><div class="k">💰 Монеты</div><div class="v">' + p.coins + '</div></div>' +
+        '<div class="stat"><div class="k">⚡ Энергия</div><div class="v">' + p.energy + '/' + p.max_energy + '</div></div>' +
+        '<div class="stat"><div class="k">⛏ Кирка</div><div class="v">ур. ' + p.pickaxe + '</div></div>' +
+        '<div class="stat"><div class="k">💎 Добыто</div><div class="v">' + p.mined + '</div></div>' +
+      '</div>';
+  }
+
+  function openModal(id) {
+    var s = SECTION_BY_ID[id];
+    if (!s) return;
+    var html = '' +
+      '<div class="m-head" style="--g1:' + s.g[0] + ';--g2:' + s.g[1] + '">' +
+        '<div class="m-icon">' + s.emoji + '</div>' +
+        '<div>' +
+          '<h3 class="m-title" id="mTitle">' + s.title + '</h3>' +
+          '<div class="m-sub">' + s.sub + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="m-badge">🚧 В разработке · скоро</div>' +
+      '<p class="m-desc">' + s.desc + '</p>';
+
+    if (s.live) {
+      html += '<div class="m-section">Сейчас у тебя</div>' + profileHtml(state.player);
+    }
+
+    html += '<div class="m-section">Что появится здесь</div><ul class="m-list">';
+    s.features.forEach(function (f) {
+      html += '<li><span class="em">' + f[0] + '</span><span>' + f[1] + '</span><span class="soon">скоро</span></li>';
+    });
+    html += '</ul>';
+
+    modalBody.innerHTML = html;
+    backdrop.classList.add("open");
+    backdrop.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    haptic("select");
+    try {
+      if (tg && tg.BackButton) {
+        tg.BackButton.show();
+      }
+    } catch (e) {}
+  }
+
+  function closeModal() {
+    if (!backdrop.classList.contains("open")) return;
+    backdrop.classList.remove("open");
+    backdrop.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    try {
+      if (tg && tg.BackButton) tg.BackButton.hide();
+    } catch (e) {}
+  }
+
+  modalClose.addEventListener("click", function () { haptic("light"); closeModal(); });
+  backdrop.addEventListener("click", function (e) { if (e.target === backdrop) closeModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
+
+  try {
+    if (tg && tg.BackButton) {
+      tg.BackButton.onClick(function () { closeModal(); });
+    }
+  } catch (e) {}
+
+  // ---------- Загрузка данных игрока ----------
+  function loadPlayer() {
+    if (!isTelegram) return Promise.resolve(null);
+    return fetch("/api/me", {
+      headers: { "X-Telegram-Init-Data": tg.initData || "" }
+    }).then(function (res) {
+      if (!res.ok) throw new Error("http " + res.status);
+      return res.json();
+    }).catch(function () { return null; });
+  }
+
+  renderGrid();
+  renderHero();
+
+  loadPlayer().then(function (data) {
+    if (data && typeof data.level === "number") {
+      state.player = data;
+      renderHero();
+    }
+  });
+})();
+</script>
+</body>
+</html>

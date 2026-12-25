@@ -3,23 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#070b14">
+<meta name="theme-color" content="#0b0f0e">
 <title>Crystal Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: #070b14;
-    --bg2: #0c1322;
-    --panel: rgba(255, 255, 255, 0.05);
-    --panel-2: rgba(255, 255, 255, 0.08);
-    --line: rgba(255, 255, 255, 0.09);
-    --line-2: rgba(255, 255, 255, 0.14);
-    --text: #eef2ff;
-    --muted: #8b96b3;
-    --cyan: #4fd1ff;
-    --violet: #8b5cf6;
-    --gold: #ffd166;
-    --radius: 24px;
+    --bg: #0b0f0e;
+    --panel: #121916;
+    --panel-2: #17201c;
+    --panel-3: #0e1412;
+    --line: #243029;
+    --line-2: #31413a;
+    --text: #e9efe9;
+    --muted: #8a9a91;
+    --dim: #5f6f67;
+    --gold: #f5b13d;
+    --teal: #4fc9bd;
+    --coral: #f2705b;
+    --lime: #a3d15a;
+    --sky: #5aa9f0;
+    --rose: #e2719b;
+    --violet: #9d8df5;
+    --orange: #f08a4b;
+    --sand: #e6c26a;
+    --hard: #060908;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -30,287 +40,299 @@
     min-height: 100%;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
   body {
     background:
-      radial-gradient(900px 520px at 10% -10%, rgba(79, 209, 255, 0.18), transparent 60%),
-      radial-gradient(760px 480px at 105% 8%, rgba(139, 92, 246, 0.22), transparent 58%),
-      radial-gradient(700px 500px at 50% 115%, rgba(255, 209, 102, 0.08), transparent 60%),
-      linear-gradient(180deg, #070b14 0%, #0a1120 55%, #070b14 100%);
+      radial-gradient(900px 460px at 88% -12%, rgba(79, 201, 189, 0.10), transparent 60%),
+      radial-gradient(700px 400px at -10% 0%, rgba(245, 177, 61, 0.08), transparent 55%),
+      var(--bg);
     background-attachment: fixed;
     min-height: 100dvh;
     overflow-x: hidden;
   }
 
-  /* лёгкие «звёзды» на фоне */
+  /* мелкая сетка-растр, как на миллиметровке шахтёра */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
     background-image:
-      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,0.55), transparent 100%),
-      radial-gradient(1px 1px at 78% 12%, rgba(255,255,255,0.4), transparent 100%),
-      radial-gradient(1.5px 1.5px at 62% 42%, rgba(255,255,255,0.35), transparent 100%),
-      radial-gradient(1px 1px at 28% 66%, rgba(255,255,255,0.3), transparent 100%),
-      radial-gradient(1.5px 1.5px at 88% 74%, rgba(255,255,255,0.35), transparent 100%),
-      radial-gradient(1px 1px at 42% 88%, rgba(255,255,255,0.3), transparent 100%);
-    opacity: 0.8;
+      linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    background-size: 26px 26px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 75%);
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 75%);
   }
+
+  svg { display: block; }
 
   .wrap {
     position: relative;
     width: 100%;
-    max-width: 520px;
+    max-width: 500px;
     margin: 0 auto;
-    padding: calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    padding: calc(14px + env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom));
   }
 
-  /* ---------- Шапка-герой ---------- */
-  .hero {
+  /* ---------- HUD ---------- */
+  .hud {
     position: relative;
-    padding: 18px;
-    border-radius: 28px;
-    background: linear-gradient(165deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    padding: 15px 15px 14px;
     border: 1px solid var(--line);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    overflow: hidden;
-  }
-
-  .hero::after {
-    content: "";
-    position: absolute;
-    top: -60px;
-    right: -50px;
-    width: 180px;
-    height: 180px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(79, 209, 255, 0.28), transparent 70%);
-    pointer-events: none;
-  }
-
-  .hero-top {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .avatar {
-    position: relative;
-    width: 52px;
-    height: 52px;
-    flex: 0 0 52px;
     border-radius: 18px;
+    background: linear-gradient(180deg, #151d19 0%, #101613 100%);
+    box-shadow: 0 3px 0 var(--hard), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  .hud-top { display: flex; align-items: center; gap: 12px; }
+
+  .emblem {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    border-radius: 12px;
+    border: 1px solid rgba(245, 177, 61, 0.45);
+    background: #1a221d;
     display: grid;
     place-items: center;
-    font-size: 22px;
-    font-weight: 800;
-    color: #06101f;
-    background: linear-gradient(135deg, #7fe3ff, #8b5cf6 70%);
-    box-shadow: 0 8px 22px rgba(79, 209, 255, 0.35);
+    font-family: "Unbounded", sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--gold);
   }
 
-  .avatar .dot {
+  .emblem::before, .emblem::after {
+    content: "";
     position: absolute;
-    right: -2px;
-    bottom: -2px;
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    background: #34d399;
-    border: 3px solid #0d1424;
+    width: 7px;
+    height: 7px;
+    border: 1px solid rgba(245, 177, 61, 0.55);
   }
+  .emblem::before { left: -4px; top: -4px; border-right: none; border-bottom: none; }
+  .emblem::after { right: -4px; bottom: -4px; border-left: none; border-top: none; }
 
   .who { flex: 1; min-width: 0; }
 
   .who .name {
-    font-size: 17px;
-    font-weight: 700;
+    font-family: "Unbounded", sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.1px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .who .lvl {
-    margin-top: 3px;
-    font-size: 12.5px;
-    color: var(--muted);
+  .who .role {
+    margin-top: 4px;
+    font-size: 11px;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--dim);
+    font-weight: 700;
   }
 
-  .who .lvl b { color: var(--gold); font-weight: 700; }
+  .who .role b { color: var(--sand); font-weight: 700; }
 
-  .coins {
+  .counters { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+
+  .counter {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 12px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--gold);
-    background: rgba(255, 209, 102, 0.1);
-    border: 1px solid rgba(255, 209, 102, 0.25);
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel-3);
+    font-family: "Unbounded", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
     white-space: nowrap;
   }
 
-  .bars { margin-top: 16px; display: grid; gap: 12px; }
+  .counter svg { width: 13px; height: 13px; }
+  .counter.coins { color: var(--gold); border-color: rgba(245, 177, 61, 0.32); }
+  .counter.energy { color: var(--teal); border-color: rgba(79, 201, 189, 0.32); }
 
-  .bar-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }
+  .bars { display: grid; gap: 10px; margin-top: 14px; }
 
-  .bar-head b { color: var(--text); font-weight: 600; }
-
-  .bar {
-    height: 9px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.07);
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-  }
-
-  .bar > i {
-    display: block;
-    height: 100%;
-    width: 0%;
-    border-radius: 999px;
-    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .bar.xp > i { background: linear-gradient(90deg, #8b5cf6, #4fd1ff); box-shadow: 0 0 12px rgba(79, 209, 255, 0.5); }
-  .bar.energy > i { background: linear-gradient(90deg, #facc15, #fb923c); box-shadow: 0 0 12px rgba(250, 204, 21, 0.45); }
-
-  /* ---------- Заголовок меню ---------- */
-  .section-head {
+  .bar-row {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    margin: 24px 4px 12px;
+    margin-bottom: 6px;
   }
 
-  .section-head h2 {
+  .bar-row .lbl {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .bar-row .val {
+    font-family: "Unbounded", sans-serif;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .seg { display: flex; gap: 3px; height: 7px; }
+
+  .seg i { flex: 1; background: #1c2722; border-radius: 1px; }
+
+  .seg.xp i.on { background: var(--teal); }
+  .seg.energy i.on { background: var(--gold); }
+
+  /* ---------- Заголовок секции ---------- */
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 2px 12px;
+  }
+
+  .head h2 {
     margin: 0;
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: 0.2px;
+    font-family: "Unbounded", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
   }
 
-  .section-head span {
-    font-size: 12px;
-    color: var(--muted);
+  .head .rule { flex: 1; height: 1px; background: var(--line); }
+
+  .head .hint {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--dim);
+    white-space: nowrap;
   }
 
   /* ---------- Сетка окошек ---------- */
-  .grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
   .tile {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
-    padding: 14px 14px 13px;
-    min-height: 118px;
-    border-radius: 22px;
+    gap: 9px;
+    min-height: 116px;
+    padding: 13px 13px 12px;
     border: 1px solid var(--line);
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+    border-radius: 16px;
+    background: var(--panel);
     color: var(--text);
-    text-align: left;
     font: inherit;
+    text-align: left;
     cursor: pointer;
     overflow: hidden;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    animation: tileIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    box-shadow: 0 3px 0 var(--hard), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    transition: transform 0.12s ease, border-color 0.15s ease;
+    animation: tileIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
   }
 
   @keyframes tileIn {
-    from { opacity: 0; transform: translateY(12px) scale(0.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
   }
 
-  .tile::before {
+  .tile::after {
     content: "";
     position: absolute;
-    inset: 0;
-    background: radial-gradient(120px 90px at 85% 0%, var(--g2), transparent 70%);
-    opacity: 0.16;
-    pointer-events: none;
+    left: 0;
+    bottom: 0;
+    width: 62%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    opacity: 0.75;
   }
 
-  .tile:active {
-    transform: scale(0.955);
-    border-color: var(--line-2);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
-  }
+  .tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--hard); border-color: var(--line-2); }
 
   @media (hover: hover) {
-    .tile:hover { border-color: var(--line-2); transform: translateY(-2px); }
+    .tile:hover { border-color: var(--line-2); }
   }
 
-  .tile-icon {
-    position: relative;
-    width: 44px;
-    height: 44px;
-    border-radius: 15px;
+  .tile .num {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-family: "Unbounded", sans-serif;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.6px;
+    color: var(--dim);
+  }
+
+  .tile .ic {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
     display: grid;
     place-items: center;
-    font-size: 22px;
-    background: linear-gradient(135deg, var(--g1), var(--g2));
-    box-shadow: 0 8px 20px -6px var(--g2);
+    color: var(--accent);
+    background: #0e1412;
+    border: 1px solid var(--line-2);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
   }
 
-  .tile-title {
-    position: relative;
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.15;
-  }
+  .tile .ic svg { width: 21px; height: 21px; }
 
-  .tile-sub {
-    position: relative;
+  .tile .tt {
+    font-family: "Unbounded", sans-serif;
     font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.1px;
     line-height: 1.3;
-    color: var(--muted);
-    margin-top: -4px;
   }
 
-  .tile-badge {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    padding: 3px 8px;
-    border-radius: 999px;
+  .tile .ts {
+    margin-top: -3px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  .tile .soon {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .tile .soon i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+  .foot {
+    margin: 22px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.3px;
-    color: var(--gold);
-    background: rgba(255, 209, 102, 0.1);
-    border: 1px solid rgba(255, 209, 102, 0.22);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--dim);
   }
 
-  .footnote {
-    margin: 22px 0 0;
-    text-align: center;
-    font-size: 11.5px;
-    color: rgba(139, 150, 179, 0.75);
-  }
+  .foot .rule { width: 22px; height: 1px; background: var(--line); }
 
   /* ---------- Модальное «окошко» ---------- */
   .backdrop {
@@ -320,13 +342,11 @@
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
-    background: rgba(3, 6, 12, 0.62);
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(4, 7, 6, 0.74);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.22s ease;
+    transition: opacity 0.2s ease;
   }
 
   .backdrop.open { opacity: 1; pointer-events: auto; }
@@ -335,200 +355,234 @@
     .backdrop { align-items: center; padding: 24px; }
   }
 
-  .modal {
+  .window {
     width: 100%;
-    max-width: 440px;
+    max-width: 430px;
     max-height: 86dvh;
     display: flex;
     flex-direction: column;
-    border-radius: 28px;
-    background: linear-gradient(180deg, #131c31 0%, #0c1322 100%);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    box-shadow: 0 34px 90px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    transform: translateY(26px) scale(0.97);
+    border-radius: 16px;
+    border: 1px solid var(--line-2);
+    background: #131a17;
+    box-shadow: 0 5px 0 var(--hard), 0 30px 70px rgba(0, 0, 0, 0.55);
+    transform: translateY(24px);
     opacity: 0;
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.2s ease;
+    overflow: hidden;
   }
 
-  .backdrop.open .modal { transform: translateY(0) scale(1); opacity: 1; }
+  .backdrop.open .window { transform: none; opacity: 1; }
 
-  .modal-bar {
+  .win-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 14px 16px 4px;
+    gap: 9px;
+    padding: 11px 11px 11px 14px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--line);
+    flex: 0 0 auto;
   }
 
-  .dots { display: inline-flex; gap: 6px; }
-
-  .dots i {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.16);
+  .win-bar .idx {
+    font-family: "Unbounded", sans-serif;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.5px;
   }
 
-  .dots i:nth-child(1) { background: rgba(255, 107, 107, 0.7); }
-  .dots i:nth-child(2) { background: rgba(255, 209, 102, 0.7); }
-  .dots i:nth-child(3) { background: rgba(52, 211, 153, 0.7); }
+  .win-bar .name {
+    font-family: "Unbounded", sans-serif;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
 
-  .modal-close {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.06);
+  .win-close {
+    margin-left: auto;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border-radius: 9px;
+    border: 1px solid var(--line-2);
+    background: var(--panel-3);
     color: var(--muted);
-    font-size: 14px;
-    line-height: 1;
     cursor: pointer;
     display: grid;
     place-items: center;
-    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    transition: color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
   }
 
-  .modal-close:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.12); color: var(--text); }
+  .win-close:active { transform: scale(0.92); }
+  .win-close svg { width: 13px; height: 13px; }
 
-  .modal-body {
-    padding: 8px 20px 22px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
+  .win-body { padding: 17px 18px 22px; overflow-y: auto; overscroll-behavior: contain; }
 
-  .m-head { display: flex; align-items: center; gap: 14px; }
+  .m-top { display: flex; align-items: center; gap: 13px; }
 
-  .m-icon {
-    width: 64px;
-    height: 64px;
-    flex: 0 0 64px;
-    border-radius: 20px;
+  .m-ic {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    border-radius: 13px;
     display: grid;
     place-items: center;
-    font-size: 32px;
-    background: linear-gradient(135deg, var(--g1), var(--g2));
-    box-shadow: 0 14px 30px -8px var(--g2);
+    color: var(--accent);
+    background: var(--panel-3);
+    border: 1px solid var(--line-2);
+    position: relative;
   }
 
-  .m-title { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.1; }
+  .m-ic svg { width: 26px; height: 26px; }
 
-  .m-sub { margin-top: 4px; font-size: 13px; color: var(--muted); }
+  .m-ic::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 9px;
+    height: 9px;
+    background: var(--accent);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    opacity: 0.9;
+  }
 
-  .m-badge {
+  .m-title {
+    margin: 0;
+    font-family: "Unbounded", sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .m-sub { margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+  .m-status {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 16px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 12px;
+    gap: 7px;
+    margin-top: 15px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    border: 1px dashed var(--line-2);
+    color: var(--accent);
+    font-size: 9.5px;
     font-weight: 700;
-    color: var(--gold);
-    background: rgba(255, 209, 102, 0.1);
-    border: 1px solid rgba(255, 209, 102, 0.24);
-  }
-
-  .m-desc {
-    margin: 14px 0 0;
-    font-size: 14px;
-    line-height: 1.5;
-    color: #c7d0e6;
-  }
-
-  .m-section {
-    margin: 18px 0 10px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.6px;
+    letter-spacing: 1px;
     text-transform: uppercase;
-    color: var(--muted);
   }
 
-  .m-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .m-status i { width: 6px; height: 6px; background: var(--accent); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
+  .m-desc { margin: 12px 0 0; font-size: 13.5px; line-height: 1.55; color: #c3cfc7; }
+
+  .m-label {
+    margin: 19px 0 7px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .m-list { margin: 0; padding: 0; list-style: none; }
 
   .m-list li {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 11px 12px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 10px 1px;
+    border-bottom: 1px dashed var(--line);
     font-size: 13.5px;
     line-height: 1.35;
   }
 
-  .m-list li .em { font-size: 17px; flex: 0 0 22px; text-align: center; }
+  .m-list li:last-child { border-bottom: none; padding-bottom: 2px; }
 
-  .m-list li .soon {
+  .m-list li .d { width: 7px; height: 7px; flex: 0 0 7px; color: var(--accent); }
+
+  .m-list li .tag {
     margin-left: auto;
-    font-size: 10.5px;
+    font-size: 9px;
     font-weight: 700;
-    color: var(--muted);
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--dim);
     white-space: nowrap;
   }
 
   .stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--panel-3);
+  }
+
+  .stat { padding: 10px 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .stat:nth-child(2n) { border-right: none; }
+  .stat:nth-last-child(-n+2) { border-bottom: none; }
+
+  .stat .k {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .stat .v {
     margin-top: 4px;
+    font-family: "Unbounded", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
   }
-
-  .stat {
-    padding: 11px 12px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-  }
-
-  .stat .k { font-size: 11.5px; color: var(--muted); }
-
-  .stat .v { margin-top: 3px; font-size: 17px; font-weight: 800; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <div class="hero-top">
-      <div class="avatar" id="avatar">К<span class="dot"></span></div>
+  <header class="hud">
+    <div class="hud-top">
+      <div class="emblem" id="avatar">К</div>
       <div class="who">
         <div class="name" id="playerName">Игрок</div>
-        <div class="lvl">🏆 Уровень <b id="playerLevel">1</b> · ⛏ Кирка <b id="playerPick">1</b></div>
+        <div class="role">старатель · <b id="roleLevel">ур. 1</b></div>
       </div>
-      <div class="coins">💰 <span id="playerCoins">0</span></div>
+      <div class="counters">
+        <div class="counter coins" id="coinsChip"><span id="coinIcon"></span><span id="playerCoins">0</span></div>
+        <div class="counter energy" id="energyChip"><span id="boltIcon"></span><span id="energyVal">20/20</span></div>
+      </div>
     </div>
     <div class="bars">
       <div>
-        <div class="bar-head"><span>📈 Опыт</span><span><b id="xpText">0/50</b></span></div>
-        <div class="bar xp"><i id="xpFill"></i></div>
+        <div class="bar-row"><span class="lbl">Опыт</span><span class="val" id="xpText">0 / 50</span></div>
+        <div class="seg xp" id="xpSeg"></div>
       </div>
       <div>
-        <div class="bar-head"><span>⚡ Энергия</span><span><b id="energyText">20/20</b></span></div>
-        <div class="bar energy"><i id="energyFill"></i></div>
+        <div class="bar-row"><span class="lbl">Энергия</span><span class="val" id="energyText">20 / 20</span></div>
+        <div class="seg energy" id="energySeg"></div>
       </div>
     </div>
   </header>
 
-  <div class="section-head">
-    <h2>Меню</h2>
-    <span>нажми на окошко</span>
+  <div class="head">
+    <h2>Разделы</h2>
+    <span class="rule"></span>
+    <span class="hint">8 окон</span>
   </div>
 
   <div class="grid" id="menuGrid"></div>
 
-  <p class="footnote">💎 Crystal Map · здесь скоро появится много всего интересного</p>
+  <div class="foot"><span class="rule"></span>Crystal Map · терминал v0.1<span class="rule"></span></div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-    <div class="modal-bar">
-      <span class="dots"><i></i><i></i><i></i></span>
-      <button class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
-    </div>
-    <div class="modal-body" id="modalBody"></div>
+  <div class="window" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="win-bar" id="winBar"></div>
+    <div class="win-body" id="winBody"></div>
   </div>
 </div>
 
@@ -543,8 +597,8 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor("#070b14");
-      if (tg.setBackgroundColor) tg.setBackgroundColor("#070b14");
+      if (tg.setHeaderColor) tg.setHeaderColor("#0b0f0e");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#0b0f0e");
     }
   } catch (e) { /* не в Telegram — работаем как обычная страница */ }
 
@@ -557,7 +611,27 @@
     } catch (e) {}
   }
 
-  // Демо-данные для предпросмотра вне Telegram
+  // ---------- Свой набор иконок (stroke = currentColor) ----------
+  function S(inner, vb) {
+    return '<svg viewBox="0 0 ' + (vb || "24 24") + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  }
+
+  var ICONS = {
+    profile: S('<circle cx="12" cy="8.2" r="3.5"/><path d="M4.9 19.6c.7-3.4 3.5-5.3 7.1-5.3s6.4 1.9 7.1 5.3"/>'),
+    map: S('<path d="M3.5 6.4 9 4.2l6 2.2 5.5-2.2v13.4L15 19.8l-6-2.2-5.5 2.2z"/><path d="M9 4.2v13.4M15 6.4v13.4"/>'),
+    inventory: S('<path d="M8 8.4V7a4 4 0 0 1 8 0v1.4"/><rect x="4.6" y="8.4" width="14.8" height="11.2" rx="2.4"/><path d="M4.6 13.4h14.8"/><path d="M10.4 13.4v2.2h3.2v-2.2"/>'),
+    shop: S('<path d="M4.4 9.6 5.6 4.8h12.8l1.2 4.8"/><path d="M4.4 9.6c0 1.3 1 2.2 2.1 2.2s2-.9 2-2.2c0 1.3 1 2.2 2.2 2.2s2.1-.9 2.1-2.2c0 1.3.9 2.2 2 2.2s2.1-.9 2.1-2.2"/><path d="M5.8 11.9V19.2h12.4v-7.3"/><path d="M9.6 19.2v-4.1h4.8v4.1"/>'),
+    bonus: S('<rect x="4" y="10.2" width="16" height="9.3" rx="1.6"/><rect x="3" y="6.9" width="18" height="3.3" rx="1.2"/><path d="M12 6.9v12.6"/><path d="M12 6.9C10.4 4.1 7.3 3.7 7.3 5.4c0 1.2 1.3 1.5 4.7 1.5zM12 6.9c1.6-2.8 4.7-3.2 4.7-1.5 0 1.2-1.3 1.5-4.7 1.5z"/>'),
+    top: S('<path d="M8.2 4.4h7.6v5.2a3.8 3.8 0 0 1-7.6 0z"/><path d="M8.2 6H5.4v1.5c0 1.8 1.1 3 2.8 3.2M15.8 6h2.8v1.5c0 1.8-1.1 3-2.8 3.2"/><path d="M12 13.5V17M8.6 19.8h6.8M10 17h4"/>'),
+    quests: S('<circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="3.9"/><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2"/>'),
+    settings: S('<path d="M4 7.2h8.4M16.6 7.2H20M4 12h2.6M10.6 12H20M4 16.8h10.4M18.4 16.8H20"/><circle cx="14.6" cy="7.2" r="2"/><circle cx="8.6" cy="12" r="2"/><circle cx="16.4" cy="16.8" r="2"/>'),
+    coin: S('<circle cx="12" cy="12" r="8.4"/><path d="M12 7.8 15.4 12 12 16.2 8.6 12z"/>', "24 24"),
+    bolt: S('<path d="M13.2 3.2 6 13.6h4.7L10.6 20.8 18 10.2h-4.8z"/>', "24 24"),
+    diamond: '<svg viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M4 .6 7.4 4 4 7.4.6 4z"/></svg>',
+    close: S('<path d="M5 5l14 14M19 5 5 19"/>', "24 24")
+  };
+
+  // ---------- Демо-данные для предпросмотра вне Telegram ----------
   var DEMO_PLAYER = {
     name: "Игрок", level: 3, xp: 40, xp_needed: 140, coins: 245,
     energy: 14, max_energy: 20, pickaxe: 2, mined: 37, mined_value: 410
@@ -565,111 +639,93 @@
 
   var state = { player: DEMO_PLAYER };
 
-  // ---------- Конфиг окошек ----------
-  // Чтобы добавить новое окошко — просто допиши объект в SECTIONS.
-  // live: true — окно умеет показывать живые данные из /api/me.
+  // ---------- Окошки ----------
+  // accent — цвет акцента, icon — ключ из ICONS, features — список будущих фич.
   var SECTIONS = [
     {
-      id: "profile", emoji: "👤", title: "Профиль", sub: "Твой герой и статистика",
-      g: ["#4fd1ff", "#8b5cf6"], live: true,
+      id: "profile", num: "01", icon: "profile", accent: "#e6c26a",
+      title: "Профиль", sub: "Твой герой и статистика", live: true,
       desc: "Всё о твоём герое: уровень, опыт, достижения и звания.",
-      features: [
-        ["🏅", "Достижения и звания"],
-        ["📊", "Подробная статистика добычи"],
-        ["🖼", "Кастомизация аватара и рамок"]
-      ]
+      features: ["Достижения и звания", "Подробная статистика добычи", "Кастомизация аватара и рамок"]
     },
     {
-      id: "map", emoji: "🗺", title: "Карта", sub: "Локации и путешествия",
-      g: ["#22d3ee", "#0ea5e9"],
+      id: "map", num: "02", icon: "map", accent: "#4fc9bd",
+      title: "Карта", sub: "Локации и путешествия",
       desc: "Карта мира с локациями, событиями и секретами.",
-      features: [
-        ["🕳", "6 локаций с разными кристаллами"],
-        ["🗝", "Секретные места и боссы"],
-        ["⏰", "События по расписанию"]
-      ]
+      features: ["6 локаций с разными кристаллами", "Секретные места и боссы", "События по расписанию"]
     },
     {
-      id: "inventory", emoji: "🎒", title: "Инвентарь", sub: "Кристаллы и предметы",
-      g: ["#a78bfa", "#6366f1"],
+      id: "inventory", num: "03", icon: "inventory", accent: "#5aa9f0",
+      title: "Инвентарь", sub: "Кристаллы и предметы",
       desc: "Все добытые кристаллы и предметы в одном месте.",
-      features: [
-        ["💎", "Коллекция кристаллов"],
-        ["✨", "Редкие находки"],
-        ["💰", "Быстрая продажа"]
-      ]
+      features: ["Коллекция кристаллов", "Редкие находки", "Быстрая продажа"]
     },
     {
-      id: "shop", emoji: "🛒", title: "Магазин", sub: "Улучшения и скины",
-      g: ["#fbbf24", "#f97316"],
+      id: "shop", num: "04", icon: "shop", accent: "#a3d15a",
+      title: "Магазин", sub: "Улучшения и скины",
       desc: "Улучшения кирки, заряда и не только.",
-      features: [
-        ["⛏", "Кирки и буры"],
-        ["🎨", "Скины и рамки"],
-        ["🚀", "Бустеры на добычу"]
-      ]
+      features: ["Кирки и буры", "Скины и рамки", "Бустеры на добычу"]
     },
     {
-      id: "bonus", emoji: "🎁", title: "Бонус", sub: "Ежедневные награды",
-      g: ["#fb7185", "#ec4899"],
+      id: "bonus", num: "05", icon: "bonus", accent: "#e2719b",
+      title: "Бонус", sub: "Ежедневные награды",
       desc: "Ежедневные подарки и награды за серии входов.",
-      features: [
-        ["📅", "Ежедневный бонус"],
-        ["🔥", "Награда за серию"],
-        ["🎡", "Колесо фортуны"]
-      ]
+      features: ["Ежедневный бонус", "Награда за серию", "Колесо фортуны"]
     },
     {
-      id: "top", emoji: "🏆", title: "Топ", sub: "Рейтинг игроков",
-      g: ["#facc15", "#f59e0b"],
+      id: "top", num: "06", icon: "top", accent: "#f08a4b",
+      title: "Топ", sub: "Рейтинг игроков",
       desc: "Лучшие старатели Crystal Map.",
-      features: [
-        ["🥇", "Топ по ценности коллекции"],
-        ["📈", "Топ по уровню"],
-        ["🏅", "Недельные лиги"]
-      ]
+      features: ["Топ по ценности коллекции", "Топ по уровню", "Недельные лиги"]
     },
     {
-      id: "quests", emoji: "🎯", title: "Квесты", sub: "Задания и награды",
-      g: ["#34d399", "#10b981"],
+      id: "quests", num: "07", icon: "quests", accent: "#9d8df5",
+      title: "Квесты", sub: "Задания и награды",
       desc: "Задания, за которые дают монеты и редкие кристаллы.",
-      features: [
-        ["📜", "Ежедневные квесты"],
-        ["🔗", "Цепочки заданий"],
-        ["🎁", "Награды за серии"]
-      ]
+      features: ["Ежедневные квесты", "Цепочки заданий", "Награды за серии"]
     },
     {
-      id: "settings", emoji: "⚙️", title: "Настройки", sub: "Звук, уведомления, профиль",
-      g: ["#94a3b8", "#64748b"],
+      id: "settings", num: "08", icon: "settings", accent: "#8b9c93",
+      title: "Настройки", sub: "Звук, уведомления, профиль",
       desc: "Настрой бота под себя.",
-      features: [
-        ["🔔", "Уведомления"],
-        ["🔊", "Звуки и вибрация"],
-        ["✏️", "Смена имени"]
-      ]
+      features: ["Уведомления", "Звуки и вибрация", "Смена имени"]
     }
   ];
 
   var SECTION_BY_ID = {};
   SECTIONS.forEach(function (s) { SECTION_BY_ID[s.id] = s; });
 
-  // ---------- Отрисовка ----------
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // ---------- DOM ----------
   var grid = document.getElementById("menuGrid");
   var backdrop = document.getElementById("backdrop");
-  var modalBody = document.getElementById("modalBody");
-  var modalClose = document.getElementById("modalClose");
+  var winBar = document.getElementById("winBar");
+  var winBody = document.getElementById("winBody");
+  var xpSeg = document.getElementById("xpSeg");
+  var energySeg = document.getElementById("energySeg");
+  var SEGMENTS = 12;
+
+  document.getElementById("coinIcon").innerHTML = ICONS.coin;
+  document.getElementById("boltIcon").innerHTML = ICONS.bolt;
+
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
 
   function renderGrid() {
     var html = "";
     SECTIONS.forEach(function (s, i) {
       html +=
-        '<button class="tile" type="button" data-id="' + s.id + '" ' +
-        'style="--g1:' + s.g[0] + ';--g2:' + s.g[1] + ';animation-delay:' + (i * 45) + 'ms">' +
-          '<span class="tile-badge">скоро</span>' +
-          '<span class="tile-icon">' + s.emoji + '</span>' +
-          '<span class="tile-title">' + s.title + '</span>' +
-          '<span class="tile-sub">' + s.sub + '</span>' +
+        '<button class="tile" type="button" data-id="' + s.id + '" style="--accent:' + s.accent + ';animation-delay:' + (i * 40) + 'ms">' +
+          '<span class="num">' + s.num + '</span>' +
+          '<span class="ic">' + ICONS[s.icon] + '</span>' +
+          '<span class="tt">' + s.title + '</span>' +
+          '<span class="ts">' + s.sub + '</span>' +
+          '<span class="soon"><i></i>скоро</span>' +
         '</button>';
     });
     grid.innerHTML = html;
@@ -681,71 +737,83 @@
     });
   }
 
-  function setText(id, value) {
-    var el = document.getElementById(id);
-    if (el) el.textContent = value;
+  function renderSegs(el, value, max) {
+    var filled = max > 0 ? Math.round(value / max * SEGMENTS) : 0;
+    if (value > 0 && filled === 0) filled = 1;
+    filled = Math.max(0, Math.min(SEGMENTS, filled));
+    var html = "";
+    for (var i = 0; i < SEGMENTS; i++) html += "<i" + (i < filled ? ' class="on"' : "") + "></i>";
+    el.innerHTML = html;
   }
 
   function renderHero() {
     var p = state.player;
-    setText("playerName", p.name || "Игрок");
-    setText("playerLevel", p.level);
-    setText("playerPick", p.pickaxe);
+    var name = p.name || "Игрок";
+    setText("playerName", name);
+    setText("roleLevel", "ур. " + p.level);
     setText("playerCoins", p.coins);
-    setText("xpText", p.xp + "/" + p.xp_needed);
-    setText("energyText", p.energy + "/" + p.max_energy);
-    var avatar = document.getElementById("avatar");
-    avatar.firstChild.nodeValue = (p.name || "И").trim().charAt(0).toUpperCase();
-    document.getElementById("xpFill").style.width = Math.min(100, Math.round(p.xp / Math.max(1, p.xp_needed) * 100)) + "%";
-    document.getElementById("energyFill").style.width = Math.min(100, Math.round(p.energy / Math.max(1, p.max_energy) * 100)) + "%";
+    setText("energyVal", p.energy + "/" + p.max_energy);
+    setText("xpText", p.xp + " / " + p.xp_needed);
+    setText("energyText", p.energy + " / " + p.max_energy);
+    document.getElementById("avatar").textContent = name.trim().charAt(0).toUpperCase() || "И";
+    renderSegs(xpSeg, p.xp, p.xp_needed);
+    renderSegs(energySeg, p.energy, p.max_energy);
   }
 
   function profileHtml(p) {
-    return '' +
-      '<div class="stats">' +
-        '<div class="stat"><div class="k">🏆 Уровень</div><div class="v">' + p.level + '</div></div>' +
-        '<div class="stat"><div class="k">📈 Опыт</div><div class="v">' + p.xp + '/' + p.xp_needed + '</div></div>' +
-        '<div class="stat"><div class="k">💰 Монеты</div><div class="v">' + p.coins + '</div></div>' +
-        '<div class="stat"><div class="k">⚡ Энергия</div><div class="v">' + p.energy + '/' + p.max_energy + '</div></div>' +
-        '<div class="stat"><div class="k">⛏ Кирка</div><div class="v">ур. ' + p.pickaxe + '</div></div>' +
-        '<div class="stat"><div class="k">💎 Добыто</div><div class="v">' + p.mined + '</div></div>' +
-      '</div>';
+    var cells = [
+      ["Уровень", p.level],
+      ["Опыт", p.xp + " / " + p.xp_needed],
+      ["Монеты", p.coins],
+      ["Энергия", p.energy + " / " + p.max_energy],
+      ["Кирка", "ур. " + p.pickaxe],
+      ["Добыто", p.mined + " шт."]
+    ];
+    var html = '<div class="stats">';
+    cells.forEach(function (c) {
+      html += '<div class="stat"><div class="k">' + c[0] + '</div><div class="v">' + c[1] + '</div></div>';
+    });
+    html += "</div>";
+    return html;
   }
 
   function openModal(id) {
     var s = SECTION_BY_ID[id];
     if (!s) return;
-    var html = '' +
-      '<div class="m-head" style="--g1:' + s.g[0] + ';--g2:' + s.g[1] + '">' +
-        '<div class="m-icon">' + s.emoji + '</div>' +
+
+    winBar.style.setProperty("--accent", s.accent);
+    winBar.innerHTML =
+      '<span class="idx">' + s.num + '</span>' +
+      '<span class="name">' + s.title + '</span>' +
+      '<button class="win-close" type="button" id="winClose" aria-label="Закрыть">' + ICONS.close + '</button>';
+
+    var html = "" +
+      '<div class="m-top" style="--accent:' + s.accent + '">' +
+        '<div class="m-ic">' + ICONS[s.icon] + '</div>' +
         '<div>' +
           '<h3 class="m-title" id="mTitle">' + s.title + '</h3>' +
           '<div class="m-sub">' + s.sub + '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="m-badge">🚧 В разработке · скоро</div>' +
+      '<div class="m-status" style="--accent:' + s.accent + '"><i></i>в разработке · скоро</div>' +
       '<p class="m-desc">' + s.desc + '</p>';
 
     if (s.live) {
-      html += '<div class="m-section">Сейчас у тебя</div>' + profileHtml(state.player);
+      html += '<div class="m-label">Сейчас у тебя</div>' + profileHtml(state.player);
     }
 
-    html += '<div class="m-section">Что появится здесь</div><ul class="m-list">';
+    html += '<div class="m-label">Что появится здесь</div><ul class="m-list" style="--accent:' + s.accent + '">';
     s.features.forEach(function (f) {
-      html += '<li><span class="em">' + f[0] + '</span><span>' + f[1] + '</span><span class="soon">скоро</span></li>';
+      html += '<li><span class="d">' + ICONS.diamond + '</span><span>' + esc(f) + '</span><span class="tag">скоро</span></li>';
     });
-    html += '</ul>';
+    html += "</ul>";
 
-    modalBody.innerHTML = html;
+    winBody.innerHTML = html;
     backdrop.classList.add("open");
     backdrop.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
     haptic("select");
-    try {
-      if (tg && tg.BackButton) {
-        tg.BackButton.show();
-      }
-    } catch (e) {}
+    try { if (tg && tg.BackButton) tg.BackButton.show(); } catch (e) {}
   }
 
   function closeModal() {
@@ -753,22 +821,25 @@
     backdrop.classList.remove("open");
     backdrop.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
-    try {
-      if (tg && tg.BackButton) tg.BackButton.hide();
-    } catch (e) {}
+    try { if (tg && tg.BackButton) tg.BackButton.hide(); } catch (e) {}
   }
 
-  modalClose.addEventListener("click", function () { haptic("light"); closeModal(); });
+  winBody.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("#winClose") : null;
+    if (btn) { haptic("light"); closeModal(); }
+  });
+  winBar.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("#winClose") : null;
+    if (btn) { haptic("light"); closeModal(); }
+  });
   backdrop.addEventListener("click", function (e) { if (e.target === backdrop) closeModal(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
 
   try {
-    if (tg && tg.BackButton) {
-      tg.BackButton.onClick(function () { closeModal(); });
-    }
+    if (tg && tg.BackButton) tg.BackButton.onClick(function () { closeModal(); });
   } catch (e) {}
 
-  // ---------- Загрузка данных игрока ----------
+  // ---------- Данные игрока ----------
   function loadPlayer() {
     if (!isTelegram) return Promise.resolve(null);
     return fetch("/api/me", {

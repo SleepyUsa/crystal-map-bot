@@ -111,7 +111,7 @@ def menu_kb() -> InlineKeyboardMarkup:
         ],
         [
             InlineKeyboardButton(text="🛒 Улучшения", callback_data="shop:view"),
-            InlineKeyboardButton(text="🏆 Топ", callback_data="top:view"),
+            InlineKeyboardButton(text="🏭 Заводы", callback_data="factory:view"),
         ],
         [InlineKeyboardButton(text="🎁 Бонус", callback_data="bonus:claim")],
     ]
@@ -303,7 +303,7 @@ async def cmd_help(message: Message) -> None:
         "• 🎒 <b>Инвентарь</b> — продавай кристаллы за монеты\n"
         "• 🛒 <b>Улучшения</b> — кирка (шанс редких) и заряд (макс. энергия)\n"
         "• 🎁 <b>Бонус</b> — раз в 24 часа монеты и полная энергия\n"
-        "• 🏆 <b>Топ</b> — рейтинг игроков\n"
+        "• 🏭 <b>Заводы</b> — пассивный доход и улучшения\n"
         "• 🌐 <b>Открыть приложение</b> — Mini App с меню и окошками (кнопка «Меню» слева от поля ввода)\n\n"
         "Энергия восстанавливается сама: +1 каждые 45 секунд.\n"
         "Команды: /start, /help"
@@ -460,16 +460,48 @@ async def cb_bonus(cb: CallbackQuery) -> None:
     )
 
 
-@router.callback_query(F.data == "top:view")
-async def cb_top(cb: CallbackQuery) -> None:
-    p = get_player(cb.from_user)
-    kb = InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text="⬅ В меню", callback_data="menu:main")],
-        ]
+def factory_screen(p: dict) -> str:
+    info = game.factories_info(p)
+    q = game.quests_info(p)
+    return (
+        "🏭 <b>Заводы</b>\n\n"
+        f"Заводов: <b>{len(info['factories'])}</b> / {info['max']}\n"
+        f"Доход: <b>{info['rate']} монет/мин</b>\n"
+        f"В копилке: <b>{int(info['pending'])}</b> монет\n"
+        f"Новый завод: <b>{info['buy_cost']}</b> монет\n\n"
+        f"📋 Задания: готово забрать <b>{q['ready']}</b> из {q['total']}\n\n"
+        "Открой Mini App, чтобы улучшать заводы, собирать задания и смотреть визуалы 👇"
     )
-    await safe_edit(cb, top_screen(p), kb)
+
+
+def factory_kb(p: dict) -> InlineKeyboardMarkup:
+    info = game.factories_info(p)
+    rows = []
+    if int(info["pending"]) > 0:
+        rows.append([InlineKeyboardButton(text="💰 Собрать доход", callback_data="factory:collect")])
+    if APP_URL:
+        rows.append([InlineKeyboardButton(text="🌐 Открыть приложение", web_app=WebAppInfo(url=APP_URL))])
+    rows.append([InlineKeyboardButton(text="⬅ В меню", callback_data="menu:main")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+@router.callback_query(F.data.in_({"factory:view", "top:view"}))
+async def cb_factory(cb: CallbackQuery) -> None:
+    p = get_player(cb.from_user)
+    await safe_edit(cb, factory_screen(p), factory_kb(p))
     await cb.answer()
+
+
+@router.callback_query(F.data == "factory:collect")
+async def cb_factory_collect(cb: CallbackQuery) -> None:
+    p = get_player(cb.from_user)
+    res = game.factory_collect(p)
+    if not res.get("ok"):
+        await cb.answer("Копилка пуста — подожди минуту", show_alert=True)
+        return
+    store.save_player(p)
+    await cb.answer(f"+{res['coins']} монет с заводов!")
+    await safe_edit(cb, f"🏭 Собрано <b>{res['coins']}</b> монет!\n\n" + factory_screen(p), factory_kb(p))
 
 
 @router.callback_query()
@@ -533,6 +565,17 @@ def player_payload(p: dict) -> dict:
         "characters": game.owned_characters(p),
         "equipped": game.equipped_character(p),
         "roll_cost": game.ROLL_COST,
+        "shop": game.shop_info(p),
+        "quests": game.quests_info(p),
+        "sold_total": int(p.get("sold_total", 0)),
+        "rolls_total": int(p.get("rolls_total", 0)),
+        "collected_total": int(p.get("collected_total", 0)),
+        "bonuses_total": int(p.get("bonuses_total", 0)),
+        "inventory": {
+            "crystals": {k: int(v) for k, v in p["crystals"].items() if v > 0},
+            "count": game.inventory_value(p)[0],
+            "value": game.inventory_value(p)[1],
+        },
     }
 
 
@@ -637,6 +680,82 @@ async def api_characters(request: web.Request) -> web.Response:
     })
 
 
+async def api_inventory(request: web.Request) -> web.Response:
+    """Инвентарь из Mini App: продать все кристаллы."""
+    user = _webapp_user(request)
+    if user is None:
+        return web.json_response({"error": "unauthorized"}, status=401)
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001
+        body = {}
+    if not isinstance(body, dict):
+        body = {}
+    p = store.get(int(user["id"]), user.get("first_name") or "Игрок", user.get("username"))
+    if str(body.get("action") or "") == "sell":
+        res = game.sell_all(p)
+        if res["count"] > 0:
+            store.save_player(p)
+        return web.json_response({"ok": True, "result": res, "player": player_payload(p)})
+    return web.json_response({"ok": False, "error": "unknown_action", "player": player_payload(p)})
+
+
+async def api_shop(request: web.Request) -> web.Response:
+    """Магазин из Mini App: улучшить кирку или заряд энергии."""
+    user = _webapp_user(request)
+    if user is None:
+        return web.json_response({"error": "unauthorized"}, status=401)
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001
+        body = {}
+    if not isinstance(body, dict):
+        body = {}
+    action = str(body.get("action") or "")
+    p = store.get(int(user["id"]), user.get("first_name") or "Игрок", user.get("username"))
+    if action == "pickaxe":
+        res = game.buy_pickaxe(p)
+    elif action == "energy":
+        res = game.buy_energy(p)
+    else:
+        res = {"ok": False, "error": "unknown_action"}
+    if res.get("ok"):
+        store.save_player(p)
+    return web.json_response({
+        "ok": bool(res.get("ok")),
+        "error": res.get("error"),
+        "result": res,
+        "player": player_payload(p),
+    })
+
+
+async def api_quests(request: web.Request) -> web.Response:
+    """Задания из Mini App: забрать награду."""
+    user = _webapp_user(request)
+    if user is None:
+        return web.json_response({"error": "unauthorized"}, status=401)
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001
+        body = {}
+    if not isinstance(body, dict):
+        body = {}
+    action = str(body.get("action") or "")
+    p = store.get(int(user["id"]), user.get("first_name") or "Игрок", user.get("username"))
+    if action == "claim":
+        res = game.claim_quest(p, str(body.get("id") or ""))
+    else:
+        res = {"ok": False, "error": "unknown_action"}
+    if res.get("ok"):
+        store.save_player(p)
+    return web.json_response({
+        "ok": bool(res.get("ok")),
+        "error": res.get("error"),
+        "result": res,
+        "player": player_payload(p),
+    })
+
+
 # ---------- запуск ----------
 
 async def set_commands(bot: Bot) -> None:
@@ -681,6 +800,9 @@ def build_web_app(bot: Bot, dp: Dispatcher) -> web.Application:
     app.router.add_post("/api/bonus", api_bonus)
     app.router.add_post("/api/factories", api_factories)
     app.router.add_post("/api/characters", api_characters)
+    app.router.add_post("/api/inventory", api_inventory)
+    app.router.add_post("/api/shop", api_shop)
+    app.router.add_post("/api/quests", api_quests)
     SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=WEBHOOK_SECRET).register(
         app, path=WEBHOOK_PATH
     )

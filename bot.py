@@ -509,6 +509,8 @@ def player_payload(p: dict) -> dict:
         "crystals": {k: v for k, v in p["crystals"].items() if v > 0},
         "energy_next_in": game.seconds_to_next_energy(p),
         "bonus_ready": (time.time() - p.get("last_bonus", 0.0)) >= game.DAILY_COOLDOWN,
+        "bonus_next_in": game.daily_bonus_info(p)["remaining"],
+        "bonus_reward": game.daily_bonus_info(p)["reward"],
     }
 
 
@@ -516,13 +518,35 @@ async def webapp_index(_: web.Request) -> web.FileResponse:
     return web.FileResponse(os.path.join(WEBAPP_DIR, "index.html"))
 
 
-async def api_me(request: web.Request) -> web.Response:
+def _webapp_user(request: web.Request) -> dict | None:
     init_data = request.headers.get("X-Telegram-Init-Data") or request.query.get("init_data") or ""
-    user = validate_init_data(init_data)
+    return validate_init_data(init_data)
+
+
+async def api_me(request: web.Request) -> web.Response:
+    user = _webapp_user(request)
     if user is None:
         return web.json_response({"error": "unauthorized"}, status=401)
     p = store.get(int(user["id"]), user.get("first_name") or "Игрок", user.get("username"))
     return web.json_response(player_payload(p))
+
+
+async def api_bonus(request: web.Request) -> web.Response:
+    """Забрать ежедневный бонус из Mini App."""
+    user = _webapp_user(request)
+    if user is None:
+        return web.json_response({"error": "unauthorized"}, status=401)
+    p = store.get(int(user["id"]), user.get("first_name") or "Игрок", user.get("username"))
+    res = game.daily_bonus(p)
+    if res["ok"]:
+        store.save_player(p)
+    info = game.daily_bonus_info(p)
+    return web.json_response({
+        "ok": bool(res["ok"]),
+        "coins": int(res.get("coins", 0)),
+        "remaining": info["remaining"],
+        "player": player_payload(p),
+    })
 
 
 # ---------- запуск ----------
@@ -566,6 +590,7 @@ def build_web_app(bot: Bot, dp: Dispatcher) -> web.Application:
     app.router.add_get("/app", webapp_index)
     app.router.add_get("/app/", webapp_index)
     app.router.add_get("/api/me", api_me)
+    app.router.add_post("/api/bonus", api_bonus)
     SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=WEBHOOK_SECRET).register(
         app, path=WEBHOOK_PATH
     )

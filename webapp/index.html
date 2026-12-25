@@ -1341,6 +1341,141 @@
   .inv-empty-ic svg { width: 40px; height: 40px; }
   .inv-empty-t { margin-top: 10px; font-weight: 800; font-size: 17px; }
   .inv-empty-s { margin: 7px 0 0; font-size: 13px; line-height: 1.42; color: var(--ink-soft); }
+
+  /* ---------- v1.0: визуалы для всех вкладок ---------- */
+  .v-head { display:flex; align-items:center; gap:8px; margin:2px 0 12px; font-size:12px; font-weight:800; letter-spacing:0.04em; color:var(--ink-soft); text-transform:uppercase; }
+  .v-head::after { content:""; flex:1; height:1.5px; background:repeating-linear-gradient(90deg,var(--ink-faint) 0 5px,transparent 5px 10px); opacity:.7; }
+  .mini-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:7px 11px; border:2px solid var(--ink); background:var(--bg); color:var(--ink); font:inherit; font-size:12.5px; font-weight:800; line-height:1.1; border-radius:9px 13px 10px 14px / 13px 9px 14px 10px; cursor:pointer; }
+  .mini-btn svg { width:16px; height:16px; flex:0 0 16px; }
+  .mini-btn:active { transform:scale(.95); }
+  .mini-btn[disabled] { opacity:.45; cursor:default; }
+  .mini-btn.primary { background:var(--ink); color:var(--bg); }
+  .mini-btn.poor { opacity:.55; }
+  .prog { display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:800; color:var(--ink-soft); margin:0 0 5px; }
+  .prog b { color:var(--ink); }
+  .bar.slim { height:9px; border-radius:6px; }
+  .bar.slim > i { border-radius:4px; }
+
+  /* Профиль */
+  .p-hero { display:flex; align-items:center; gap:13px; padding:13px 14px; margin-bottom:12px; --rc:var(--ink); --r1:14px 20px 15px 18px / 18px 14px 20px 15px; --r2:20px 14px 18px 15px / 15px 20px 14px 18px; }
+  .p-hero-ic { width:64px; height:64px; flex:0 0 64px; display:grid; place-items:center; color:var(--rc); border:2.4px solid var(--rc); border-radius:46% 54% 50% 50% / 52% 48% 52% 48%; }
+  .p-hero-ic svg { width:34px; height:34px; }
+  .p-hero-t { min-width:0; flex:1; }
+  .p-hero-k { font-size:11px; font-weight:800; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em; }
+  .p-hero-n { font-size:21px; font-weight:800; color:var(--rc); line-height:1.15; margin-top:2px; }
+  .p-hero-r { font-size:12px; font-weight:800; color:var(--ink-soft); margin-top:3px; }
+  .p-hero-ab { display:flex; align-items:flex-start; gap:7px; margin-top:7px; padding:9px 11px; font-size:12.5px; line-height:1.38; color:var(--ink-soft); }
+  .p-hero-ab svg { width:18px; height:18px; flex:0 0 18px; margin-top:2px; color:var(--ink); }
+  .p-block { margin-bottom:16px; }
+  .p-stats { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .p-stat { padding:10px 11px; --r1:12px 16px 13px 15px / 16px 12px 15px 13px; --r2:16px 12px 15px 13px / 13px 16px 12px 15px; }
+  .p-stat .k { display:block; font-size:11px; font-weight:800; color:var(--ink-soft); }
+  .p-stat .v { display:block; margin-top:3px; font-size:18px; font-weight:800; color:var(--ink); }
+  .p-badges { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .p-badge { padding:9px 4px 7px; text-align:center; border:1.8px solid var(--ink); border-radius:13px 10px 14px 11px / 10px 14px 11px 13px; opacity:.35; }
+  .p-badge.on { opacity:1; background:color-mix(in srgb, var(--ink) 7%, var(--bg)); }
+  .p-badge svg { width:22px; height:22px; margin:0 auto; }
+  .p-badge span { display:block; margin-top:4px; font-size:10px; font-weight:800; line-height:1.1; }
+  .p-locs { display:grid; gap:7px; }
+  .p-loc { display:flex; align-items:center; gap:9px; padding:8px 10px; border:1.6px solid var(--ink-faint); border-radius:10px 14px 11px 13px / 14px 10px 13px 11px; }
+  .p-loc.open { border-color:var(--ink); }
+  .p-loc svg { width:18px; height:18px; flex:0 0 18px; }
+  .p-loc .n { font-size:13px; font-weight:800; flex:1; }
+  .p-loc .m { font-size:11px; font-weight:800; color:var(--ink-soft); }
+  .p-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .p-act { display:flex; align-items:center; gap:8px; padding:10px 11px; border:2px solid var(--ink); background:var(--bg); color:var(--ink); font:inherit; font-size:12.5px; font-weight:800; text-align:left; border-radius:11px 15px 12px 14px / 15px 11px 14px 12px; cursor:pointer; }
+  .p-act svg { width:18px; height:18px; flex:0 0 18px; }
+  .p-act:active { transform:scale(.97); }
+
+  /* Квесты */
+  .q-head { display:flex; align-items:center; gap:10px; padding:11px 12px; margin-bottom:12px; }
+  .q-head-ic { width:40px; height:40px; flex:0 0 40px; display:grid; place-items:center; border:2px solid var(--ink); border-radius:12px 9px 13px 10px / 9px 13px 10px 12px; }
+  .q-head-ic svg { width:22px; height:22px; }
+  .q-head-t { flex:1; }
+  .q-head-t b { display:block; font-size:16px; font-weight:800; }
+  .q-head-t span { display:block; font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+  .q-list { display:grid; gap:10px; }
+  .q-card { padding:11px 12px 12px; --r1:12px 18px 13px 17px / 17px 12px 18px 13px; --r2:18px 12px 17px 13px / 13px 18px 12px 17px; }
+  .q-card.ready { background:color-mix(in srgb, var(--ink) 7%, var(--bg)); }
+  .q-card.claimed { opacity:.62; }
+  .q-top { display:flex; align-items:center; gap:10px; }
+  .q-ic { width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; color:var(--ink); border:2px solid var(--ink); border-radius:48% 52% 50% 50% / 51% 49% 51% 49%; }
+  .q-ic svg { width:20px; height:20px; }
+  .q-tt { flex:1; min-width:0; }
+  .q-nm { display:block; font-size:15px; font-weight:800; line-height:1.15; }
+  .q-ds { display:block; margin-top:3px; font-size:11.5px; color:var(--ink-soft); line-height:1.2; }
+  .q-rw { display:flex; align-items:center; gap:4px; flex:0 0 auto; font-size:12.5px; font-weight:800; }
+  .q-rw svg { width:15px; height:15px; }
+  .q-mid { display:flex; align-items:center; gap:10px; margin-top:9px; }
+  .q-mid .bar { flex:1; }
+  .q-mid .q-num { font-size:11px; font-weight:800; color:var(--ink-soft); white-space:nowrap; }
+  .q-btn { padding:6px 10px; font-size:12px; }
+
+  /* Магазин */
+  .sh-bal { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; margin-bottom:12px; font-size:13px; font-weight:800; }
+  .sh-bal b { display:flex; align-items:center; gap:5px; font-size:17px; }
+  .sh-bal b svg { width:17px; height:17px; }
+  .sh-card { padding:14px 13px 13px; margin-bottom:12px; --r1:14px 20px 15px 18px / 18px 14px 20px 15px; --r2:20px 14px 18px 15px / 15px 20px 14px 18px; }
+  .sh-top { display:flex; gap:12px; align-items:center; }
+  .sh-art { width:70px; height:70px; flex:0 0 70px; display:grid; place-items:center; border:2.3px solid var(--ink); border-radius:44% 56% 50% 50% / 52% 48% 52% 48%; }
+  .sh-art svg { width:40px; height:40px; }
+  .sh-tt { flex:1; min-width:0; }
+  .sh-nm { font-size:18px; font-weight:800; line-height:1.15; }
+  .sh-lvl { display:inline-block; margin-top:4px; padding:3px 7px; font-size:11px; font-weight:800; border:1.5px solid var(--ink); border-radius:7px 10px 8px 11px / 10px 7px 11px 8px; }
+  .sh-desc { margin:10px 0 0; font-size:12.5px; line-height:1.4; color:var(--ink-soft); }
+  .sh-eff { display:grid; gap:5px; margin:10px 0 0; padding:9px 10px; border:1.5px dashed var(--ink-faint); border-radius:10px; font-size:12px; font-weight:700; }
+  .sh-eff span { display:flex; align-items:center; gap:6px; }
+  .sh-eff svg { width:14px; height:14px; flex:0 0 14px; }
+  .sh-buy-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+  .sh-cost { display:flex; align-items:center; gap:5px; font-size:15px; font-weight:800; }
+  .sh-cost svg { width:17px; height:17px; }
+
+  /* Кристаллы в инвентаре */
+  .cr-head { display:flex; align-items:center; gap:9px; margin-bottom:10px; }
+  .cr-head .mini-btn { margin-left:auto; }
+  .cr-card { display:flex; align-items:center; gap:11px; padding:10px 11px; margin-bottom:9px; --rc:var(--ink); }
+  .cr-card.zero { opacity:.45; }
+  .cr-gem { width:42px; height:42px; flex:0 0 42px; display:grid; place-items:center; color:var(--rc); border:2px solid var(--rc); border-radius:44% 56% 50% 50% / 52% 48% 52% 48%; }
+  .cr-gem svg { width:24px; height:24px; }
+  .cr-t { flex:1; min-width:0; }
+  .cr-n { display:block; font-size:15px; font-weight:800; color:var(--rc); }
+  .cr-s { display:block; font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+  .cr-r { text-align:right; flex:0 0 auto; }
+  .cr-c { display:block; font-size:16px; font-weight:800; }
+  .cr-v { display:block; font-size:11px; font-weight:800; color:var(--ink-soft); }
+
+  /* Настройки */
+  .set-group { display:grid; gap:10px; margin-bottom:14px; }
+  .set-row { display:flex; align-items:center; gap:11px; padding:11px 12px; --r1:12px 16px 13px 15px / 16px 12px 15px 13px; --r2:16px 12px 15px 13px / 13px 16px 12px 15px; }
+  .set-ic { width:36px; height:36px; flex:0 0 36px; display:grid; place-items:center; border:2px solid var(--ink); border-radius:11px 14px 12px 13px / 14px 11px 13px 12px; }
+  .set-ic svg { width:20px; height:20px; }
+  .set-t { flex:1; min-width:0; }
+  .set-t b { display:block; font-size:14px; font-weight:800; }
+  .set-t span { display:block; margin-top:2px; font-size:11.5px; color:var(--ink-soft); line-height:1.25; }
+  .set-toggle { width:52px; height:29px; flex:0 0 52px; padding:3px; border:2px solid var(--ink); background:var(--bg); border-radius:16px; cursor:pointer; }
+  .set-toggle i { display:block; width:19px; height:19px; border:2px solid var(--ink); border-radius:50%; background:var(--bg); transition:transform .16s ease; }
+  .set-toggle.on { background:var(--ink); }
+  .set-toggle.on i { background:var(--bg); border-color:var(--bg); transform:translateX(21px); }
+  .set-note { padding:11px 12px; font-size:12px; line-height:1.45; color:var(--ink-soft); }
+  .set-note svg { width:16px; height:16px; display:inline-block; vertical-align:-3px; margin-right:3px; }
+  .set-note b { color:var(--ink); }
+  .set-kv { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px dashed var(--ink-faint); font-size:12.5px; }
+  .set-kv:last-child { border-bottom:0; }
+  .set-kv span { color:var(--ink-soft); }
+  .set-kv b { color:var(--ink); text-align:right; }
+  .set-btns { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+
+  /* Полосы шансов, коллекции, бонуса и уровней завода */
+  .g-bar { display:flex; height:11px; margin:9px 0 4px; border:1.6px solid var(--ink); border-radius:6px; overflow:hidden; }
+  .g-bar i { display:block; height:100%; }
+  .g-bar-l { display:flex; justify-content:space-between; font-size:10.5px; font-weight:800; color:var(--ink-soft); }
+  .g-coll-wrap { margin-top:7px; }
+  .g-own-tag { font-size:10.5px; font-weight:800; color:var(--ink-soft); }
+  .f-pips { display:flex; gap:3px; margin-top:6px; }
+  .f-pip { width:12px; height:7px; border:1.3px solid var(--ink); border-radius:2px; }
+  .f-pip.on { background:var(--ink); }
+  .b-prog { margin:8px 0 2px; }
+
 </style>
 </head>
 <body>
@@ -1397,7 +1532,7 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v0.9</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v1.0</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
@@ -1423,6 +1558,7 @@
   } catch (e) { /* не в Telegram — работаем как обычная страница */ }
 
   function haptic(kind) {
+    if (!hapticsOn) return;
     try {
       if (tg && tg.HapticFeedback) {
         if (kind === "select") tg.HapticFeedback.selectionChanged();
@@ -1461,7 +1597,21 @@
     lumberjack: S('<path d="M5.4 19.8 15.4 8.4"/><path d="M13.4 4.8c2.8-.2 5.2 1.2 6.6 3.8-2.3.5-4.2 1.8-5.6 3.8-1.8-2-2.2-5-1-7.6z"/>'),
     chessmaster: S('<path d="M12 3.6v3.4M10.3 5.3h3.4"/><path d="M8.8 12.4c0-2 1.4-3.5 3.2-3.5s3.2 1.5 3.2 3.5c0 1.5-.7 2.5-1.5 3.5h-3.4c-.8-1-1.5-2-1.5-3.5z"/><path d="M8 19.8h8M8.8 16h6.4l.8 3.8H8z"/>'),
     factory: S('<path d="M4 19.4V9.8l4.6 2.6V9.8l4.6 2.6V9.8l4.6 2.6v7z"/><path d="M17.8 12.4V5.2h2.6v14.2"/><path d="M6.8 16.6h1.8M10.4 16.6h1.8M14 16.6h1.8"/>'),
-    gem: S('<path d="M12 3.2 19 8.2l-2.8 11.6H7.8L5 8.2z"/><path d="M5 8.2h14M9.2 8.2 12 3.2l2.8 5M9.2 8.2l1.6 11.6M14.8 8.2l-1.6 11.6"/>')
+    gem: S('<path d="M12 3.2 19 8.2l-2.8 11.6H7.8L5 8.2z"/><path d="M5 8.2h14M9.2 8.2 12 3.2l2.8 5M9.2 8.2l1.6 11.6M14.8 8.2l-1.6 11.6"/>'),
+    mine: S('<path d="M4 20h16"/><path d="M7 20V9l5 3V9l5 3v8"/><path d="M9 5.5 15 4.5M12 3v4"/>'),
+    pick: S('<path d="M5 20 15.5 9.5"/><path d="M12.6 4.4c3.3-.8 6.4.5 8 3.5-2.7.2-4.8 1.2-6.4 3.1-2-1.9-2.4-4.4-1.6-6.6z"/>'),
+    gift: S('<path d="M4 10h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M3 7h18v3H3zM12 7v14"/><path d="M12 7C9 2.5 4.5 4 5.6 7M12 7c3-4.5 7.5-3 6.4 0"/>'),
+    hero: S('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.6 3.5-5.5 7-5.5s6.4 1.9 7 5.5"/><path d="M12 2.6v1M4.6 7.6l1 .5M19.4 7.6l-1 .5"/>'),
+    check: S('<path d="M4.5 12.6 9.4 17.4 19.5 6.6"/>'),
+    star: S('<path d="M12 3.2 14.7 9l6.3.8-4.6 4.3 1.2 6.2L12 17.3 6.4 20.3l1.2-6.2L3 9.8 9.3 9z"/>'),
+    scroll: S('<path d="M6.5 5.5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z"/><path d="M8.5 9.5h7M8.5 13h7M8.5 16.5h4"/>'),
+    shield: S('<path d="M12 3.2 19.5 6v5.5c0 4.3-3 7.5-7.5 9-4.5-1.5-7.5-4.7-7.5-9V6z"/><path d="M9 12.2 11.2 14.4 15.4 10"/>'),
+    chart: S('<path d="M4 19.6h16"/><path d="M6.5 16V11M11 16V7.5M15.5 16V9.5M19.5 16V5"/>'),
+    sync: S('<path d="M19.5 8.5A8 8 0 0 0 5.4 7"/><path d="M4.6 6.2v3.4H8"/><path d="M4.5 15.5a8 8 0 0 0 14.1 1.5"/><path d="M19.4 17.8v-3.4H16"/>'),
+    trash: S('<path d="M4.5 7h15M9 7V4.8h6V7M6.5 7l1 12.4h9L17.5 7"/><path d="M10 10.5v6M14 10.5v6"/>'),
+    info: S('<circle cx="12" cy="12" r="8.8"/><path d="M12 11v5.5M12 7.8v.4"/>'),
+    lock: S('<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/>'),
+    flask: S('<path d="M9.5 3.5h5M10.5 3.5v5l-4.6 8.4a2 2 0 0 0 1.8 3h8.6a2 2 0 0 0 1.8-3L13.5 8.5v-5"/><path d="M7.6 15h8.8"/>')
   };
 
   // ---------- Тема: при входе всегда чёрная, переключатель — в шапке ----------
@@ -1488,16 +1638,41 @@
     haptic("light");
     var cur = document.documentElement.getAttribute("data-theme");
     applyTheme(cur === "dark" ? "light" : "dark");
+    if (openId === "settings" && document.getElementById("invBody")) {
+      winBody.innerHTML = settingsHtml();
+    }
   });
 
+  var HAPTICS_KEY = "cm_haptics_v1";
+  var hapticsOn = true;
+  try { hapticsOn = localStorage.getItem(HAPTICS_KEY) !== "0"; } catch (e) {}
+
   // ---------- Демо-данные для предпросмотра вне Telegram ----------
+  var DEMO_PLAYER_KEY = "cm_demo_player_v1";
   var DEMO_PLAYER = {
     name: "Игрок", level: 3, xp: 40, xp_needed: 140, coins: 245,
-    energy: 14, max_energy: 20, pickaxe: 2, mined: 37, mined_value: 410,
-    crystals: { quartz: 12, amethyst: 5, emerald: 2, ruby: 1 }
+    energy: 14, max_energy: 20, pickaxe: 2, energy_lvl: 1, mined: 37, mined_value: 410,
+    crystals: { quartz: 12, amethyst: 5, emerald: 2, ruby: 1 },
+    sold_total: 0, rolls_total: 0, collected_total: 0, bonuses_total: 0, pickaxe_buys: 0,
+    quests: { claimed: [] },
+    factories: [{ level: 1 }], factory_ts: Date.now() / 1000, factory_bank: 0
   };
+  try {
+    var savedDemo = JSON.parse(localStorage.getItem(DEMO_PLAYER_KEY) || "null");
+    if (savedDemo && typeof savedDemo === "object" && typeof savedDemo.coins === "number") {
+      for (var dk in DEMO_PLAYER) {
+        if (!Object.prototype.hasOwnProperty.call(savedDemo, dk)) savedDemo[dk] = DEMO_PLAYER[dk];
+      }
+      DEMO_PLAYER = savedDemo;
+    }
+  } catch (e) {}
 
-  var state = { player: DEMO_PLAYER };
+  function saveDemoPlayer() {
+    if (isTelegram) return;
+    try { localStorage.setItem(DEMO_PLAYER_KEY, JSON.stringify(state.player)); } catch (e) {}
+  }
+
+  var state = { player: JSON.parse(JSON.stringify(DEMO_PLAYER)) };
   var playerReady = !isTelegram;   // в Telegram ждём реальные данные с сервера
 
   // ---------- Окошки ----------
@@ -1522,8 +1697,8 @@
       features: ["Коллекция кристаллов", "Редкие находки", "Быстрая продажа"]
     },
     {
-      id: "shop", num: "04", icon: "shop",
-      title: "Магазин", sub: "улучшения и скины",
+      id: "shop", num: "04", icon: "shop", live: true,
+      title: "Магазин", sub: "кирка и заряд энергии",
       desc: "Улучшения кирки, заряда и не только.",
       features: ["Кирки и буры", "Скины и рамки", "Бустеры на добычу"]
     },
@@ -1540,14 +1715,14 @@
       features: ["Пассивный доход каждую минуту", "Улучшение и новые заводы", "Копилка на 8 часов"]
     },
     {
-      id: "quests", num: "07", icon: "quests",
+      id: "quests", num: "07", icon: "quests", live: true,
       title: "Квесты", sub: "задания и награды",
       desc: "Задания, за которые дают монеты и редкие кристаллы.",
       features: ["Ежедневные квесты", "Цепочки заданий", "Награды за серии"]
     },
     {
-      id: "settings", num: "08", icon: "settings",
-      title: "Настройки", sub: "звук, уведомления, профиль",
+      id: "settings", num: "08", icon: "settings", live: true,
+      title: "Настройки", sub: "тема, вибрация, сохранение",
       desc: "Настрой бота под себя.",
       features: ["Уведомления", "Звуки и вибрация", "Смена имени"]
     }
@@ -1698,6 +1873,48 @@
     document.getElementById("avatar").textContent = name.trim().charAt(0).toUpperCase() || "И";
     xpFill.style.width = Math.max(0, Math.min(100, Math.round(p.xp / Math.max(1, p.xp_needed) * 100))) + "%";
     energyFill.style.width = Math.max(0, Math.min(100, Math.round(p.energy / Math.max(1, p.max_energy) * 100))) + "%";
+    saveDemoPlayer();
+  }
+
+  // Единый запрос к серверу с подписью initData; обновляет игрока и перерисовывает открытое окно
+  function apiPost(path, body) {
+    if (isTelegram && !playerReady) return Promise.resolve(null);
+    return fetch(path, {
+      method: "POST",
+      headers: { "X-Telegram-Init-Data": tg ? (tg.initData || "") : "", "Content-Type": "application/json" },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function (data) {
+      if (data && data.player) {
+        state.player = data.player;
+        renderHero();
+        refreshOpenModal();
+      }
+      return data;
+    }).catch(function () { return null; });
+  }
+
+  function refreshOpenModal() {
+    if (!openId || !backdrop.classList.contains("open")) return;
+    var keepScroll = winBody.scrollTop;
+    if (openId === "profile") winBody.innerHTML = profileHtml();
+    else if (openId === "inventory") winBody.innerHTML = inventoryHtml();
+    else if (openId === "shop") winBody.innerHTML = shopHtml();
+    else if (openId === "bonus") { syncBonusFromPlayer(); winBody.innerHTML = bonusHtml(); updateBonusUi(); startBonusTimer(); }
+    else if (openId === "factories") { refreshFacts(); renderFactories(); startFactoriesTimer(); }
+    else if (openId === "quests") winBody.innerHTML = questsHtml();
+    else if (openId === "settings") winBody.innerHTML = settingsHtml();
+    else if (openId === "roll") {
+      var gCoins = document.getElementById("gCoins");
+      if (gCoins) gCoins.textContent = coinsNow();
+      var coll = winBody.querySelector(".g-coll b");
+      if (coll) coll.textContent = ownedIds().length;
+      var list = document.getElementById("gList");
+      if (list) list.innerHTML = rowsHtml();
+    }
+    winBody.scrollTop = keepScroll;
   }
 
   function profileHtml(p) {
@@ -1848,6 +2065,12 @@
         '<div class="g-coll">собрано <b>' + ownedIds().length + '</b> / ' + CHARACTERS.length + '</div>' +
       '</div>' +
       '<div class="g-legend">' + chips + '</div>' +
+      '<div class="g-bar">' + Object.keys(RARITY).map(function (k) {
+        return '<i style="width:' + RARITY[k].weight + '%;background:' + rarVar(k) + '"></i>';
+      }).join("") + '</div>' +
+      '<div class="g-bar-l"><span>шансы редкостей</span><span>всего 100%</span></div>' +
+      '<div class="g-coll-wrap"><div class="prog"><span>коллекция героев</span><b>' + ownedIds().length + ' / ' + CHARACTERS.length + '</b></div>' +
+        '<div class="bar sk slim"><i style="width:' + Math.round(ownedIds().length / CHARACTERS.length * 100) + '%"></i></div></div>' +
       '<div class="g-stage" id="gStage">' +
         '<div class="g-halo"></div>' +
         '<svg class="g-track" viewBox="0 0 200 200" aria-hidden="true">' +
@@ -2382,6 +2605,9 @@
         '<span class="f-row-txt">' +
           '<span class="f-row-nm">Завод №' + (i + 1) + '</span>' +
           '<span class="f-row-sub">ур. ' + lvl + ' · ' + lvl + ' ' + plural(lvl, "монета", "монеты", "монет") + ' в минуту</span>' +
+          '<span class="f-pips">' + Array.apply(null, Array(FACT_MAX_LEVEL)).map(function (_, k) {
+            return '<i class="f-pip' + (k < lvl ? ' on' : '') + '"></i>';
+          }).join("") + '</span>' +
         '</span>' +
         btn +
       '</li>';
@@ -2573,32 +2799,44 @@
   // ---------- Инвентарь: вкладки «Кристаллы» и «Персонажи» ----------
   var invState = { tab: "crystals", busy: false };
 
+  function invCrystalsData() {
+    var have = (state.player && state.player.crystals) || {};
+    var count = 0, value = 0;
+    CRYSTALS.forEach(function (c) {
+      var n = Number(have[c.id]) || 0;
+      count += n;
+      value += n * c.sell;
+    });
+    return { count: count, value: value };
+  }
+
+  function demoFactoryRate() {
+    var list = (state.player && state.player.factories) || [{ level: 1 }];
+    return list.reduce(function (a, f) { return a + (Number(f.level) || 1); }, 0);
+  }
+
   function invCrystalsHtml() {
     var have = (state.player && state.player.crystals) || {};
-    var totalCount = 0, totalValue = 0;
-    var rows = CRYSTALS.map(function (c) {
+    var totals = invCrystalsData();
+    var cards = CRYSTALS.map(function (c) {
       var n = Number(have[c.id]) || 0;
-      totalCount += n;
-      totalValue += n * c.sell;
-      return '<li class="inv-row' + (n > 0 ? '' : ' empty') + '" style="--rc:var(--' + c.cls + ')">' +
-        '<span class="inv-row-ic">' + ICONS.gem + '</span>' +
-        '<span class="inv-row-txt">' +
-          '<span class="inv-row-nm">' + c.name + '</span>' +
-          '<span class="inv-row-sub">' + c.sell + ' ' + plural(c.sell, "монета", "монеты", "монет") + ' за штуку</span>' +
-        '</span>' +
-        '<span class="inv-row-right">' +
-          '<b class="inv-row-cnt">×' + n + '</b>' +
-          '<span class="inv-row-sum">' + formatNum(n * c.sell) + ' монет</span>' +
-        '</span>' +
-      '</li>';
+      return '<div class="cr-card sk skc' + (n > 0 ? '' : ' zero') + '" style="--rc:var(--' + c.cls + ')">' +
+        '<span class="cr-gem">' + ICONS.gem + '</span>' +
+        '<span class="cr-t"><span class="cr-n">' + c.name + '</span>' +
+          '<span class="cr-s">' + c.sell + ' ' + plural(c.sell, "монета", "монеты", "монет") + ' за штуку</span></span>' +
+        '<span class="cr-r"><b class="cr-c">×' + n + '</b><span class="cr-v">' + formatNum(n * c.sell) + ' мон.</span></span>' +
+      '</div>';
     }).join("");
     return '' +
       '<div class="inv-sum sk">' +
-        '<div class="inv-sum-c"><span>всего кристаллов</span><b>' + formatNum(totalCount) + '</b></div>' +
-        '<div class="inv-sum-c"><span>общая стоимость</span><b>' + formatNum(totalValue) + '</b></div>' +
+        '<div class="inv-sum-c"><span>всего кристаллов</span><b>' + formatNum(totals.count) + '</b></div>' +
+        '<div class="inv-sum-c"><span>общая стоимость</span><b>' + formatNum(totals.value) + ' ' + ICONS.coin + '</b></div>' +
       '</div>' +
-      '<ul class="inv-list">' + rows + '</ul>' +
-      (totalCount === 0 ? '<p class="inv-hint">Кристаллов пока нет — добывай их в шахте через бота, и они появятся здесь.</p>' : '');
+      '<div class="cr-head"><div class="v-head" style="flex:1;margin:0">коллекция кристаллов</div>' +
+        (totals.count > 0 ? '<button class="mini-btn primary" type="button" id="invSell">Продать всё</button>' : '') +
+      '</div>' +
+      cards +
+      (totals.count === 0 ? '<p class="inv-hint">Кристаллов пока нет — добывай их в шахте через бота, и они появятся здесь.</p>' : '');
   }
 
   function invCharsHtml() {
@@ -2701,6 +2939,254 @@
     return html;
   }
 
+  // ---------- Вкладка 01: Профиль (визуальная сводка) ----------
+  var LOCATIONS_UI = [
+    { name: "Пещера", level: 1, icon: "mine" },
+    { name: "Кристальные шахты", level: 2, icon: "pick" },
+    { name: "Ледяной пик", level: 4, icon: "gem" },
+    { name: "Вулкан", level: 6, icon: "flask" },
+    { name: "Затерянный храм", level: 9, icon: "shield" },
+    { name: "Бездна", level: 12, icon: "star" }
+  ];
+
+  var BADGES_UI = [
+    { id: "first", name: "первый лов", icon: "gem", ok: function (p) { return (p.mined || 0) >= 1; } },
+    { id: "miner", name: "25 камней", icon: "mine", ok: function (p) { return (p.mined || 0) >= 25; } },
+    { id: "hero", name: "герой", icon: "hero", ok: function () { return ownedIds().length >= 1; } },
+    { id: "collect", name: "3 героя", icon: "star", ok: function () { return ownedIds().length >= 3; } },
+    { id: "trade", name: "торговец", icon: "coin", ok: function (p) { return (p.sold_total || 0) >= 100; } },
+    { id: "plant", name: "завод", icon: "factory", ok: function (p) { return (p.collected_total || 0) >= 10; } },
+    { id: "smelter", name: "кирка 3", icon: "pick", ok: function (p) { return (p.pickaxe || 1) >= 3; } },
+    { id: "quest", name: "квесты", icon: "scroll", ok: function (p) { return questsUi().claimed >= 3; } }
+  ];
+
+  function profileHtml() {
+    var p = state.player || {};
+    var eq = equippedCharObj();
+    var xpNeed = p.xp_needed || (50 + (p.level - 1) * 45);
+    var xpPct = Math.max(0, Math.min(100, Math.round((p.xp || 0) / Math.max(1, xpNeed) * 100)));
+    var inv = invCrystalsData();
+    var fRate = isTelegram ? ((p.factories && p.factories.rate) || 1) : demoFactoryRate();
+    var q = questsUi();
+    var hero = eq
+      ? '<div class="p-hero sk skc" style="--rc:' + rarVar(eq.rarity) + '">' +
+          '<div class="p-hero-ic">' + ICONS[eq.icon] + '</div>' +
+          '<div class="p-hero-t">' +
+            '<div class="p-hero-k">экипированный герой</div>' +
+            '<div class="p-hero-n">' + eq.name + '</div>' +
+            '<div class="p-hero-r">' + eq.rarityLabel + ' · ' + fmtChance(eq.chance) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="p-hero-ab sk">' + ICONS[eq.icon] + '<span><b>' + eq.ability.name + '.</b> ' + eq.ability.text + '</span></div>'
+      : '<div class="p-hero sk">' +
+          '<div class="p-hero-ic">' + ICONS.profile + '</div>' +
+          '<div class="p-hero-t">' +
+            '<div class="p-hero-k">твой герой</div>' +
+            '<div class="p-hero-n">Старатель</div>' +
+            '<div class="p-hero-r">выбей героя в «Крутке Персонажа»</div>' +
+          '</div>' +
+        '</div>';
+
+    var stats = [
+      ["уровень", p.level || 1],
+      ["монеты", formatNum(coinsNow())],
+      ["энергия", (p.energy || 0) + " / " + (p.max_energy || 20)],
+      ["добыто кристаллов", formatNum(p.mined || 0)],
+      ["стоимость находок", formatNum(p.mined_value || 0)],
+      ["кристаллов в сумке", inv.count + " · " + formatNum(inv.value) + " мон."],
+      ["доход заводов", fRate + " монет/мин"],
+      ["COLLECTION", ownedIds().length + " / " + CHARACTERS.length + " героев"]
+    ];
+    var statHtml = '<div class="p-stats">' + stats.map(function (s) {
+      var label = s[0] === "COLLECTION" ? "коллекция" : s[0];
+      return '<div class="p-stat sk"><span class="k">' + label + '</span><span class="v">' + s[1] + '</span></div>';
+    }).join("") + '</div>';
+
+    var badges = '<div class="p-badges">' + BADGES_UI.map(function (b) {
+      return '<div class="p-badge' + (b.ok(p) ? ' on' : '') + '">' + ICONS[b.icon] + '<span>' + b.name + '</span></div>';
+    }).join("") + '</div>';
+
+    var locs = '<div class="p-locs">' + LOCATIONS_UI.map(function (l) {
+      var open = (p.level || 1) >= l.level;
+      return '<div class="p-loc' + (open ? ' open' : '') + '">' +
+        (open ? ICONS[l.icon] : ICONS.lock) +
+        '<span class="n">' + l.name + '</span>' +
+        '<span class="m">' + (open ? 'открыто' : 'ур. ' + l.level) + '</span></div>';
+    }).join("") + '</div>';
+
+    return hero +
+      '<div class="v-head">опыт и прогресс</div>' +
+      '<div class="p-block"><div class="prog"><span>до следующего уровня</span><b>' + (p.xp || 0) + ' / ' + xpNeed + '</b></div>' +
+        '<div class="bar sk slim"><i style="width:' + xpPct + '%"></i></div></div>' +
+      '<div class="v-head">статистика</div>' +
+      '<div class="p-block">' + statHtml + '</div>' +
+      '<div class="v-head">достижения</div>' +
+      '<div class="p-block">' + badges + '</div>' +
+      '<div class="v-head">локации</div>' +
+      '<div class="p-block">' + locs + '</div>' +
+      '<div class="v-head">быстрый переход</div>' +
+      '<div class="p-actions">' +
+        '<button class="p-act" type="button" data-open="roll">' + ICONS.roll + '<span>Крутка</span></button>' +
+        '<button class="p-act" type="button" data-open="inventory">' + ICONS.inventory + '<span>Инвентарь</span></button>' +
+        '<button class="p-act" type="button" data-open="shop">' + ICONS.shop + '<span>Магазин</span></button>' +
+        '<button class="p-act" type="button" data-open="factories">' + ICONS.factory + '<span>Заводы</span></button>' +
+        '<button class="p-act" type="button" data-open="quests">' + ICONS.scroll + '<span>Квесты <b>(' + q.ready + ')</b></span></button>' +
+        '<button class="p-act" type="button" data-open="bonus">' + ICONS.gift + '<span>Бонус</span></button>' +
+      '</div>';
+  }
+
+  // ---------- Вкладка 04: Магазин ----------
+  function shopCosts() {
+    var p = state.player || {};
+    return {
+      pick: Math.round(60 * Math.pow(Math.max(1, p.pickaxe || 1), 1.7)),
+      energy: Math.round(45 * Math.pow(Math.max(1, p.energy_lvl || 1), 1.6))
+    };
+  }
+
+  function shopHtml() {
+    var p = state.player || {};
+    var c = (isTelegram && p.shop) ? p.shop : {
+      pickaxe: { level: p.pickaxe || 1, cost: shopCosts().pick, luck: Math.round(15 * ((p.pickaxe || 1) - 1) * 10) / 10, double: Math.min(45, 12 + 4 * ((p.pickaxe || 1) - 1)) },
+      energy: { level: p.energy_lvl || 1, cost: shopCosts().energy, max_energy: p.max_energy || 20, next_max: (p.max_energy || 20) + 5 }
+    };
+    var bal = coinsNow();
+    var canPick = bal >= c.pickaxe.cost, canEnergy = bal >= c.energy.cost;
+    return '' +
+      '<div class="sh-bal sk"><span>твой баланс</span><b>' + ICONS.coin + formatNum(bal) + '</b></div>' +
+      '<div class="v-head">улучшения</div>' +
+      '<div class="sh-card sk">' +
+        '<div class="sh-top">' +
+          '<div class="sh-art">' + ICONS.pick + '</div>' +
+          '<div class="sh-tt"><div class="sh-nm">Кирка старателя</div><span class="sh-lvl">уровень ' + c.pickaxe.level + '</span></div>' +
+        '</div>' +
+        '<p class="sh-desc">Чем острее кирка, тем чаще попадаются редкие кристаллы и двойные находки в шахте.</p>' +
+        '<div class="sh-eff">' +
+          '<span>' + ICONS.star + ' удача на редкие: +' + c.pickaxe.luck + '%</span>' +
+          '<span>' + ICONS.gem + ' шанс двойной добычи: ' + c.pickaxe.double + '%</span>' +
+        '</div>' +
+        '<div class="sh-buy-row">' +
+          '<span class="sh-cost">' + ICONS.coin + formatNum(c.pickaxe.cost) + '</span>' +
+          '<button class="mini-btn' + (canPick ? ' primary' : ' poor') + '" type="button" data-buy="pickaxe"' + (canPick ? '' : ' disabled') + '>Улучшить</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sh-card sk">' +
+        '<div class="sh-top">' +
+          '<div class="sh-art">' + ICONS.bolt + '</div>' +
+          '<div class="sh-tt"><div class="sh-nm">Заряд энергии</div><span class="sh-lvl">уровень ' + c.energy.level + '</span></div>' +
+        '</div>' +
+        '<p class="sh-desc">Увеличивает запас энергии сразу и на постоянную основу — больше копаний без ожидания.</p>' +
+        '<div class="sh-eff">' +
+          '<span>' + ICONS.bolt + ' максимум энергии: ' + c.energy.max_energy + ' → ' + c.energy.next_max + '</span>' +
+          '<span>' + ICONS.sync + ' сразу получаешь +5 энергии</span>' +
+        '</div>' +
+        '<div class="sh-buy-row">' +
+          '<span class="sh-cost">' + ICONS.coin + formatNum(c.energy.cost) + '</span>' +
+          '<button class="mini-btn' + (canEnergy ? ' primary' : ' poor') + '" type="button" data-buy="energy"' + (canEnergy ? '' : ' disabled') + '>Улучшить</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="set-note sk">' + ICONS.info + ' <b>Полезно:</b> монеты на улучшения можно заработать в шахте через бота, забрать ежедневный бонус или собрать с заводов.</div>';
+  }
+
+  // ---------- Вкладка 07: Квесты ----------
+  var QUEST_DEFS = [
+    { id: "dig5", title: "Первые находки", desc: "Выкопай 5 кристаллов в шахте", icon: "gem", goal: 5, reward: 30, stat: function (p) { return p.mined || 0; } },
+    { id: "dig25", title: "Глубокий забой", desc: "Выкопай 25 кристаллов", icon: "mine", goal: 25, reward: 120, stat: function (p) { return p.mined || 0; } },
+    { id: "sell", title: "Торговец", desc: "Продай кристаллы на 100 монет", icon: "coin", goal: 100, reward: 60, stat: function (p) { return p.sold_total || 0; } },
+    { id: "pickaxe", title: "Мастер кирки", desc: "Улучши кирку до 2 уровня", icon: "pick", goal: 2, reward: 75, stat: function (p) { return p.pickaxe || 1; } },
+    { id: "factory", title: "Первая прибыль", desc: "Собери 10 монет с заводов", icon: "factory", goal: 10, reward: 50, stat: function (p) { return p.collected_total || 0; } },
+    { id: "bonus", title: "Верный старатель", desc: "Забери ежедневный бонус", icon: "gift", goal: 1, reward: 40, stat: function (p) { return p.bonuses_total || 0; } },
+    { id: "roll", title: "Коллекционер", desc: "Сделай 3 крутки персонажей", icon: "roll", goal: 3, reward: 80, stat: function (p) { return p.rolls_total || 0; } },
+    { id: "chars", title: "Знакомство", desc: "Собери 3 разных героя", icon: "hero", goal: 3, reward: 100, stat: function () { return ownedIds().length; } }
+  ];
+
+  function questsUi() {
+    var p = state.player || {};
+    if (isTelegram && p.quests && Array.isArray(p.quests.list)) {
+      return {
+        list: p.quests.list,
+        claimed: p.quests.claimed || 0,
+        total: p.quests.total || p.quests.list.length,
+        ready: p.quests.ready || 0
+      };
+    }
+    var claimed = (isTelegram && p.quests && Array.isArray(p.quests.list))
+      ? p.quests.list.filter(function (q) { return q.claimed; }).map(function (q) { return q.id; })
+      : ((p.quests && Array.isArray(p.quests.claimed)) ? p.quests.claimed : []);
+    var list = QUEST_DEFS.map(function (q) {
+      var prog = Math.max(0, Math.min(q.goal, Math.floor(q.stat(p))));
+      var done = prog >= q.goal;
+      return { id: q.id, title: q.title, desc: q.desc, icon: q.icon, goal: q.goal, reward: q.reward,
+        progress: prog, done: done, claimed: claimed.indexOf(q.id) >= 0 };
+    });
+    return { list: list, claimed: claimed.length, total: list.length,
+      ready: list.filter(function (q) { return q.done && !q.claimed; }).length };
+  }
+
+  function questsHtml() {
+    var q = questsUi();
+    var pct = Math.round(q.claimed / Math.max(1, q.total) * 100);
+    var head = '<div class="q-head sk"><div class="q-head-ic">' + ICONS.scroll + '</div>' +
+      '<div class="q-head-t"><b>Задания старателя</b><span>выполнено ' + q.claimed + ' из ' + q.total + ' · готово к награде: ' + q.ready + '</span></div>' +
+      '<div class="q-rw">' + ICONS.star + '</div></div>' +
+      '<div class="prog"><span>прогресс всех заданий</span><b>' + pct + '%</b></div>' +
+      '<div class="bar sk slim" style="margin-bottom:12px"><i style="width:' + pct + '%"></i></div>';
+    var cards = q.list.map(function (item) {
+      var pr = Math.round(item.progress / Math.max(1, item.goal) * 100);
+      var right = item.claimed
+        ? '<span class="ic-badge">получено</span>'
+        : (item.done
+          ? '<button class="mini-btn primary q-btn" type="button" data-quest="' + item.id + '">Забрать</button>'
+          : '<span class="ic-badge">' + item.progress + '/' + item.goal + '</span>');
+      return '<div class="q-card sk' + (item.done && !item.claimed ? ' ready' : '') + (item.claimed ? ' claimed' : '') + '">' +
+        '<div class="q-top"><div class="q-ic">' + ICONS[item.icon] + '</div>' +
+          '<div class="q-tt"><span class="q-nm">' + item.title + '</span><span class="q-ds">' + item.desc + '</span></div>' +
+          '<span class="q-rw">' + ICONS.coin + item.reward + '</span></div>' +
+        '<div class="q-mid"><div class="bar sk slim"><i style="width:' + pr + '%"></i></div>' +
+          '<span class="q-num">' + item.progress + ' / ' + item.goal + '</span>' + right + '</div>' +
+      '</div>';
+    }).join("");
+    return head + '<div class="v-head">список заданий</div><div class="q-list">' + cards + '</div>';
+  }
+
+  // ---------- Вкладка 08: Настройки ----------
+  function settingsHtml() {
+    var dark = document.documentElement.getAttribute("data-theme") !== "light";
+    var p = state.player || {};
+    var q = questsUi();
+    return '' +
+      '<div class="v-head">внешний вид</div>' +
+      '<div class="set-group">' +
+        '<div class="set-row sk"><div class="set-ic">' + (dark ? ICONS.moon : ICONS.sun) + '</div>' +
+          '<div class="set-t"><b>Чёрная тема</b><span>при каждом входе включается чёрная тема</span></div>' +
+          '<button class="set-toggle' + (dark ? ' on' : '') + '" type="button" data-set="theme" aria-label="Переключить тему"><i></i></button></div>' +
+        '<div class="set-row sk"><div class="set-ic">' + ICONS.bolt + '</div>' +
+          '<div class="set-t"><b>Вибрация и отклик</b><span>лёгкий отклик при нажатиях и крутке</span></div>' +
+          '<button class="set-toggle' + (hapticsOn ? ' on' : '') + '" type="button" data-set="haptics" aria-label="Переключить вибрацию"><i></i></button></div>' +
+      '</div>' +
+      '<div class="v-head">состояние игры</div>' +
+      '<div class="set-note sk" style="margin-bottom:12px">' +
+        '<div class="set-kv"><span>режим</span><b>' + (isTelegram ? 'Telegram Mini App' : 'демо (в браузере)') + '</b></div>' +
+        '<div class="set-kv"><span>подпись запросов</span><b>' + (isTelegram ? (playerReady ? 'проверена сервером' : 'загрузка…') : 'не требуется') + '</b></div>' +
+        '<div class="set-kv"><span>уровень / монеты</span><b>' + (p.level || 1) + ' / ' + formatNum(coinsNow()) + '</b></div>' +
+        '<div class="set-kv"><span>герои / задания</span><b>' + ownedIds().length + ' / 9 · ' + q.claimed + ' / ' + q.total + '</b></div>' +
+        '<div class="set-kv"><span>внешние сервисы</span><b>только Telegram Bot API</b></div>' +
+      '</div>' +
+      '<div class="v-head">сохранение</div>' +
+      '<div class="set-note sk" style="margin-bottom:12px">' +
+        (isTelegram
+          ? 'Прогресс хранится <b>на сервере бота</b> и синхронизируется между устройствами. При каждом изменении файл записывается атомарно, а предыдущая версия сохраняется в резервную копию.'
+          : 'В демо-режиме прогресс сохраняется <b>в этом браузере</b>. В Telegram всё хранится на сервере под твоим аккаунтом.') +
+      '</div>' +
+      '<div class="set-btns">' +
+        '<button class="mini-btn" type="button" data-set="refresh">' + ICONS.sync + ' Обновить</button>' +
+        (isTelegram
+          ? '<button class="mini-btn" type="button" data-open="profile">' + ICONS.profile + ' Профиль</button>'
+          : '<button class="mini-btn" type="button" data-set="reset">' + ICONS.trash + ' Сбросить демо</button>') +
+      '</div>';
+
+  }
+
   var openId = null;
 
   function openModal(id) {
@@ -2720,6 +3206,14 @@
       openFactories();
     } else if (s.id === "inventory") {
       openInventory();
+    } else if (s.id === "profile") {
+      winBody.innerHTML = profileHtml();
+    } else if (s.id === "shop") {
+      winBody.innerHTML = shopHtml();
+    } else if (s.id === "quests") {
+      winBody.innerHTML = questsHtml();
+    } else if (s.id === "settings") {
+      winBody.innerHTML = settingsHtml();
     } else {
       winBody.innerHTML = genericHtml(s);
     }
@@ -2760,11 +3254,135 @@
   }
 
   winBody.addEventListener("click", onCloseClick);
+  // ---------- Действия новых вкладок ----------
+  var busyAction = false;
+
+  function doShop(action) {
+    if (busyAction) return;
+    if (isTelegram && !playerReady) return;
+    var c = shopCosts();
+    var cost = action === "pickaxe" ? c.pick : c.energy;
+    if (coinsNow() < cost) { haptic("rigid"); return; }
+    busyAction = true;
+    haptic("light");
+    if (isTelegram) {
+      apiPost("/api/shop", { action: action }).then(function () {
+        busyAction = false;
+        refreshOpenModal();
+      });
+      return;
+    }
+    var p = state.player;
+    p.coins -= cost;
+    if (action === "pickaxe") {
+      p.pickaxe = (p.pickaxe || 1) + 1;
+      p.pickaxe_buys = (p.pickaxe_buys || 0) + 1;
+    } else {
+      p.energy_lvl = (p.energy_lvl || 1) + 1;
+      p.max_energy = (p.max_energy || 20) + 5;
+      p.energy = Math.min(p.max_energy, (p.energy || 0) + 5);
+    }
+    busyAction = false;
+    saveDemoPlayer();
+    renderHero();
+    refreshOpenModal();
+  }
+
+  function doSellCrystals() {
+    if (busyAction) return;
+    if (isTelegram && !playerReady) return;
+    var totals = invCrystalsData();
+    if (totals.count <= 0) return;
+    busyAction = true;
+    haptic("light");
+    if (isTelegram) {
+      apiPost("/api/inventory", { action: "sell" }).then(function () {
+        busyAction = false;
+        refreshOpenModal();
+      });
+      return;
+    }
+    state.player.coins = (state.player.coins || 0) + totals.value;
+    state.player.sold_total = (state.player.sold_total || 0) + totals.value;
+    state.player.crystals = {};
+    busyAction = false;
+    saveDemoPlayer();
+    renderHero();
+    refreshOpenModal();
+  }
+
+  function doClaimQuest(id) {
+    if (busyAction) return;
+    if (isTelegram && !playerReady) return;
+    var q = questsUi().list.filter(function (x) { return x.id === id; })[0];
+    if (!q || !q.done || q.claimed) return;
+    busyAction = true;
+    haptic("light");
+    if (isTelegram) {
+      apiPost("/api/quests", { action: "claim", id: id }).then(function () {
+        busyAction = false;
+        refreshOpenModal();
+      });
+      return;
+    }
+    var p = state.player;
+    if (!p.quests || typeof p.quests !== "object") p.quests = { claimed: [] };
+    if (!Array.isArray(p.quests.claimed)) p.quests.claimed = [];
+    p.quests.claimed.push(id);
+    p.coins = (p.coins || 0) + q.reward;
+    busyAction = false;
+    saveDemoPlayer();
+    renderHero();
+    refreshOpenModal();
+  }
+
+  function doSettings(action) {
+    haptic("light");
+    if (action === "theme") {
+      var cur = document.documentElement.getAttribute("data-theme");
+      applyTheme(cur === "dark" ? "light" : "dark");
+      if (openId === "settings") winBody.innerHTML = settingsHtml();
+    } else if (action === "haptics") {
+      hapticsOn = !hapticsOn;
+      try { localStorage.setItem(HAPTICS_KEY, hapticsOn ? "1" : "0"); } catch (e) {}
+      if (openId === "settings") winBody.innerHTML = settingsHtml();
+    } else if (action === "refresh") {
+      loadPlayer(0).then(function (data) {
+        if (data && typeof data.level === "number") { state.player = data; playerReady = true; syncBonusFromPlayer(); }
+        renderHero();
+        refreshOpenModal();
+      });
+    } else if (action === "reset") {
+      try {
+        ["cm_demo_player_v1", "cm_demo_chars_v1", "cm_roll_v1", "cm_bonus_v1", "cm_fact_v1"].forEach(function (k) {
+          localStorage.removeItem(k);
+        });
+      } catch (e) {}
+      state.player = JSON.parse(JSON.stringify(DEMO_PLAYER));
+      demoChars = { characters: {}, equipped: "" };
+      rollState.lastId = "";
+      rollState.ring = 0;
+      bonusState = { ready: true, remaining: 0, reward: 0, claiming: false, timer: 0 };
+      factState = { list: [{ level: 1 }], ts: Date.now() / 1000, bank: 0, timer: 0, msgTimer: 0 };
+      renderHero();
+      refreshOpenModal();
+    }
+  }
+
   winBody.addEventListener("click", function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
     if (t.closest("#gSpin")) { haptic("light"); spin(); return; }
     if (t.closest("#bClaim")) { claimBonus(); return; }
+    if (t.closest("#invSell")) { doSellCrystals(); return; }
+    var buyBtn = t.closest("[data-buy]");
+    if (buyBtn) { doShop(buyBtn.getAttribute("data-buy")); return; }
+    var qBtn = t.closest("[data-quest]");
+    if (qBtn) { doClaimQuest(qBtn.getAttribute("data-quest")); return; }
+    var setBtn = t.closest("[data-set]");
+    if (setBtn) { doSettings(setBtn.getAttribute("data-set")); return; }
+    var goSec = t.closest("[data-open]");
+    if (goSec) { haptic("light"); openModal(goSec.getAttribute("data-open")); return; }
     var eqBtn = t.closest("[data-equip]");
     if (eqBtn) { equipChar(eqBtn.getAttribute("data-equip")); return; }
     var goRoll = t.closest("[data-open-roll]");
@@ -2848,17 +3466,7 @@
       syncBonusFromPlayer();
       renderHero();
       migrateOldCollection();
-      if (openId === "bonus" && document.getElementById("bTimer")) {
-        updateBonusUi();
-        startBonusTimer();
-      }
-      if (openId === "factories" && syncFactsFromPlayer()) {
-        renderFactories();
-        startFactoriesTimer();
-      }
-      if (openId === "inventory" && document.getElementById("invBody")) {
-        winBody.innerHTML = inventoryHtml();
-      }
+      refreshOpenModal();
     }
   });
 })();

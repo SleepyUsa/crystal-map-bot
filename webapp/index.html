@@ -5,32 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0d0d0c">
 <title>Crystal Map</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --font-hand: "Caveat", "Comic Sans MS", cursive;
-    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-
     --bg: #faf9f6;
     --ink: #141312;
-    --ink-soft: #3d3a36;
-    --ink-faint: #6b665f;
-    --dot: rgba(20, 19, 18, 0.07);
+    --ink-soft: #3a3733;
+    --ink-faint: #67625b;
     --hatch: #141312;
     --hatch-soft: #4a4640;
   }
 
   [data-theme="dark"] {
     --bg: #0d0d0c;
-    --ink: #f7f5ee;
-    --ink-soft: #d3cfc4;
-    --ink-faint: #a5a094;
-    --dot: rgba(247, 245, 238, 0.07);
-    --hatch: #f7f5ee;
-    --hatch-soft: #b9b4a8;
+    --ink: #faf8f1;
+    --ink-soft: #dcd8cd;
+    --ink-faint: #b0ab9f;
+    --hatch: #faf8f1;
+    --hatch-soft: #c4bfb3;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -41,19 +33,16 @@
     min-height: 100%;
     background: var(--bg);
     color: var(--ink);
-    font-family: var(--font-ui);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-weight: 600;
     font-size: 15px;
     line-height: 1.3;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
     transition: background 0.2s ease, color 0.2s ease;
   }
 
   body {
     background-color: var(--bg);
-    background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
-    background-size: 24px 24px;
     min-height: 100dvh;
     overflow-x: hidden;
   }
@@ -68,8 +57,8 @@
     padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
   }
 
-  /* ---------- Общий «нарисованный от руки» контур ----------
-     Кривизна и наклон — только у рамок (псевдоэлементы), текст остаётся ровным и чётким. */
+  /* ---------- «Нарисованный от руки» контур ----------
+     Кривизна и наклон — только у рамок (псевдоэлементы), текст ровный и чёткий. */
   .sk { position: relative; }
 
   .sk::before, .sk::after {
@@ -117,9 +106,8 @@
     flex: 0 0 48px;
     display: grid;
     place-items: center;
-    font-family: var(--font-hand);
-    font-weight: 700;
-    font-size: 31px;
+    font-weight: 800;
+    font-size: 21px;
     line-height: 1;
     --r1: 10px 16px 12px 18px / 16px 10px 18px 12px;
     --r2: 16px 10px 18px 12px / 12px 18px 10px 16px;
@@ -130,17 +118,17 @@
   .who { flex: 1; min-width: 0; }
 
   .who .name {
-    font-family: var(--font-hand);
-    font-weight: 700;
-    font-size: 29px;
-    line-height: 1.05;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: 0.1px;
+    line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .who .role {
-    margin-top: 1px;
+    margin-top: 2px;
     font-size: 13.5px;
     color: var(--ink-soft);
     white-space: nowrap;
@@ -179,11 +167,10 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 4px 8px;
-    font-family: var(--font-hand);
-    font-weight: 700;
-    font-size: 23px;
-    line-height: 1.15;
+    padding: 6px 8px;
+    font-weight: 800;
+    font-size: 17px;
+    line-height: 1.1;
     white-space: nowrap;
     --r1: 10px 16px 12px 15px / 15px 10px 16px 12px;
     --r2: 15px 10px 16px 12px / 12px 16px 10px 15px;
@@ -201,17 +188,12 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
   }
 
-  .bar-row .lbl { font-size: 13.5px; color: var(--ink-soft); }
+  .bar-row .lbl { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
 
-  .bar-row .val {
-    font-family: var(--font-hand);
-    font-weight: 700;
-    font-size: 21px;
-    line-height: 1;
-  }
+  .bar-row .val { font-weight: 800; font-size: 14.5px; line-height: 1; }
 
   .bar {
     position: relative;
@@ -246,10 +228,10 @@
 
   .head h2 {
     margin: 0;
-    font-family: var(--font-hand);
-    font-weight: 700;
-    font-size: 29px;
-    line-height: 1;
+    font-weight: 800;
+    font-size: 21px;
+    line-height: 1.1;
+    letter-spacing: 0.1px;
   }
 
   .head .hint {
@@ -272,7 +254,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 5px;
+    gap: 6px;
     min-height: 128px;
     padding: 14px 13px 12px;
     border: none;
@@ -301,11 +283,10 @@
 
   .tile .num {
     position: absolute;
-    top: 9px;
+    top: 11px;
     right: 12px;
-    font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 20px;
+    font-size: 13px;
     line-height: 1;
     color: var(--ink-faint);
     z-index: 1;
@@ -320,10 +301,9 @@
   .tile .ic svg { width: 34px; height: 34px; }
 
   .tile .tt {
-    font-family: var(--font-hand);
-    font-weight: 700;
-    font-size: 25px;
-    line-height: 1;
+    font-weight: 800;
+    font-size: 18px;
+    line-height: 1.15;
     margin-top: 2px;
   }
 
@@ -366,7 +346,7 @@
     justify-content: center;
     padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
     background: var(--bg);
-    background-color: color-mix(in srgb, var(--bg) 84%, transparent);
+    background-color: color-mix(in srgb, var(--bg) 86%, transparent);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.18s ease;
@@ -400,23 +380,21 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 12px 8px 16px;
+    padding: 13px 12px 9px 16px;
     flex: 0 0 auto;
   }
 
   .win-bar .idx {
-    font-family: var(--font-hand);
-    font-weight: 700;
-    font-size: 22px;
+    font-weight: 800;
+    font-size: 14px;
     line-height: 1;
     color: var(--ink-soft);
   }
 
   .win-bar .name {
-    font-family: var(--font-hand);
-    font-weight: 700;
-    font-size: 25px;
-    line-height: 1;
+    font-weight: 800;
+    font-size: 19px;
+    line-height: 1.1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -474,10 +452,9 @@
 
   .m-title {
     margin: 0;
-    font-family: var(--font-hand);
-    font-weight: 700;
-    font-size: 32px;
-    line-height: 1;
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1.1;
   }
 
   .m-sub { margin-top: 3px; font-size: 13.5px; color: var(--ink-soft); }
@@ -487,8 +464,9 @@
     align-items: center;
     gap: 7px;
     margin-top: 15px;
-    padding: 4px 11px;
+    padding: 5px 11px;
     font-size: 12.5px;
+    font-weight: 700;
     color: var(--ink);
     --r1: 8px 13px 9px 12px / 12px 8px 13px 9px;
     --r2: 12px 8px 13px 9px / 9px 13px 8px 12px;
@@ -506,11 +484,10 @@
   .m-desc { margin: 12px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
 
   .m-label {
-    margin: 19px 0 7px;
-    font-family: var(--font-hand);
-    font-weight: 700;
-    font-size: 22px;
-    line-height: 1;
+    margin: 19px 0 8px;
+    font-weight: 800;
+    font-size: 14px;
+    line-height: 1.1;
     color: var(--ink-soft);
   }
 
@@ -548,18 +525,17 @@
     --skew2: 0.3deg;
   }
 
-  .stat { padding: 8px 12px; border-right: 1.5px solid var(--ink-faint); border-bottom: 1.5px solid var(--ink-faint); }
+  .stat { padding: 9px 12px; border-right: 1.5px solid var(--ink-faint); border-bottom: 1.5px solid var(--ink-faint); }
   .stat:nth-child(2n) { border-right: none; }
   .stat:nth-last-child(-n+2) { border-bottom: none; }
 
   .stat .k { font-size: 12px; color: var(--ink-soft); line-height: 1.2; }
 
   .stat .v {
-    margin-top: 2px;
-    font-family: var(--font-hand);
-    font-weight: 700;
-    font-size: 25px;
-    line-height: 1;
+    margin-top: 3px;
+    font-weight: 800;
+    font-size: 18px;
+    line-height: 1.1;
   }
 </style>
 </head>
@@ -617,7 +593,7 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v0.3</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v0.4</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">

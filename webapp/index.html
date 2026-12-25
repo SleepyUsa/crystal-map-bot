@@ -851,6 +851,168 @@
   .g-row.open .g-row-b { display: block; }
   .g-row-b .g-abil { margin-top: 0; font-size: 13px; }
   .g-row-b .g-desc { font-size: 12.5px; }
+
+  /* ---------- Ежедневный бонус ---------- */
+  .b-wrap { text-align: center; }
+
+  .b-stage {
+    position: relative;
+    width: 152px;
+    height: 152px;
+    margin: 2px auto 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .b-glow {
+    position: absolute;
+    inset: -16px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--legend) 30%, transparent) 0%, transparent 66%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .b-stage.ready .b-glow { opacity: 1; animation: bPulse 2.4s ease-in-out infinite; }
+
+  @keyframes bPulse {
+    0%, 100% { opacity: 0.5; transform: scale(0.95); }
+    50% { opacity: 1; transform: scale(1.04); }
+  }
+
+  .b-gift {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    color: var(--ink);
+    transform-origin: 50% 88%;
+    opacity: 0.45;
+    transition: opacity 0.25s ease;
+  }
+
+  .b-gift svg { width: 100%; height: 100%; }
+
+  .b-stage.ready .b-gift { opacity: 1; animation: bWobble 2.4s ease-in-out infinite; }
+
+  @keyframes bWobble {
+    0%, 100% { transform: rotate(-2.5deg) translateY(0); }
+    50% { transform: rotate(2.5deg) translateY(-4px); }
+  }
+
+  .b-sparks { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+
+  .b-sparks i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    background: var(--legend);
+    border: 1.6px solid var(--ink);
+    border-radius: 2px 4px 3px 4px / 4px 2px 4px 3px;
+    opacity: 0;
+  }
+
+  .b-stage.burst .b-sparks i {
+    animation: bSpark 0.9s cubic-bezier(0.15, 0.75, 0.3, 1) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+
+  @keyframes bSpark {
+    0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(0.6); }
+    70% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, 0px)) rotate(200deg) scale(1.05); }
+  }
+
+  .b-stage.burst .b-gift { animation: bOpen 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) both; opacity: 1; }
+
+  @keyframes bOpen {
+    0% { transform: scale(1) rotate(0deg); }
+    35% { transform: scale(1.16) rotate(-5deg); }
+    60% { transform: scale(0.94) rotate(3deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  .b-toast {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+    padding: 4px 10px;
+    font-weight: 800;
+    font-size: 14px;
+    line-height: 1.1;
+    color: var(--ink);
+    background: var(--bg);
+    border: 2px solid var(--ink);
+    border-radius: 9px 13px 10px 14px / 13px 9px 14px 10px;
+    white-space: nowrap;
+    z-index: 3;
+    animation: bToast 1.5s ease-out both;
+  }
+
+  @keyframes bToast {
+    0% { opacity: 0; transform: translate(-50%, 14px) scale(0.9); }
+    18% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    75% { opacity: 1; transform: translate(-50%, -8px); }
+    100% { opacity: 0; transform: translate(-50%, -22px); }
+  }
+
+  .b-title { margin-top: 10px; font-weight: 800; font-size: 22px; line-height: 1.1; }
+  .b-sub { margin-top: 4px; font-size: 13px; color: var(--ink-soft); }
+
+  .b-rewards { display: flex; gap: 10px; margin-top: 14px; }
+
+  .b-rw {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 10px 6px 9px;
+    --r1: 10px 16px 11px 15px / 15px 10px 16px 11px;
+    --r2: 16px 10px 15px 11px / 11px 16px 10px 15px;
+    --skew: 0.5deg;
+    --skew2: -0.4deg;
+  }
+
+  .b-rw:nth-child(2) { --skew: -0.45deg; --skew2: 0.4deg; }
+
+  .b-rw-ic { display: inline-flex; }
+  .b-rw-ic svg { width: 22px; height: 22px; }
+
+  .b-rw-t { font-weight: 800; font-size: 19px; line-height: 1.1; }
+  .b-rw-s { font-size: 12px; line-height: 1.1; color: var(--ink-soft); }
+
+  .b-timer { margin-top: 14px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+  .b-timer.ready { font-size: 15px; font-weight: 800; color: var(--ink); }
+
+  .b-bar { margin-top: 8px; }
+
+  .b-claim {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px 10px;
+    border: none;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 800;
+    font-size: 17px;
+    line-height: 1.1;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+    --r1: 12px 18px 13px 17px / 17px 12px 18px 13px;
+    --r2: 18px 12px 17px 13px / 13px 18px 12px 17px;
+    --skew: 0.5deg;
+    --skew2: -0.4deg;
+  }
+
+  .b-claim:active { transform: scale(0.97); }
+  .b-claim[disabled] { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -907,7 +1069,7 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v0.6</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v0.7</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
@@ -1034,7 +1196,7 @@
       features: ["Кирки и буры", "Скины и рамки", "Бустеры на добычу"]
     },
     {
-      id: "bonus", num: "05", icon: "bonus",
+      id: "bonus", num: "05", icon: "bonus", live: true,
       title: "Бонус", sub: "ежедневные награды",
       desc: "Ежедневные подарки и награды за серии входов.",
       features: ["Ежедневный бонус", "Награда за серию", "Колесо фортуны"]
@@ -1490,6 +1652,209 @@
     } catch (e) {}
   }
 
+  // ---------- Ежедневный бонус ----------
+  var BONUS_KEY = "cm_bonus_v1";
+  var BONUS_COOLDOWN = 24 * 3600;
+  var bonusState = { ready: true, remaining: 0, reward: 0, claiming: false, timer: 0 };
+
+  var GIFT_SVG = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M24 56h72v42a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z"/>' +
+    '<path d="M17 39h86v17H17z"/>' +
+    '<path d="M60 39v66"/>' +
+    '<path d="M60 39C52 22 32 24 34 36c2 8 16 5 26 3z"/>' +
+    '<path d="M60 39c8-17 28-15 26-3-2 8-16 5-26 3z"/>' +
+    '<circle cx="42" cy="82" r="2.4" fill="currentColor" stroke="none"/>' +
+    '<circle cx="78" cy="82" r="2.4" fill="currentColor" stroke="none"/>' +
+  '</svg>';
+
+  function fmtHMS(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function bonusReward() {
+    var lvl = (state.player && state.player.level) || 1;
+    return 100 + 25 * lvl;
+  }
+
+  function syncBonusFromPlayer() {
+    var p = state.player;
+    if (!isTelegram || !p || typeof p.bonus_ready !== "boolean") return;
+    bonusState.ready = p.bonus_ready;
+    bonusState.remaining = p.bonus_next_in || 0;
+    if (p.bonus_reward) bonusState.reward = p.bonus_reward;
+  }
+
+  function refreshBonusState() {
+    bonusState.reward = bonusReward();
+    if (isTelegram) {
+      syncBonusFromPlayer();
+      return;
+    }
+    var last = 0;
+    try { last = Number((JSON.parse(localStorage.getItem(BONUS_KEY) || "{}") || {}).last) || 0; } catch (e) {}
+    var elapsed = last ? (Date.now() - last) / 1000 : BONUS_COOLDOWN;
+    bonusState.remaining = Math.max(0, Math.ceil(BONUS_COOLDOWN - elapsed));
+    bonusState.ready = bonusState.remaining <= 0;
+  }
+
+  function bonusHtml() {
+    var r = bonusState.reward || bonusReward();
+    return '' +
+      '<div class="b-wrap">' +
+        '<div class="b-stage" id="bStage">' +
+          '<div class="b-glow"></div>' +
+          '<div class="b-gift" id="bGift">' + GIFT_SVG + '</div>' +
+          '<div class="b-sparks" id="bSparks"></div>' +
+        '</div>' +
+        '<div class="b-title">Ежедневный бонус</div>' +
+        '<div class="b-sub" id="bSub">раз в 24 часа</div>' +
+        '<div class="b-rewards">' +
+          '<div class="b-rw sk"><span class="b-rw-ic">' + ICONS.coin + '</span><span class="b-rw-t">+' + r + '</span><span class="b-rw-s">монет</span></div>' +
+          '<div class="b-rw sk"><span class="b-rw-ic">' + ICONS.bolt + '</span><span class="b-rw-t">полная</span><span class="b-rw-s">энергия</span></div>' +
+        '</div>' +
+        '<div class="b-timer" id="bTimer"></div>' +
+        '<div class="bar sk b-bar"><i id="bFill"></i></div>' +
+        '<button class="b-claim sk" id="bClaim" type="button">Забрать бонус</button>' +
+        '<div class="m-label">как это работает</div>' +
+        '<ul class="m-list">' +
+          '<li><span class="d">' + ICONS.diamond + '</span><span>Награда растёт с уровнем: 100 + 25 × уровень</span></li>' +
+          '<li><span class="d">' + ICONS.diamond + '</span><span>Бонус полностью восстанавливает энергию</span></li>' +
+          '<li><span class="d">' + ICONS.diamond + '</span><span>Следующий бонус — через 24 часа</span></li>' +
+        '</ul>' +
+      '</div>';
+  }
+
+  function updateBonusUi() {
+    var timer = document.getElementById("bTimer");
+    if (!timer) return;
+    var stage = document.getElementById("bStage");
+    var claim = document.getElementById("bClaim");
+    var fill = document.getElementById("bFill");
+    var sub = document.getElementById("bSub");
+    var ready = !!bonusState.ready;
+    if (stage) stage.classList.toggle("ready", ready);
+    if (ready) {
+      timer.textContent = "бонус готов";
+      timer.classList.add("ready");
+      if (fill) fill.style.width = "100%";
+      if (claim) { claim.style.display = ""; claim.disabled = false; claim.textContent = "Забрать бонус"; }
+      if (sub) sub.textContent = "раз в 24 часа";
+    } else {
+      timer.textContent = "следующий бонус через " + fmtHMS(bonusState.remaining);
+      timer.classList.remove("ready");
+      if (fill) {
+        var pct = Math.round((BONUS_COOLDOWN - bonusState.remaining) / BONUS_COOLDOWN * 100);
+        fill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+      }
+      if (claim) claim.style.display = "none";
+      if (sub) sub.textContent = "уже получено сегодня";
+    }
+  }
+
+  function openBonus() {
+    refreshBonusState();
+    winBody.innerHTML = bonusHtml();
+    updateBonusUi();
+    startBonusTimer();
+  }
+
+  function startBonusTimer() {
+    stopBonusTimer();
+    bonusState.timer = setInterval(function () {
+      if (!document.getElementById("bTimer")) { stopBonusTimer(); return; }
+      if (bonusState.ready) return;
+      bonusState.remaining = Math.max(0, bonusState.remaining - 1);
+      if (bonusState.remaining <= 0) bonusState.ready = true;
+      updateBonusUi();
+    }, 1000);
+  }
+
+  function stopBonusTimer() {
+    if (bonusState.timer) { clearInterval(bonusState.timer); bonusState.timer = 0; }
+  }
+
+  function burstBonus(coins) {
+    var stage = document.getElementById("bStage");
+    if (!stage) return;
+    stage.classList.remove("burst");
+    void stage.offsetWidth;
+    stage.classList.add("burst");
+    var sparks = document.getElementById("bSparks");
+    if (sparks) {
+      var html = "";
+      for (var i = 0; i < 14; i++) {
+        var ang = (i / 14) * Math.PI * 2 + Math.random() * 0.35;
+        var dist = 66 + Math.random() * 46;
+        html += '<i style="--tx:' + Math.round(Math.cos(ang) * dist) + 'px;--ty:' + Math.round(Math.sin(ang) * dist) +
+          'px;--d:' + Math.round(Math.random() * 90) + 'ms"></i>';
+      }
+      sparks.innerHTML = html;
+    }
+    var toast = document.createElement("div");
+    toast.className = "b-toast";
+    toast.textContent = "+" + coins + " монет";
+    stage.appendChild(toast);
+    setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 1600);
+    setTimeout(function () {
+      var st = document.getElementById("bStage");
+      if (st) st.classList.remove("burst");
+    }, 1300);
+  }
+
+  function applyBonusClaimed(coins) {
+    bonusState.claiming = false;
+    renderHero();
+    burstBonus(coins);
+    updateBonusUi();
+    haptic("medium");
+    try {
+      if (tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred) {
+        tg.HapticFeedback.notificationOccurred("success");
+      }
+    } catch (e) {}
+  }
+
+  function claimBonus() {
+    if (bonusState.claiming || !bonusState.ready) return;
+    bonusState.claiming = true;
+    haptic("light");
+    var claim = document.getElementById("bClaim");
+    if (claim) claim.disabled = true;
+
+    if (isTelegram) {
+      fetch("/api/bonus", {
+        method: "POST",
+        headers: { "X-Telegram-Init-Data": tg.initData || "" }
+      }).then(function (res) {
+        if (!res.ok) throw new Error("http " + res.status);
+        return res.json();
+      }).then(function (data) {
+        if (data && data.player) state.player = data.player;
+        bonusState.ready = false;
+        bonusState.remaining = (data && typeof data.remaining === "number" && data.remaining > 0) ? data.remaining : BONUS_COOLDOWN;
+        if (data && data.player && data.player.bonus_reward) bonusState.reward = data.player.bonus_reward;
+        applyBonusClaimed((data && data.coins) ? data.coins : bonusState.reward);
+      }).catch(function () {
+        bonusState.claiming = false;
+        var btn = document.getElementById("bClaim");
+        if (btn) btn.disabled = false;
+        var timer = document.getElementById("bTimer");
+        if (timer) timer.textContent = "не получилось забрать бонус — попробуй ещё раз";
+      });
+      return;
+    }
+
+    var reward = bonusState.reward || bonusReward();
+    try { localStorage.setItem(BONUS_KEY, JSON.stringify({ last: Date.now() })); } catch (e) {}
+    state.player.coins = (state.player.coins || 0) + reward;
+    state.player.energy = state.player.max_energy || state.player.energy;
+    bonusState.ready = false;
+    bonusState.remaining = BONUS_COOLDOWN;
+    applyBonusClaimed(reward);
+  }
+
   function genericHtml(s) {
     var html = "" +
       '<div class="m-top">' +
@@ -1514,6 +1879,8 @@
     return html;
   }
 
+  var openId = null;
+
   function openModal(id) {
     var s = SECTION_BY_ID[id];
     if (!s) return;
@@ -1525,9 +1892,12 @@
 
     if (s.id === "roll") {
       openRoll();
+    } else if (s.id === "bonus") {
+      openBonus();
     } else {
       winBody.innerHTML = genericHtml(s);
     }
+    openId = s.id;
     winBody.scrollTop = 0;
 
     backdrop.classList.add("open");
@@ -1539,6 +1909,8 @@
 
   function closeModal() {
     if (!backdrop.classList.contains("open")) return;
+    stopBonusTimer();
+    openId = null;
     if (rollState.spinning) {
       if (rollState.raf) cancelAnimationFrame(rollState.raf);
       rollState.raf = 0;
@@ -1566,6 +1938,7 @@
     var t = e.target;
     if (!t || !t.closest) return;
     if (t.closest("#gSpin")) { haptic("light"); spin(); return; }
+    if (t.closest("#bClaim")) { claimBonus(); return; }
     var rowH = t.closest(".g-row-h");
     if (rowH) {
       var row = rowH.parentNode;
@@ -1602,7 +1975,12 @@
   loadPlayer().then(function (data) {
     if (data && typeof data.level === "number") {
       state.player = data;
+      syncBonusFromPlayer();
       renderHero();
+      if (openId === "bonus" && document.getElementById("bTimer")) {
+        updateBonusUi();
+        startBonusTimer();
+      }
     }
   });
 })();

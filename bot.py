@@ -511,6 +511,7 @@ def player_payload(p: dict) -> dict:
         "bonus_ready": (time.time() - p.get("last_bonus", 0.0)) >= game.DAILY_COOLDOWN,
         "bonus_next_in": game.daily_bonus_info(p)["remaining"],
         "bonus_reward": game.daily_bonus_info(p)["reward"],
+        "factories": game.factories_info(p),
     }
 
 
@@ -545,6 +546,41 @@ async def api_bonus(request: web.Request) -> web.Response:
         "ok": bool(res["ok"]),
         "coins": int(res.get("coins", 0)),
         "remaining": info["remaining"],
+        "player": player_payload(p),
+    })
+
+
+async def api_factories(request: web.Request) -> web.Response:
+    """Заводы из Mini App: собрать доход, построить новый или улучшить."""
+    user = _webapp_user(request)
+    if user is None:
+        return web.json_response({"error": "unauthorized"}, status=401)
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001 — пустое/битое тело не должно ронять запрос
+        body = {}
+    if not isinstance(body, dict):
+        body = {}
+    action = str(body.get("action") or "")
+    p = store.get(int(user["id"]), user.get("first_name") or "Игрок", user.get("username"))
+    if action == "collect":
+        res = game.factory_collect(p)
+    elif action == "buy":
+        res = game.factory_buy(p)
+    elif action == "upgrade":
+        try:
+            idx = int(body.get("index", -1))
+        except (TypeError, ValueError):
+            idx = -1
+        res = game.factory_upgrade(p, idx)
+    else:
+        res = {"ok": False, "error": "unknown_action"}
+    if res.get("ok"):
+        store.save_player(p)
+    return web.json_response({
+        "ok": bool(res.get("ok")),
+        "error": res.get("error"),
+        "result": res,
         "player": player_payload(p),
     })
 
@@ -591,6 +627,7 @@ def build_web_app(bot: Bot, dp: Dispatcher) -> web.Application:
     app.router.add_get("/app/", webapp_index)
     app.router.add_get("/api/me", api_me)
     app.router.add_post("/api/bonus", api_bonus)
+    app.router.add_post("/api/factories", api_factories)
     SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=WEBHOOK_SECRET).register(
         app, path=WEBHOOK_PATH
     )

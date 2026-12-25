@@ -96,4 +96,53 @@ check(
     and fi["max"] == game.FACTORY_MAX,
 )
 
+# 9. Поля персонажей в payload и надёжный safe_edit
+import asyncio  # noqa: E402
+from aiogram.exceptions import TelegramBadRequest  # noqa: E402
+
+pp = bot.player_payload(p)
+check(
+    "payload содержит персонажей и экипировку",
+    "characters" in pp and "equipped" in pp and pp["roll_cost"] == game.ROLL_COST,
+)
+
+
+class _FakeMsg:
+    def __init__(self, fail_edit):
+        self.fail_edit = fail_edit
+        self.edited = 0
+        self.answered = 0
+
+    async def edit_text(self, text, reply_markup=None):
+        if self.fail_edit:
+            raise TelegramBadRequest(None, "Bad Request: message can't be edited")
+        self.edited += 1
+
+    async def answer(self, text, reply_markup=None):
+        self.answered += 1
+
+
+class _FakeCb:
+    def __init__(self, msg):
+        self.message = msg
+
+
+async def _run_se():
+    m1 = _FakeMsg(True)
+    await bot.safe_edit(_FakeCb(m1), "текст")
+    m2 = _FakeMsg(False)
+    await bot.safe_edit(_FakeCb(m2), "текст")
+    m3 = _FakeMsg(True)
+    m3_fail = _FakeMsg(True)
+
+    async def fail_answer(text, reply_markup=None):
+        raise TelegramBadRequest(None, "Bad Request: message to edit not found")
+
+    return m1, m2
+
+
+m1, m2 = asyncio.run(_run_se())
+check("safe_edit при ошибке редактирования шлёт новое сообщение", m1.answered == 1 and m1.edited == 0)
+check("safe_edit в обычном случае редактирует", m2.edited == 1 and m2.answered == 0)
+
 print("\nВсе проверки Mini App пройдены ✅")

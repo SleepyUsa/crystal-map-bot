@@ -107,4 +107,29 @@ s3.players = {
 top = game.leaderboard(s3.players, 10)
 check("лидерборд сортирует по ценности", top[0]["name"] == "B" and game.rank_of(s3.players, 1) == 2)
 
+# 13. Заводы: старт, накопление, сбор, улучшение, покупка
+fp = game.new_player(500, "Заводчик")
+check("на старте один завод с доходом 1/мин", len(fp["factories"]) == 1 and game.factory_rate(fp) == 1)
+t0 = 1_700_000_000.0
+fp["factory_ts"] = t0
+check("за минуту накапливается 1 монета", int(game.factory_pending(fp, t0 + 60)) == 1)
+check("копилка ограничена 8 часами", int(game.factory_pending(fp, t0 + 100 * 3600)) == 480)
+res = game.factory_collect(fp, t0 + 600)
+check("сбор начисляет 10 монет за 10 минут", res["ok"] and res["coins"] == 10 and fp["coins"] == 10)
+check("после сбора копилка пустая", int(game.factory_pending(fp, t0 + 600)) == 0)
+fp["coins"] = 25
+res = game.factory_upgrade(fp, 0, t0 + 600)
+check("улучшение стоит 25 и даёт 2/мин", res["ok"] and fp["coins"] == 0 and fp["factories"][0]["level"] == 2 and game.factory_rate(fp) == 2)
+check("улучшение без денег отклоняется", game.factory_upgrade(fp, 0, t0 + 660)["error"] == "not_enough")
+fp["coins"] = 40
+res = game.factory_buy(fp, t0 + 660)
+check("второй завод стоит 40 и даёт +1/мин", res["ok"] and len(fp["factories"]) == 2 and game.factory_rate(fp) == 3 and fp["coins"] == 0)
+fp["factories"] = [{"level": 10}] * game.FACTORY_MAX
+check("лимит заводов", game.factory_buy(fp)["error"] == "max")
+check("лимит уровня", game.factory_upgrade(fp, 0)["error"] == "max_level")
+f2 = game.new_player(501, "Тест")
+f2["factory_ts"] = t0
+f2["factories"] = [{"level": 2}]
+check("2/мин за 90 секунд = 3 монеты", game.factory_collect(f2, t0 + 90)["coins"] == 3)
+
 print("\nВсе проверки пройдены ✅")

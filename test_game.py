@@ -179,4 +179,36 @@ with tempfile.TemporaryDirectory() as d:
     st2 = game.Store(path)
     check("новый игрок сохраняется сразу при создании", st2.get(555).get("name") == "Автосейв")
 
+
+# 15. Магазин и задания
+qp = game.new_player(801, "Квесты")
+qp["coins"] = 1000
+check("магазин отдаёт цены и уровни", game.shop_info(qp)["pickaxe"]["cost"] == 60 and game.shop_info(qp)["energy"]["cost"] == 45)
+before_coins = qp["coins"]
+pick_res = game.buy_pickaxe(qp)
+energy_res = game.buy_energy(qp)
+check("покупка кирки и заряда списывает монеты", pick_res["ok"] and energy_res["ok"] and qp["coins"] == before_coins - pick_res["cost"] - energy_res["cost"])
+check("заряд увеличивает максимум энергии на 5", qp["max_energy"] == game.BASE_MAX_ENERGY + 5)
+
+qinfo = game.quests_info(qp)
+check("все задания и readiness", qinfo["total"] == 8 and qinfo["ready"] == 1)
+claim1 = game.claim_quest(qp, "pickaxe")
+check("награда за квест начисляется", claim1["ok"] and claim1["coins"] == 75)
+check("квест нельзя забрать дважды", not game.claim_quest(qp, "pickaxe")["ok"])
+check("недоступный квест не выдаёт награду", not game.claim_quest(qp, "dig25")["ok"])
+check("неизвестный квест отклоняется", not game.claim_quest(qp, "godmode")["ok"])
+qp["mined"] = 30
+qp["crystals"] = {"quartz": 20}
+sell_res = game.sell_all(qp)
+check("продажа кристаллов обновляет счётчик квестов", sell_res["coins"] == 100 and qp["sold_total"] == 100 and game.quests_info(qp)["ready"] >= 3)
+
+with tempfile.TemporaryDirectory() as d:
+    path = os.path.join(d, "players.json")
+    st = game.Store(path)
+    q2 = st.get(802, "КвестыСейв")
+    q2["quests"]["claimed"] = ["bonus"]
+    st.save_player(q2)
+    st2 = game.Store(path)
+    check("выполненные задания переживают перезапуск", st2.get(802)["quests"]["claimed"] == ["bonus"])
+
 print("\nВсе проверки пройдены ✅")

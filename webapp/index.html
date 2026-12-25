@@ -537,6 +537,320 @@
     font-size: 18px;
     line-height: 1.1;
   }
+
+  .tile .soon.live { color: var(--ink); }
+  .tile .soon.live i { background: var(--ink); border-color: var(--ink); }
+
+  /* ---------- Крутка персонажа ---------- */
+  :root {
+    --rare: #1c8a4b;
+    --epic: #7b3fd4;
+    --mythic: #d92d20;
+    --legend: #9a6700;
+  }
+
+  [data-theme="dark"] {
+    --rare: #7be38f;
+    --epic: #cba8ff;
+    --mythic: #ff7b72;
+    --legend: #ffd75e;
+  }
+
+  .r-rare { color: var(--rare); }
+  .r-epic { color: var(--epic); }
+  .r-mythic { color: var(--mythic); }
+  .r-legend { color: var(--legend); }
+
+  /* цветная «нарисованная» рамка — как .sk, но цветом редкости */
+  .skc::before, .skc::after { border-color: var(--rc, var(--ink)); }
+
+  .g-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+  .g-bal {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    font-weight: 800;
+    font-size: 16px;
+    line-height: 1;
+    --r1: 9px 15px 10px 14px / 14px 9px 15px 10px;
+    --r2: 14px 9px 15px 10px / 10px 15px 9px 14px;
+    --skew: 0.7deg;
+    --skew2: -0.6deg;
+  }
+
+  .g-bal .ci { display: inline-flex; }
+  .g-bal .ci svg { width: 16px; height: 16px; }
+
+  .g-coll { font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+  .g-coll b { color: var(--ink); font-weight: 800; }
+
+  .g-legend { display: flex; flex-wrap: wrap; gap: 6px 7px; margin-top: 12px; }
+
+  .g-chip {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.1;
+    padding: 4px 8px 4px;
+    border: 1.6px solid currentColor;
+    border-radius: 7px 11px 8px 12px / 11px 7px 12px 8px;
+    white-space: nowrap;
+  }
+
+  .g-chip b { font-weight: 800; }
+
+  .g-stage {
+    --stage: clamp(240px, 68vw, 312px);
+    --tok: clamp(54px, 14.4vw, 60px);
+    --rc: var(--ink-faint);
+    position: relative;
+    width: var(--stage);
+    height: var(--stage);
+    margin: 18px auto 4px;
+  }
+
+  .g-halo {
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--rc) 14%, transparent) 0%, transparent 68%);
+    transition: background 0.35s ease;
+    pointer-events: none;
+  }
+
+  .g-track {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--ink-faint);
+    pointer-events: none;
+  }
+
+  .g-track .dash { transform-origin: 100px 100px; animation: gDash 44s linear infinite; }
+
+  @keyframes gDash { to { transform: rotate(360deg); } }
+
+  .g-ring { position: absolute; inset: 0; pointer-events: none; }
+
+  .g-tok {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--tok);
+    height: var(--tok);
+    margin: calc(var(--tok) / -2) 0 0 calc(var(--tok) / -2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    color: var(--rc);
+    border: 2px solid var(--rc);
+    border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+    will-change: transform;
+  }
+
+  .g-tok-in {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.26s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  .g-tok-ic { display: inline-flex; }
+  .g-tok-ic svg { width: calc(var(--tok) * 0.42); height: calc(var(--tok) * 0.42); }
+
+  .g-tok-nm {
+    font-size: calc(var(--tok) * 0.155);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0;
+    max-width: 100%;
+    padding: 0 1px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .g-tok.near .g-tok-in { transform: scale(1.07); }
+
+  .g-tok.hit {
+    z-index: 5;
+    border-color: var(--rc);
+    box-shadow: 0 0 0 2px var(--bg), 0 0 18px var(--rc);
+    box-shadow: 0 0 0 2px var(--bg), 0 0 20px color-mix(in srgb, var(--rc) 62%, transparent);
+  }
+
+  .g-tok.hit .g-tok-in { transform: scale(1.24); }
+
+  .g-ptr {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 26px;
+    height: 22px;
+    transform: translateX(-50%);
+    color: var(--ink);
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .g-ptr svg { width: 100%; height: 100%; }
+
+  .g-hub {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 34%;
+    height: 34%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    z-index: 3;
+    --r1: 50%;
+    --r2: 50%;
+    --skew: 0deg;
+    --skew2: 0deg;
+    transition: transform 0.12s ease;
+  }
+
+  .g-hub:active { transform: translate(-50%, -50%) scale(0.94); }
+  .g-hub[disabled] { cursor: default; opacity: 0.7; }
+
+  .g-hub-t { font-weight: 800; font-size: 12px; letter-spacing: 0.3px; line-height: 1; }
+
+  .g-hub-c {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 800;
+    font-size: 12.5px;
+    line-height: 1;
+    color: var(--ink-soft);
+  }
+
+  .g-hub-c svg { width: 12px; height: 12px; }
+
+  .g-out { margin-top: 14px; }
+
+  .g-hint {
+    margin: 0;
+    padding: 2px 6px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  .g-card {
+    padding: 12px 14px 13px;
+    background: var(--bg);
+    animation: gIn 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    --skew: 0.4deg;
+    --skew2: -0.35deg;
+  }
+
+  @keyframes gIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .g-card-top { display: flex; align-items: center; gap: 11px; }
+
+  .g-card-ic {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    display: grid;
+    place-items: center;
+    color: var(--rc);
+    border: 2px solid var(--rc);
+    border-radius: 48% 52% 50% 50% / 51% 49% 51% 49%;
+  }
+
+  .g-card-ic svg { width: 25px; height: 25px; }
+
+  .g-rar { font-size: 12px; font-weight: 800; line-height: 1.1; letter-spacing: 0.2px; color: var(--rc); }
+
+  .g-name { margin-top: 2px; font-weight: 800; font-size: 21px; line-height: 1.05; color: var(--rc); }
+
+  .g-badge {
+    margin-left: auto;
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.1;
+    padding: 4px 7px;
+    border: 1.5px solid var(--rc);
+    border-radius: 6px 10px 7px 11px / 10px 6px 11px 7px;
+    color: var(--rc);
+    white-space: nowrap;
+  }
+
+  .g-abil { margin-top: 10px; font-size: 13.5px; line-height: 1.4; }
+  .g-abil b { font-weight: 800; }
+
+  .g-desc { margin: 7px 0 0; font-size: 13px; line-height: 1.42; color: var(--ink-soft); }
+
+  .g-list { margin: 0; padding: 0; list-style: none; }
+
+  .g-row { border-bottom: 1.5px dashed var(--ink-faint); }
+  .g-row:last-child { border-bottom: none; }
+
+  .g-row-h {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 2px;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .g-row-ic {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: grid;
+    place-items: center;
+    color: var(--rc);
+    border: 1.8px solid var(--rc);
+    border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+  }
+
+  .g-row-ic svg { width: 18px; height: 18px; }
+
+  .g-row-txt { min-width: 0; display: block; }
+
+  .g-row-nm { display: block; font-weight: 800; font-size: 14.5px; line-height: 1.1; color: var(--rc); }
+
+  .g-row-sub { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.1; color: var(--ink-soft); }
+  .g-row-sub .own { color: var(--rc); font-weight: 800; }
+
+  .g-row-p { margin-left: auto; font-weight: 800; font-size: 14px; line-height: 1; color: var(--ink); white-space: nowrap; }
+
+  .g-row-b { display: none; padding: 0 2px 12px 44px; }
+  .g-row.open .g-row-b { display: block; }
+  .g-row-b .g-abil { margin-top: 0; font-size: 13px; }
+  .g-row-b .g-desc { font-size: 12.5px; }
 </style>
 </head>
 <body>
@@ -593,7 +907,7 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v0.5</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v0.6</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
@@ -646,7 +960,16 @@
     sun: S('<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>'),
     moon: S('<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>'),
     diamond: '<svg viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M4 .8 7.2 4 4 7.2.8 4z"/></svg>',
-    close: S('<path d="M5 5l14 14M19 5 5 19"/>')
+    close: S('<path d="M5 5l14 14M19 5 5 19"/>'),
+    archer: S('<path d="M4.6 4.2c7.6.3 13.6 6.3 14 14"/><path d="M4.6 4.2 18.6 18.2"/><path d="M7.8 7.8l11 11"/><path d="M18.8 18.8l-4.6-.9M18.8 18.8l-.9-4.6"/>'),
+    doctor: S('<rect x="4.4" y="4.4" width="15.2" height="15.2" rx="4.4"/><path d="M12 8v8M8 12h8"/>'),
+    butcher: S('<path d="M4.4 6.8h10.4l2.4 2.8v4.4H4.4z"/><circle cx="14.6" cy="9.6" r="1" fill="currentColor" stroke="none"/><path d="M17.4 13.8 20 16.6"/>'),
+    phantom: S('<path d="M5.6 18.8V10.8a6.4 6.4 0 0 1 12.8 0v8l-2.1-1.8-2.2 1.8-2.1-1.8-2.2 1.8-2.1-1.8z"/><circle cx="9.9" cy="10.8" r="1.05" fill="currentColor" stroke="none"/><circle cx="14.1" cy="10.8" r="1.05" fill="currentColor" stroke="none"/>'),
+    pyromancer: S('<path d="M12 3.6c.7 2.7 4.7 4.7 4.7 8.9a4.7 4.7 0 0 1-9.4 0c0-1.5.6-2.7 1.5-3.9.4 1.2 1 1.8 1.8 2.2-.1-2.7.6-5.1 1.4-7.2z"/><path d="M12 14.6c.8.6 1.2 1.2 1.2 1.9a1.2 1.2 0 0 1-2.4 0c0-.7.4-1.3 1.2-1.9z"/>'),
+    glitch: S('<path d="M4 6.6h7.6M13.8 6.6h6.2M6.4 10.4h11.2M4 14.2h5.8M12.2 14.2h7.8M4 18h11.4M17.6 18h2.4"/>'),
+    miner: S('<path d="M5.2 15.2a6.8 6.8 0 0 1 13.6 0"/><path d="M3.8 15.2h16.4"/><circle cx="12" cy="11.4" r="2.1"/><path d="M12 4.6v1.4"/>'),
+    lumberjack: S('<path d="M5.4 19.8 15.4 8.4"/><path d="M13.4 4.8c2.8-.2 5.2 1.2 6.6 3.8-2.3.5-4.2 1.8-5.6 3.8-1.8-2-2.2-5-1-7.6z"/>'),
+    chessmaster: S('<path d="M12 3.6v3.4M10.3 5.3h3.4"/><path d="M8.8 12.4c0-2 1.4-3.5 3.2-3.5s3.2 1.5 3.2 3.5c0 1.5-.7 2.5-1.5 3.5h-3.4c-.8-1-1.5-2-1.5-3.5z"/><path d="M8 19.8h8M8.8 16h6.4l.8 3.8H8z"/>')
   };
 
   // ---------- Тема: при входе всегда чёрная, переключатель — в шапке ----------
@@ -693,7 +1016,7 @@
       features: ["Достижения и звания", "Подробная статистика добычи", "Кастомизация аватара и рамок"]
     },
     {
-      id: "roll", num: "02", icon: "roll",
+      id: "roll", num: "02", icon: "roll", live: true,
       title: "Крутка Персонажа", sub: "герои и редкость",
       desc: "Крутка персонажей: выбивай редких героев и собирай коллекцию.",
       features: ["Крутка за монеты и кристаллы", "Редкие и легендарные персонажи", "Гарантированный редкий герой за серию круток"]
@@ -739,6 +1062,83 @@
   var SECTION_BY_ID = {};
   SECTIONS.forEach(function (s) { SECTION_BY_ID[s.id] = s; });
 
+  // ---------- Крутка персонажа: редкости, герои, шансы ----------
+  // weight — общий шанс редкости в процентах (сумма = 100). Внутри редкости шанс делится поровну между героями.
+  var RARITY = {
+    rare:   { key: "rare",   label: "Редкий",      cls: "r-rare",   weight: 60 },
+    epic:   { key: "epic",   label: "Эпик",        cls: "r-epic",   weight: 27 },
+    mythic: { key: "mythic", label: "Мифик",       cls: "r-mythic", weight: 10 },
+    legend: { key: "legend", label: "Легендарный", cls: "r-legend", weight: 3 }
+  };
+
+  var CHARACTERS = [
+    {
+      id: "archer", name: "Лучник", rarity: "rare", icon: "archer",
+      desc: "Спокойный охотник из верхних пещер. Видит блеск кристалла за десять шагов и никогда не промахивается.",
+      ability: { name: "Точный выстрел", text: "+15% к шансу найти редкий кристалл при добыче." }
+    },
+    {
+      id: "doctor", name: "Доктор", rarity: "rare", icon: "doctor",
+      desc: "Лечит царапины от кирки и знает, где в жилах камня прячется сила.",
+      ability: { name: "Перевязка", text: "+3 к максимуму энергии." }
+    },
+    {
+      id: "butcher", name: "Мясник", rarity: "rare", icon: "butcher",
+      desc: "Разделывает породу так же уверенно, как туши. Лишнего не берёт, но и не оставляет.",
+      ability: { name: "Тяжёлый тесак", text: "+10% монет за продажу кристаллов." }
+    },
+    {
+      id: "phantom", name: "Фантом", rarity: "epic", icon: "phantom",
+      desc: "Полупрозрачный силуэт, который появляется в шахте только тогда, когда никто не смотрит.",
+      ability: { name: "Сквозь камень", text: "12% шанс не потратить энергию при копке." }
+    },
+    {
+      id: "pyromancer", name: "Пироман", rarity: "epic", icon: "pyromancer",
+      desc: "Пламя в его руках плавит даже самый твёрдый кварц.",
+      ability: { name: "Жар пламени", text: "+20% к силе кирки." }
+    },
+    {
+      id: "glitch", name: "Глитч", rarity: "epic", icon: "glitch",
+      desc: "Ошибка в коде шахты, которая научилась думать. Иногда удваивает то, что и так уже добыто.",
+      ability: { name: "Сбой системы", text: "8% шанс удвоить добычу за копку." }
+    },
+    {
+      id: "miner", name: "Шахтёр", rarity: "mythic", icon: "miner",
+      desc: "Провёл под землёй больше лет, чем наверху. Знает все жилы наизусть.",
+      ability: { name: "Крепкая кирка", text: "+25% к скорости добычи и +2 к максимуму энергии." }
+    },
+    {
+      id: "lumberjack", name: "Дровосек", rarity: "mythic", icon: "lumberjack",
+      desc: "Привык валить деревья, теперь валит сталактиты. С одного удара.",
+      ability: { name: "Взмах топора", text: "+30% опыта за добычу." }
+    },
+    {
+      id: "chessmaster", name: "Шахматер", rarity: "legend", icon: "chessmaster",
+      desc: "Легенда шахт. Просчитывает партию на десять ходов вперёд и знает, где удача ждёт именно тебя.",
+      ability: { name: "Матовая комбинация", text: "Раз в день гарантированно самый редкий кристалл локации." }
+    }
+  ];
+
+  var CHAR_BY_ID = {};
+  var RARITY_COUNT = {};
+  CHARACTERS.forEach(function (c) {
+    CHAR_BY_ID[c.id] = c;
+    RARITY_COUNT[c.rarity] = (RARITY_COUNT[c.rarity] || 0) + 1;
+  });
+  CHARACTERS.forEach(function (c) {
+    var r = RARITY[c.rarity];
+    c.chance = r.weight / RARITY_COUNT[c.rarity];
+    c.rarityLabel = r.label;
+    c.rarityCls = r.cls;
+  });
+
+  function rarVar(key) { return "var(--" + key + ")"; }
+
+  function fmtChance(x) {
+    var v = Math.round(x * 10) / 10;
+    return String(v).replace(".", ",") + "%";
+  }
+
   function esc(t) {
     return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
@@ -768,7 +1168,7 @@
           '<span class="ic pen">' + ICONS[s.icon] + '</span>' +
           '<span class="tt">' + s.title + '</span>' +
           '<span class="ts">' + s.sub + '</span>' +
-          '<span class="soon"><i></i>скоро</span>' +
+          '<span class="soon' + (s.live ? ' live' : '') + '"><i></i>' + (s.live ? 'открыто' : 'скоро') + '</span>' +
         '</button>';
     });
     grid.innerHTML = html;
@@ -785,7 +1185,7 @@
     var name = p.name || "Игрок";
     setText("playerName", name);
     setText("roleLevel", "ур. " + p.level);
-    setText("playerCoins", p.coins);
+    setText("playerCoins", coinsNow());
     setText("energyVal", p.energy + "/" + p.max_energy);
     setText("xpText", p.xp + " / " + p.xp_needed);
     setText("energyText", p.energy + " / " + p.max_energy);
@@ -811,15 +1211,286 @@
     return html;
   }
 
-  function openModal(id) {
-    var s = SECTION_BY_ID[id];
-    if (!s) return;
+  // ---------- Крутка: состояние, отрисовка, анимация ----------
+  var ROLL_KEY = "cm_roll_v1";
+  var ROLL_COST = 25;
 
-    winBar.innerHTML =
-      '<span class="idx">' + s.num + '</span>' +
-      '<span class="name">' + s.title + '</span>' +
-      '<button class="win-close sk" type="button" id="winClose" aria-label="Закрыть">' + ICONS.close + '</button>';
+  var rollState = {
+    ring: 0, owned: [], spent: 0, last: null,
+    spinning: false, target: null, raf: 0, lastNear: -1
+  };
 
+  try {
+    var savedRoll = JSON.parse(localStorage.getItem(ROLL_KEY) || "null");
+    if (savedRoll && typeof savedRoll === "object") {
+      if (Array.isArray(savedRoll.owned)) {
+        rollState.owned = savedRoll.owned.filter(function (id) { return !!CHAR_BY_ID[id]; });
+      }
+      if (typeof savedRoll.spent === "number" && savedRoll.spent > 0) rollState.spent = savedRoll.spent;
+      if (typeof savedRoll.ring === "number" && isFinite(savedRoll.ring)) rollState.ring = savedRoll.ring;
+      if (savedRoll.last && CHAR_BY_ID[savedRoll.last]) rollState.last = savedRoll.last;
+    }
+  } catch (e) {}
+
+  function saveRoll() {
+    try {
+      localStorage.setItem(ROLL_KEY, JSON.stringify({
+        owned: rollState.owned, spent: rollState.spent, ring: rollState.ring, last: rollState.last
+      }));
+    } catch (e) {}
+  }
+
+  function coinsNow() {
+    return Math.max(0, (state.player.coins || 0) - rollState.spent);
+  }
+
+  function pickCharacter() {
+    var r = Math.random() * 100, acc = 0;
+    for (var i = 0; i < CHARACTERS.length; i++) {
+      acc += CHARACTERS[i].chance;
+      if (r < acc) return CHARACTERS[i];
+    }
+    return CHARACTERS[CHARACTERS.length - 1];
+  }
+
+  function tokensHtml() {
+    return CHARACTERS.map(function (c) {
+      return '<div class="g-tok" data-id="' + c.id + '" style="--rc:' + rarVar(c.rarity) + '">' +
+        '<span class="g-tok-in">' +
+          '<span class="g-tok-ic">' + ICONS[c.icon] + '</span>' +
+          '<span class="g-tok-nm">' + c.name + '</span>' +
+        '</span>' +
+      '</div>';
+    }).join("");
+  }
+
+  function rowsHtml() {
+    return CHARACTERS.map(function (c) {
+      var owned = rollState.owned.indexOf(c.id) !== -1;
+      return '<li class="g-row" data-id="' + c.id + '" style="--rc:' + rarVar(c.rarity) + '">' +
+        '<button class="g-row-h" type="button" aria-expanded="false">' +
+          '<span class="g-row-ic">' + ICONS[c.icon] + '</span>' +
+          '<span class="g-row-txt">' +
+            '<span class="g-row-nm">' + c.name + '</span>' +
+            '<span class="g-row-sub">' + c.rarityLabel + (owned ? ' · <b class="own">есть</b>' : '') + '</span>' +
+          '</span>' +
+          '<span class="g-row-p">' + fmtChance(c.chance) + '</span>' +
+        '</button>' +
+        '<div class="g-row-b">' +
+          '<div class="g-abil"><b>' + c.ability.name + '.</b> ' + c.ability.text + '</div>' +
+          '<p class="g-desc">' + c.desc + '</p>' +
+        '</div>' +
+      '</li>';
+    }).join("");
+  }
+
+  function hubHtml() {
+    if (rollState.spinning) return '<span class="g-hub-t">КРУТИМ</span>';
+    return '<span class="g-hub-t">КРУТИТЬ</span><span class="g-hub-c">' + ICONS.coin + '<span>' + ROLL_COST + '</span></span>';
+  }
+
+  function rollHtml() {
+    var chips = Object.keys(RARITY).map(function (k) {
+      var r = RARITY[k];
+      return '<span class="g-chip ' + r.cls + '">' + r.label + ' <b>' + fmtChance(r.weight) + '</b></span>';
+    }).join("");
+    return '' +
+      '<div class="g-top">' +
+        '<div class="g-bal sk"><span class="ci">' + ICONS.coin + '</span><span id="gCoins">' + coinsNow() + '</span></div>' +
+        '<div class="g-coll">собрано <b>' + rollState.owned.length + '</b> / ' + CHARACTERS.length + '</div>' +
+      '</div>' +
+      '<div class="g-legend">' + chips + '</div>' +
+      '<div class="g-stage" id="gStage">' +
+        '<div class="g-halo"></div>' +
+        '<svg class="g-track" viewBox="0 0 200 200" aria-hidden="true">' +
+          '<circle class="dash" cx="100" cy="100" r="95" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1.5 6.5" stroke-linecap="round"/>' +
+          '<circle cx="100" cy="100" r="72" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 5" opacity="0.55"/>' +
+        '</svg>' +
+        '<div class="g-ring" id="gRing">' + tokensHtml() + '</div>' +
+        '<div class="g-ptr"><svg viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 3.4 13 19.2 22.4 3.4"/></svg></div>' +
+        '<button class="g-hub sk" id="gSpin" type="button">' + hubHtml() + '</button>' +
+      '</div>' +
+      '<div class="g-out" id="gOut"></div>' +
+      '<div class="m-label">герои и шансы</div>' +
+      '<ul class="g-list" id="gList">' + rowsHtml() + '</ul>';
+  }
+
+  function layoutTokens(ring) {
+    var stage = document.getElementById("gStage");
+    var ringEl = document.getElementById("gRing");
+    if (!stage || !ringEl) return;
+    var toks = ringEl.children;
+    if (!toks.length) return;
+    var size = stage.clientWidth || 280;
+    var half = (toks[0].offsetWidth || 52) / 2;
+    var cx = size / 2, cy = size / 2;
+    var R = Math.max(40, cx - half - 8);
+    var n = CHARACTERS.length;
+    for (var i = 0; i < toks.length; i++) {
+      var ang = i * 360 / n + ring;
+      var rad = ang * Math.PI / 180;
+      var x = cx + R * Math.sin(rad);
+      var y = cy - R * Math.cos(rad);
+      toks[i].style.transform = "translate(" + x.toFixed(2) + "px," + y.toFixed(2) + "px)";
+      if (!toks[i].classList.contains("hit")) {
+        var a = ((ang % 360) + 360) % 360;
+        var d = a > 180 ? 360 - a : a;
+        toks[i].classList.toggle("near", d < 11);
+      }
+    }
+  }
+
+  function topIndex(ring) {
+    var n = CHARACTERS.length, best = 0, bd = 999;
+    for (var i = 0; i < n; i++) {
+      var a = ((i * 360 / n + ring) % 360 + 360) % 360;
+      var d = a > 180 ? 360 - a : a;
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+
+  function clearHit() {
+    var stage = document.getElementById("gStage");
+    if (stage) {
+      stage.classList.remove("hit");
+      stage.style.setProperty("--rc", "var(--ink-faint)");
+    }
+    var ringEl = document.getElementById("gRing");
+    if (ringEl) {
+      Array.prototype.forEach.call(ringEl.children, function (t) { t.classList.remove("hit", "near"); });
+    }
+  }
+
+  function showHint(text) {
+    var out = document.getElementById("gOut");
+    if (out) out.innerHTML = '<p class="g-hint">' + text + '</p>';
+  }
+
+  function renderResult(c, isNew) {
+    var out = document.getElementById("gOut");
+    if (!out) return;
+    var badge = isNew === true ? '<span class="g-badge">новый</span>' : (isNew === false ? '<span class="g-badge">повтор</span>' : '');
+    out.innerHTML = '' +
+      '<div class="g-card sk skc" style="--rc:' + rarVar(c.rarity) + '">' +
+        '<div class="g-card-top">' +
+          '<div class="g-card-ic">' + ICONS[c.icon] + '</div>' +
+          '<div>' +
+            '<div class="g-rar">' + c.rarityLabel + ' · ' + fmtChance(c.chance) + '</div>' +
+            '<div class="g-name">' + c.name + '</div>' +
+          '</div>' +
+          badge +
+        '</div>' +
+        '<div class="g-abil"><b>' + c.ability.name + '.</b> ' + c.ability.text + '</div>' +
+        '<p class="g-desc">' + c.desc + '</p>' +
+      '</div>';
+  }
+
+  function openRoll() {
+    winBody.innerHTML = rollHtml();
+    var lastC = rollState.last ? CHAR_BY_ID[rollState.last] : null;
+    if (lastC) {
+      var st = document.getElementById("gStage");
+      if (st) { st.style.setProperty("--rc", rarVar(lastC.rarity)); st.classList.add("hit"); }
+      var tk = winBody.querySelector('.g-tok[data-id="' + lastC.id + '"]');
+      if (tk) tk.classList.add("hit");
+      renderResult(lastC, null);
+    } else {
+      showHint("Нажми «крутить» — платформа выберет героя. У каждого свой шанс выпадения.");
+    }
+    requestAnimationFrame(function () { layoutTokens(rollState.ring); });
+  }
+
+  function spin() {
+    if (rollState.spinning) return;
+    if (coinsNow() < ROLL_COST) {
+      haptic("rigid");
+      showHint("Не хватает монет: крутка стоит " + ROLL_COST + ". Продай кристаллы в инвентаре.");
+      return;
+    }
+    rollState.spinning = true;
+    rollState.spent += ROLL_COST;
+    saveRoll();
+    renderHero();
+    var coinsEl = document.getElementById("gCoins");
+    if (coinsEl) coinsEl.textContent = coinsNow();
+    var hub = document.getElementById("gSpin");
+    if (hub) { hub.disabled = true; hub.innerHTML = hubHtml(); }
+    clearHit();
+    showHint("платформа выбирает героя…");
+
+    var target = pickCharacter();
+    rollState.target = target;
+    var n = CHARACTERS.length;
+    var idx = CHARACTERS.indexOf(target);
+    var aTarget = idx * 360 / n;
+
+    var from = rollState.ring;
+    var base = ((-aTarget) % 360 + 360) % 360;
+    var cur = ((from % 360) + 360) % 360;
+    var turns = 5;
+    var to = from - cur + base + turns * 360;
+    var dur = 4500;
+    var t0 = performance.now();
+    rollState.lastNear = -1;
+
+    function frame(now) {
+      var t = Math.min(1, Math.max(0, (now - t0) / dur));
+      var e = 1 - Math.pow(1 - t, 4);
+      var ring = from + (to - from) * e;
+      rollState.ring = ring;
+      layoutTokens(ring);
+      if (t > 0.84) {
+        var ti = topIndex(ring);
+        if (ti !== rollState.lastNear) { rollState.lastNear = ti; haptic("light"); }
+      }
+      if (t < 1) {
+        rollState.raf = requestAnimationFrame(frame);
+      } else {
+        rollState.ring = ((to % 360) + 360) % 360;
+        layoutTokens(rollState.ring);
+        finishSpin();
+      }
+    }
+    rollState.raf = requestAnimationFrame(frame);
+  }
+
+  function finishSpin() {
+    var c = rollState.target;
+    rollState.spinning = false;
+    rollState.target = null;
+    rollState.raf = 0;
+    if (!c) return;
+    var isNew = rollState.owned.indexOf(c.id) === -1;
+    if (isNew) rollState.owned.push(c.id);
+    rollState.last = c.id;
+    saveRoll();
+
+    var stage = document.getElementById("gStage");
+    if (stage) { stage.style.setProperty("--rc", rarVar(c.rarity)); stage.classList.add("hit"); }
+    var ringEl = document.getElementById("gRing");
+    if (ringEl) {
+      Array.prototype.forEach.call(ringEl.children, function (t) {
+        t.classList.remove("near");
+        t.classList.toggle("hit", t.getAttribute("data-id") === c.id);
+      });
+    }
+    var hub = document.getElementById("gSpin");
+    if (hub) { hub.disabled = false; hub.innerHTML = hubHtml(); }
+    renderResult(c, isNew);
+    var coll = winBody.querySelector(".g-coll b");
+    if (coll) coll.textContent = rollState.owned.length;
+    var list = document.getElementById("gList");
+    if (list) list.innerHTML = rowsHtml();
+    haptic("medium");
+    try {
+      if (tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred) {
+        tg.HapticFeedback.notificationOccurred(isNew ? "success" : "warning");
+      }
+    } catch (e) {}
+  }
+
+  function genericHtml(s) {
     var html = "" +
       '<div class="m-top">' +
         '<div class="m-ic sk"><span class="pen">' + ICONS[s.icon] + '</span></div>' +
@@ -840,8 +1511,25 @@
       html += '<li><span class="d">' + ICONS.diamond + '</span><span>' + esc(f) + '</span><span class="tag">скоро</span></li>';
     });
     html += "</ul>";
+    return html;
+  }
 
-    winBody.innerHTML = html;
+  function openModal(id) {
+    var s = SECTION_BY_ID[id];
+    if (!s) return;
+
+    winBar.innerHTML =
+      '<span class="idx">' + s.num + '</span>' +
+      '<span class="name">' + s.title + '</span>' +
+      '<button class="win-close sk" type="button" id="winClose" aria-label="Закрыть">' + ICONS.close + '</button>';
+
+    if (s.id === "roll") {
+      openRoll();
+    } else {
+      winBody.innerHTML = genericHtml(s);
+    }
+    winBody.scrollTop = 0;
+
     backdrop.classList.add("open");
     backdrop.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -851,6 +1539,17 @@
 
   function closeModal() {
     if (!backdrop.classList.contains("open")) return;
+    if (rollState.spinning) {
+      if (rollState.raf) cancelAnimationFrame(rollState.raf);
+      rollState.raf = 0;
+      var t = rollState.target;
+      if (t) {
+        var idx = CHARACTERS.indexOf(t);
+        var aT = idx * 360 / CHARACTERS.length;
+        rollState.ring = ((-aT) % 360 + 360) % 360;
+      }
+      finishSpin();
+    }
     backdrop.classList.remove("open");
     backdrop.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
@@ -863,6 +1562,21 @@
   }
 
   winBody.addEventListener("click", onCloseClick);
+  winBody.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#gSpin")) { haptic("light"); spin(); return; }
+    var rowH = t.closest(".g-row-h");
+    if (rowH) {
+      var row = rowH.parentNode;
+      var open = row.classList.toggle("open");
+      rowH.setAttribute("aria-expanded", open ? "true" : "false");
+      haptic("light");
+    }
+  });
+  window.addEventListener("resize", function () {
+    if (backdrop.classList.contains("open") && !rollState.spinning) layoutTokens(rollState.ring);
+  });
   winBar.addEventListener("click", onCloseClick);
   backdrop.addEventListener("click", function (e) { if (e.target === backdrop) closeModal(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });

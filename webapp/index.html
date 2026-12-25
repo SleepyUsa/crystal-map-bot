@@ -1265,6 +1265,82 @@
 
   .inv-hint { margin: 12px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink-soft); text-align: center; }
   .inv-hint.top { margin: 0 0 6px; text-align: left; }
+
+  .inv-count { font-size: 13px; color: var(--ink-soft); margin-bottom: 10px; }
+  .inv-count b { color: var(--ink); font-weight: 800; }
+
+  .ic-list { display: grid; gap: 11px; }
+
+  .ic-card {
+    padding: 11px 12px 12px;
+    --rc: var(--ink);
+    --r1: 12px 18px 13px 17px / 17px 12px 18px 13px;
+    --r2: 18px 12px 17px 13px / 13px 18px 12px 17px;
+    --skew: 0.35deg;
+    --skew2: -0.3deg;
+  }
+
+  .ic-card.eq { background: color-mix(in srgb, var(--rc) 10%, var(--bg)); }
+
+  .ic-top { display: flex; align-items: center; gap: 10px; }
+
+  .ic-ic {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    display: grid;
+    place-items: center;
+    color: var(--rc);
+    border: 2px solid var(--rc);
+    border-radius: 48% 52% 50% 50% / 51% 49% 51% 49%;
+  }
+
+  .ic-ic svg { width: 22px; height: 22px; }
+
+  .ic-tt { min-width: 0; display: block; }
+  .ic-nm { display: block; font-weight: 800; font-size: 16px; line-height: 1.1; color: var(--rc); }
+  .ic-rar { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.1; color: var(--ink-soft); }
+
+  .ic-btn {
+    margin-left: auto;
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    border: 2px solid var(--ink);
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.1;
+    border-radius: 9px 13px 10px 14px / 13px 9px 14px 10px;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+
+  .ic-btn:active { transform: scale(0.94); }
+  .ic-btn[disabled] { opacity: 0.5; }
+
+  .ic-badge {
+    margin-left: auto;
+    flex: 0 0 auto;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--rc);
+    border: 1.6px solid var(--rc);
+    border-radius: 7px 11px 8px 12px / 11px 7px 12px 8px;
+    white-space: nowrap;
+  }
+
+  .ic-ab { margin-top: 9px; font-size: 13px; line-height: 1.38; }
+  .ic-ds { margin-top: 5px; font-size: 12.5px; line-height: 1.4; color: var(--ink-soft); }
+
+  .inv-empty { padding: 20px 16px 16px; text-align: center; --r1: 12px 18px 13px 17px / 17px 12px 18px 13px; --r2: 18px 12px 17px 13px / 13px 18px 12px 17px; --skew: 0.35deg; --skew2: -0.3deg; }
+  .inv-empty-ic { display: inline-flex; color: var(--ink-soft); }
+  .inv-empty-ic svg { width: 40px; height: 40px; }
+  .inv-empty-t { margin-top: 10px; font-weight: 800; font-size: 17px; }
+  .inv-empty-s { margin: 7px 0 0; font-size: 13px; line-height: 1.42; color: var(--ink-soft); }
 </style>
 </head>
 <body>
@@ -1292,7 +1368,7 @@
       <div class="emblem sk"><span id="avatar">К</span></div>
       <div class="who">
         <div class="name" id="playerName">Игрок</div>
-        <div class="role">старатель · <b id="roleLevel">ур. 1</b></div>
+        <div class="role"><span id="roleLabel">старатель</span> · <b id="roleLevel">ур. 1</b></div>
       </div>
       <button class="sq-btn sk" id="themeBtn" type="button" aria-label="Сменить тему"></button>
     </div>
@@ -1321,7 +1397,7 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v0.8</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v0.9</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
@@ -1422,6 +1498,7 @@
   };
 
   var state = { player: DEMO_PLAYER };
+  var playerReady = !isTelegram;   // в Telegram ждём реальные данные с сервера
 
   // ---------- Окошки ----------
   // icon — ключ из ICONS, features — список будущих фич. Чтобы добавить окошко — допиши объект сюда.
@@ -1610,9 +1687,11 @@
   function renderHero() {
     var p = state.player;
     var name = p.name || "Игрок";
+    var eq = equippedCharObj();
     setText("playerName", name);
+    setText("roleLabel", eq ? "герой: " + eq.name : "старатель");
     setText("roleLevel", "ур. " + p.level);
-    setText("playerCoins", coinsNow());
+    setText("playerCoins", playerReady || !isTelegram ? coinsNow() : "…");
     setText("energyVal", p.energy + "/" + p.max_energy);
     setText("xpText", p.xp + " / " + p.xp_needed);
     setText("energyText", p.energy + " / " + p.max_energy);
@@ -1622,13 +1701,16 @@
   }
 
   function profileHtml(p) {
+    var eq = equippedCharObj();
     var cells = [
       ["уровень", p.level],
       ["опыт", p.xp + " / " + p.xp_needed],
       ["монеты", p.coins],
       ["энергия", p.energy + " / " + p.max_energy],
       ["кирка", "ур. " + p.pickaxe],
-      ["добыто", p.mined + " шт."]
+      ["добыто", p.mined + " шт."],
+      ["герой", eq ? eq.name : "не выбран"],
+      ["коллекция", ownedIds().length + " / " + CHARACTERS.length]
     ];
     var html = '<div class="stats sk">';
     cells.forEach(function (c) {
@@ -1643,32 +1725,71 @@
   var ROLL_COST = 25;
 
   var rollState = {
-    ring: 0, owned: [], spent: 0, last: null,
-    spinning: false, target: null, raf: 0, lastNear: -1
+    ring: 0, lastId: "", busy: false, target: null, pending: null, raf: 0, lastNear: -1
   };
 
   try {
     var savedRoll = JSON.parse(localStorage.getItem(ROLL_KEY) || "null");
     if (savedRoll && typeof savedRoll === "object") {
-      if (Array.isArray(savedRoll.owned)) {
-        rollState.owned = savedRoll.owned.filter(function (id) { return !!CHAR_BY_ID[id]; });
-      }
-      if (typeof savedRoll.spent === "number" && savedRoll.spent > 0) rollState.spent = savedRoll.spent;
       if (typeof savedRoll.ring === "number" && isFinite(savedRoll.ring)) rollState.ring = savedRoll.ring;
-      if (savedRoll.last && CHAR_BY_ID[savedRoll.last]) rollState.last = savedRoll.last;
+      if (savedRoll.lastId && CHAR_BY_ID[savedRoll.lastId]) rollState.lastId = savedRoll.lastId;
     }
   } catch (e) {}
 
   function saveRoll() {
     try {
-      localStorage.setItem(ROLL_KEY, JSON.stringify({
-        owned: rollState.owned, spent: rollState.spent, ring: rollState.ring, last: rollState.last
-      }));
+      localStorage.setItem(ROLL_KEY, JSON.stringify({ ring: rollState.ring, lastId: rollState.lastId }));
     } catch (e) {}
   }
 
   function coinsNow() {
-    return Math.max(0, (state.player.coins || 0) - rollState.spent);
+    return Math.max(0, Math.round(state.player.coins || 0));
+  }
+
+  // Коллекция и экипировка в Telegram хранятся на сервере, в демо — в localStorage
+  var DEMO_CHARS_KEY = "cm_demo_chars_v1";
+  var demoChars = { characters: {}, equipped: "" };
+
+  try {
+    var dc = JSON.parse(localStorage.getItem(DEMO_CHARS_KEY) || "null");
+    if (dc && typeof dc === "object") {
+      if (dc.characters && typeof dc.characters === "object") demoChars.characters = dc.characters;
+      if (dc.equipped && CHAR_BY_ID[dc.equipped]) demoChars.equipped = dc.equipped;
+    }
+  } catch (e) {}
+
+  function saveDemoChars() {
+    try { localStorage.setItem(DEMO_CHARS_KEY, JSON.stringify(demoChars)); } catch (e) {}
+  }
+
+  function ownedMap() {
+    if (isTelegram) {
+      var src = (state.player && state.player.characters) || {};
+      var out = {};
+      for (var k in src) {
+        if (Object.prototype.hasOwnProperty.call(src, k) && CHAR_BY_ID[k] && Number(src[k]) > 0) out[k] = Number(src[k]);
+      }
+      return out;
+    }
+    return demoChars.characters;
+  }
+
+  function isOwned(id) { return !!ownedMap()[id]; }
+
+  function ownedIds() {
+    var m = ownedMap();
+    return CHARACTERS.filter(function (c) { return m[c.id]; }).map(function (c) { return c.id; });
+  }
+
+  function equippedId() {
+    var m = ownedMap();
+    var eq = isTelegram ? state.player.equipped : demoChars.equipped;
+    return (eq && m[eq] && CHAR_BY_ID[eq]) ? eq : "";
+  }
+
+  function equippedCharObj() {
+    var id = equippedId();
+    return id ? CHAR_BY_ID[id] : null;
   }
 
   function pickCharacter() {
@@ -1693,7 +1814,7 @@
 
   function rowsHtml() {
     return CHARACTERS.map(function (c) {
-      var owned = rollState.owned.indexOf(c.id) !== -1;
+      var owned = isOwned(c.id);
       return '<li class="g-row" data-id="' + c.id + '" style="--rc:' + rarVar(c.rarity) + '">' +
         '<button class="g-row-h" type="button" aria-expanded="false">' +
           '<span class="g-row-ic">' + ICONS[c.icon] + '</span>' +
@@ -1712,7 +1833,7 @@
   }
 
   function hubHtml() {
-    if (rollState.spinning) return '<span class="g-hub-t">КРУТИМ</span>';
+    if (rollState.busy) return '<span class="g-hub-t">КРУТИМ</span>';
     return '<span class="g-hub-t">КРУТИТЬ</span><span class="g-hub-c">' + ICONS.coin + '<span>' + ROLL_COST + '</span></span>';
   }
 
@@ -1724,7 +1845,7 @@
     return '' +
       '<div class="g-top">' +
         '<div class="g-bal sk"><span class="ci">' + ICONS.coin + '</span><span id="gCoins">' + coinsNow() + '</span></div>' +
-        '<div class="g-coll">собрано <b>' + rollState.owned.length + '</b> / ' + CHARACTERS.length + '</div>' +
+        '<div class="g-coll">собрано <b>' + ownedIds().length + '</b> / ' + CHARACTERS.length + '</div>' +
       '</div>' +
       '<div class="g-legend">' + chips + '</div>' +
       '<div class="g-stage" id="gStage">' +
@@ -1813,9 +1934,15 @@
       '</div>';
   }
 
+  function setHubBusy(b) {
+    var hub = document.getElementById("gSpin");
+    if (hub) { hub.disabled = !!b; hub.innerHTML = hubHtml(); }
+  }
+
   function openRoll() {
     winBody.innerHTML = rollHtml();
-    var lastC = rollState.last ? CHAR_BY_ID[rollState.last] : null;
+    setHubBusy(rollState.busy);
+    var lastC = rollState.lastId ? CHAR_BY_ID[rollState.lastId] : null;
     if (lastC) {
       var st = document.getElementById("gStage");
       if (st) { st.style.setProperty("--rc", rarVar(lastC.rarity)); st.classList.add("hit"); }
@@ -1828,40 +1955,23 @@
     requestAnimationFrame(function () { layoutTokens(rollState.ring); });
   }
 
-  function spin() {
-    if (rollState.spinning) return;
-    if (coinsNow() < ROLL_COST) {
-      haptic("rigid");
-      showHint("Не хватает монет: крутка стоит " + ROLL_COST + ". Продай кристаллы в инвентаре.");
-      return;
-    }
-    rollState.spinning = true;
-    rollState.spent += ROLL_COST;
-    saveRoll();
-    renderHero();
-    var coinsEl = document.getElementById("gCoins");
-    if (coinsEl) coinsEl.textContent = coinsNow();
-    var hub = document.getElementById("gSpin");
-    if (hub) { hub.disabled = true; hub.innerHTML = hubHtml(); }
+  function startWheel(targetChar) {
+    rollState.target = targetChar;
     clearHit();
     showHint("платформа выбирает героя…");
-
-    var target = pickCharacter();
-    rollState.target = target;
     var n = CHARACTERS.length;
-    var idx = CHARACTERS.indexOf(target);
+    var idx = CHARACTERS.indexOf(targetChar);
     var aTarget = idx * 360 / n;
-
     var from = rollState.ring;
     var base = ((-aTarget) % 360 + 360) % 360;
     var cur = ((from % 360) + 360) % 360;
-    var turns = 5;
-    var to = from - cur + base + turns * 360;
+    var to = from - cur + base + 5 * 360;
     var dur = 4500;
     var t0 = performance.now();
     rollState.lastNear = -1;
 
     function frame(now) {
+      if (rollState.target !== targetChar) return;
       var t = Math.min(1, Math.max(0, (now - t0) / dur));
       var e = 1 - Math.pow(1 - t, 4);
       var ring = from + (to - from) * e;
@@ -1882,15 +1992,72 @@
     rollState.raf = requestAnimationFrame(frame);
   }
 
+  function spin() {
+    if (rollState.busy) return;
+    if (isTelegram && !playerReady) { showHint("данные игрока ещё загружаются — попробуй через секунду"); return; }
+    if (coinsNow() < ROLL_COST) {
+      haptic("rigid");
+      showHint("Не хватает монет: крутка стоит " + ROLL_COST + ". Забери бонус или продай кристаллы.");
+      return;
+    }
+    rollState.busy = true;
+    setHubBusy(true);
+    clearHit();
+    showHint("платформа выбирает героя…");
+
+    if (isTelegram) {
+      fetch("/api/characters", {
+        method: "POST",
+        headers: { "X-Telegram-Init-Data": tg.initData || "", "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "roll" })
+      }).then(function (r) { return r.json(); }).then(function (data) {
+        if (!data || !data.ok || !data.result || !data.result.id) {
+          rollState.busy = false;
+          setHubBusy(false);
+          if (data && data.player) { state.player = data.player; renderHero(); }
+          haptic("rigid");
+          var err = (data && data.error === "not_enough")
+            ? "Не хватает монет: крутка стоит " + ROLL_COST + "."
+            : "не получилось: попробуй ещё раз";
+          showHint(err);
+          return;
+        }
+        if (data.player) state.player = data.player;
+        renderHero();
+        var coinsEl = document.getElementById("gCoins");
+        if (coinsEl) coinsEl.textContent = coinsNow();
+        rollState.pending = { id: data.result.id, isNew: !!data.result.is_new };
+        startWheel(CHAR_BY_ID[rollState.pending.id] || CHARACTERS[0]);
+      }).catch(function () {
+        rollState.busy = false;
+        setHubBusy(false);
+        showHint("связь пропала — попробуй ещё раз");
+      });
+      return;
+    }
+
+    // демо-режим (вне Telegram)
+    var target = pickCharacter();
+    var isNewDemo = !isOwned(target.id);
+    state.player.coins = Math.max(0, (state.player.coins || 0) - ROLL_COST);
+    demoChars.characters[target.id] = (demoChars.characters[target.id] || 0) + 1;
+    if (!equippedId()) demoChars.equipped = target.id;
+    saveDemoChars();
+    renderHero();
+    rollState.pending = { id: target.id, isNew: isNewDemo };
+    startWheel(target);
+  }
+
   function finishSpin() {
-    var c = rollState.target;
-    rollState.spinning = false;
+    var pend = rollState.pending;
+    var c = (pend && CHAR_BY_ID[pend.id]) || rollState.target;
+    rollState.busy = false;
     rollState.target = null;
+    rollState.pending = null;
     rollState.raf = 0;
-    if (!c) return;
-    var isNew = rollState.owned.indexOf(c.id) === -1;
-    if (isNew) rollState.owned.push(c.id);
-    rollState.last = c.id;
+    if (!c) { setHubBusy(false); return; }
+    var isNew = pend ? pend.isNew : false;
+    rollState.lastId = c.id;
     saveRoll();
 
     var stage = document.getElementById("gStage");
@@ -1902,13 +2069,13 @@
         t.classList.toggle("hit", t.getAttribute("data-id") === c.id);
       });
     }
-    var hub = document.getElementById("gSpin");
-    if (hub) { hub.disabled = false; hub.innerHTML = hubHtml(); }
+    setHubBusy(false);
     renderResult(c, isNew);
     var coll = winBody.querySelector(".g-coll b");
-    if (coll) coll.textContent = rollState.owned.length;
+    if (coll) coll.textContent = ownedIds().length;
     var list = document.getElementById("gList");
     if (list) list.innerHTML = rowsHtml();
+    renderHero();
     haptic("medium");
     try {
       if (tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred) {
@@ -2083,6 +2250,11 @@
 
   function claimBonus() {
     if (bonusState.claiming || !bonusState.ready) return;
+    if (isTelegram && !playerReady) {
+      var tEl = document.getElementById("bTimer");
+      if (tEl) tEl.textContent = "данные ещё загружаются…";
+      return;
+    }
     bonusState.claiming = true;
     haptic("light");
     var claim = document.getElementById("bClaim");
@@ -2340,6 +2512,7 @@
 
   function factAction(action, index) {
     if (factState.busy) return;
+    if (isTelegram && !playerReady) { flashFact("данные ещё загружаются — попробуй через секунду"); return; }
     factState.busy = true;
     if (isTelegram) {
       fetch("/api/factories", {
@@ -2398,7 +2571,7 @@
   }
 
   // ---------- Инвентарь: вкладки «Кристаллы» и «Персонажи» ----------
-  var invState = { tab: "crystals" };
+  var invState = { tab: "crystals", busy: false };
 
   function invCrystalsHtml() {
     var have = (state.player && state.player.crystals) || {};
@@ -2429,9 +2602,66 @@
   }
 
   function invCharsHtml() {
-    return '' +
-      '<p class="inv-hint top">Собрано ' + rollState.owned.length + ' из ' + CHARACTERS.length + '. Нажми на героя, чтобы увидеть способность и описание.</p>' +
-      '<ul class="g-list">' + rowsHtml() + '</ul>';
+    var ids = ownedIds();
+    if (!ids.length) {
+      return '<div class="inv-empty sk">' +
+        '<div class="inv-empty-ic">' + ICONS.roll + '</div>' +
+        '<div class="inv-empty-t">Здесь пока нет героев</div>' +
+        '<p class="inv-empty-s">Сюда попадают только персонажи, которых ты выбил в «Крутке Персонажа». Каждого можно экипировать.</p>' +
+        '<button class="b-claim sk" type="button" data-open-roll="1">Открыть крутку</button>' +
+      '</div>';
+    }
+    var eq = equippedId();
+    var m = ownedMap();
+    var cards = ids.map(function (id) {
+      var c = CHAR_BY_ID[id];
+      var cnt = m[id] || 1;
+      var isEq = (id === eq);
+      var right = isEq
+        ? '<span class="ic-badge">экипирован</span>'
+        : '<button class="ic-btn" type="button" data-equip="' + id + '"' + (invState.busy ? ' disabled' : '') + '>Экипировать</button>';
+      return '<div class="ic-card sk skc' + (isEq ? ' eq' : '') + '" style="--rc:' + rarVar(c.rarity) + '">' +
+        '<div class="ic-top">' +
+          '<span class="ic-ic">' + ICONS[c.icon] + '</span>' +
+          '<span class="ic-tt"><span class="ic-nm">' + c.name + '</span><span class="ic-rar">' + c.rarityLabel + (cnt > 1 ? ' · ×' + cnt : '') + '</span></span>' +
+          right +
+        '</div>' +
+        '<div class="ic-ab"><b>' + c.ability.name + '.</b> ' + c.ability.text + '</div>' +
+        '<div class="ic-ds">' + c.desc + '</div>' +
+      '</div>';
+    }).join("");
+    return '<div class="inv-count">выбито героев: <b>' + ids.length + '</b> из ' + CHARACTERS.length + ' · нажми «Экипировать», чтобы взять героя с собой</div><div class="ic-list">' + cards + '</div>';
+  }
+
+  function equipChar(id) {
+    if (!CHAR_BY_ID[id] || !isOwned(id) || invState.busy) return;
+    haptic("light");
+    invState.busy = true;
+    if (isTelegram) {
+      fetch("/api/characters", {
+        method: "POST",
+        headers: { "X-Telegram-Init-Data": tg.initData || "", "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "equip", id: id })
+      }).then(function (r) { return r.json(); }).then(function (data) {
+        invState.busy = false;
+        if (data && data.player) state.player = data.player;
+        renderHero();
+        refreshInv();
+      }).catch(function () { invState.busy = false; refreshInv(); });
+      return;
+    }
+    demoChars.equipped = id;
+    saveDemoChars();
+    invState.busy = false;
+    renderHero();
+    refreshInv();
+  }
+
+  function refreshInv() {
+    if (openId === "inventory" && backdrop.classList.contains("open")) {
+      winBody.innerHTML = inventoryHtml();
+      winBody.scrollTop = 0;
+    }
   }
 
   function inventoryHtml() {
@@ -2507,13 +2737,12 @@
     if (!backdrop.classList.contains("open")) return;
     stopBonusTimer();
     stopFactoriesTimer();
+    var wasRollOpen = (openId === "roll");
     openId = null;
-    if (rollState.spinning) {
-      if (rollState.raf) cancelAnimationFrame(rollState.raf);
-      rollState.raf = 0;
-      var t = rollState.target;
-      if (t) {
-        var idx = CHARACTERS.indexOf(t);
+    if (rollState.busy) {
+      if (rollState.raf) { cancelAnimationFrame(rollState.raf); rollState.raf = 0; }
+      if (rollState.target && wasRollOpen) {
+        var idx = CHARACTERS.indexOf(rollState.target);
         var aT = idx * 360 / CHARACTERS.length;
         rollState.ring = ((-aT) % 360 + 360) % 360;
       }
@@ -2536,6 +2765,10 @@
     if (!t || !t.closest) return;
     if (t.closest("#gSpin")) { haptic("light"); spin(); return; }
     if (t.closest("#bClaim")) { claimBonus(); return; }
+    var eqBtn = t.closest("[data-equip]");
+    if (eqBtn) { equipChar(eqBtn.getAttribute("data-equip")); return; }
+    var goRoll = t.closest("[data-open-roll]");
+    if (goRoll) { openModal("roll"); return; }
     if (t.closest("#fCollect")) { haptic("light"); factAction("collect", 0); return; }
     var fb = t.closest("[data-fact]");
     if (fb) {
@@ -2560,7 +2793,7 @@
     }
   });
   window.addEventListener("resize", function () {
-    if (backdrop.classList.contains("open") && !rollState.spinning) layoutTokens(rollState.ring);
+    if (backdrop.classList.contains("open") && !rollState.busy) layoutTokens(rollState.ring);
   });
   winBar.addEventListener("click", onCloseClick);
   backdrop.addEventListener("click", function (e) { if (e.target === backdrop) closeModal(); });
@@ -2571,14 +2804,38 @@
   } catch (e) {}
 
   // ---------- Данные игрока ----------
-  function loadPlayer() {
-    if (!isTelegram) return Promise.resolve(null);
-    return fetch("/api/me", {
-      headers: { "X-Telegram-Init-Data": tg.initData || "" }
-    }).then(function (res) {
+  function fetchMe() {
+    return fetch("/api/me", { headers: { "X-Telegram-Init-Data": tg.initData || "" } }).then(function (res) {
       if (!res.ok) throw new Error("http " + res.status);
       return res.json();
-    }).catch(function () { return null; });
+    });
+  }
+
+  function loadPlayer(attempt) {
+    attempt = attempt || 0;
+    if (!isTelegram) return Promise.resolve(null);
+    return fetchMe().catch(function () {
+      if (attempt >= 2) return null;
+      return new Promise(function (res) { setTimeout(res, 1500 * (attempt + 1)); }).then(function () { return loadPlayer(attempt + 1); });
+    });
+  }
+
+  // Одноразовый перенос старой коллекции, которая раньше хранилась только в браузере
+  function migrateOldCollection() {
+    try {
+      if (localStorage.getItem("cm_chars_migrated") === "1") return;
+      var old = JSON.parse(localStorage.getItem("cm_roll_v1") || "null");
+      var ids = old && Array.isArray(old.owned) ? old.owned : [];
+      localStorage.setItem("cm_chars_migrated", "1");
+      if (!ids.length || !playerReady) return;
+      fetch("/api/characters", {
+        method: "POST",
+        headers: { "X-Telegram-Init-Data": tg.initData || "", "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "import", ids: ids })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.player) { state.player = d.player; renderHero(); refreshInv(); }
+      }).catch(function () {});
+    } catch (e) {}
   }
 
   renderGrid();
@@ -2587,8 +2844,10 @@
   loadPlayer().then(function (data) {
     if (data && typeof data.level === "number") {
       state.player = data;
+      playerReady = true;
       syncBonusFromPlayer();
       renderHero();
+      migrateOldCollection();
       if (openId === "bonus" && document.getElementById("bTimer")) {
         updateBonusUi();
         startBonusTimer();

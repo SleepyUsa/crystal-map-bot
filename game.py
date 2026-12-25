@@ -228,12 +228,25 @@ def buy_energy(p: dict[str, Any]) -> dict[str, Any]:
     return {"ok": True, "level": p["energy_lvl"], "max_energy": p["max_energy"], "cost": cost}
 
 
-def daily_bonus(p: dict[str, Any], now: float | None = None) -> dict[str, Any]:
+def daily_bonus_info(p: dict[str, Any], now: float | None = None) -> dict[str, Any]:
+    """Состояние ежедневного бонуса: готовность, остаток кулдауна и размер награды."""
     now = time.time() if now is None else now
     elapsed = now - p.get("last_bonus", 0.0)
-    if elapsed < DAILY_COOLDOWN:
-        return {"ok": False, "remaining": int(DAILY_COOLDOWN - elapsed)}
-    reward = 100 + 25 * p["level"]
+    remaining = max(0, int(DAILY_COOLDOWN - elapsed))
+    return {
+        "ready": remaining <= 0,
+        "remaining": remaining,
+        "reward": 100 + 25 * p["level"],
+        "cooldown": DAILY_COOLDOWN,
+    }
+
+
+def daily_bonus(p: dict[str, Any], now: float | None = None) -> dict[str, Any]:
+    now = time.time() if now is None else now
+    info = daily_bonus_info(p, now)
+    if not info["ready"]:
+        return {"ok": False, "remaining": info["remaining"]}
+    reward = info["reward"]
     p["coins"] += reward
     p["energy"] = p["max_energy"]
     p["last_energy_ts"] = now

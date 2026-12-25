@@ -83,4 +83,17 @@ res2 = game.daily_bonus(p)
 check("повторный бонус не выдаётся", (not res2["ok"]) and res2["remaining"] > 0)
 check("payload после бонуса: не готов", bot.player_payload(p)["bonus_ready"] is False)
 
+# 8. Заводы в payload
+pl = game.new_player(43, "Ф")
+pl["factory_ts"] = time.time() - 300
+fi = bot.player_payload(pl)["factories"]
+check(
+    "payload отдаёт заводы",
+    len(fi["factories"]) == 1
+    and fi["rate"] == 1
+    and fi["pending"] >= 4
+    and fi["buy_cost"] == 40
+    and fi["max"] == game.FACTORY_MAX,
+)
+
 print("\nВсе проверки Mini App пройдены ✅")

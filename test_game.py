@@ -132,4 +132,51 @@ f2["factory_ts"] = t0
 f2["factories"] = [{"level": 2}]
 check("2/мин за 90 секунд = 3 монеты", game.factory_collect(f2, t0 + 90)["coins"] == 3)
 
+# 14. Персонажи: крутка на сервере, экипировка, сохранение
+import random as _rnd
+cp = game.new_player(700, "Коллекционер")
+cp["coins"] = 100
+c1 = game.roll_character(cp, rng=_rnd.Random(1))
+check("крутка списывает 25 монет и выдаёт героя", c1["ok"] and cp["coins"] == 75 and cp["characters"].get(c1["id"]) == 1 and game.equipped_character(cp) == c1["id"])
+c2 = game.roll_character(cp, rng=_rnd.Random(2))
+c3 = game.roll_character(cp, rng=_rnd.Random(3))
+c4 = game.roll_character(cp, rng=_rnd.Random(4))
+check("после 4 круток остаётся 0 монет", c2["ok"] and c3["ok"] and c4["ok"] and cp["coins"] == 0)
+check("крутка без монет не работает", (not game.roll_character(cp)["ok"]) and cp["coins"] == 0)
+eq1 = game.equip_character(cp, c1["id"])
+check("можно экипировать выбитого героя", eq1["ok"] and game.equipped_character(cp) == c1["id"])
+unowned = next(i for i, _ in game.CHAR_POOL if i not in cp["characters"])
+check("нельзя экипировать невыбитого", not game.equip_character(cp, unowned)["ok"])
+check("неизвестный id отклоняется", not game.equip_character(cp, "godzilla")["ok"])
+ip = game.new_player(701, "Импорт")
+game.import_characters(ip, ["archer", "unknown_hero", "archer"])
+check("перенос добавляет только известных и без дублей", ip["characters"] == {"archer": 1} and game.equipped_character(ip) == "archer")
+ch = game.char_chances()
+check("шансы персонажей суммируются в 100", abs(sum(ch.values()) - 100.0) < 1e-9 and abs(ch["chessmaster"] - 3.0) < 1e-9)
+
+with tempfile.TemporaryDirectory() as d:
+    path = os.path.join(d, "players.json")
+    st = game.Store(path)
+    pl = st.get(321, "Сейв")
+    pl["coins"] = 500
+    pl["characters"] = {"doctor": 2}
+    pl["equipped"] = "doctor"
+    pl["factories"] = [{"level": 3}, {"level": 1}]
+    st.save_player(pl)
+    st2 = game.Store(path)
+    p2 = st2.get(321)
+    check("персонажи/экипировка/заводы переживают перезапуск", p2["characters"] == {"doctor": 2} and p2["equipped"] == "doctor" and len(p2["factories"]) == 2 and p2["coins"] == 500)
+    st2.save_player(pl)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("{broken")
+    st3 = game.Store(path)
+    check("битый файл: восстановление из .bak", st3.get(321).get("equipped") == "doctor")
+
+with tempfile.TemporaryDirectory() as d:
+    path = os.path.join(d, "players.json")
+    st = game.Store(path)
+    st.get(555, "Автосейв")
+    st2 = game.Store(path)
+    check("новый игрок сохраняется сразу при создании", st2.get(555).get("name") == "Автосейв")
+
 print("\nВсе проверки пройдены ✅")

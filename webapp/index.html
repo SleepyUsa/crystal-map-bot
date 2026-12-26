@@ -14,6 +14,7 @@
     --ink-faint: #67625b;
     --hatch: #141312;
     --hatch-soft: #4a4640;
+    --snow-line: #141312;
   }
 
   [data-theme="dark"] {
@@ -23,6 +24,7 @@
     --ink-faint: #b0ab9f;
     --hatch: #faf8f1;
     --hatch-soft: #c4bfb3;
+    --snow-line: #0d0d0c;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -1553,9 +1555,9 @@
 
   /* ---------- Снег лежит СВЕРХУ на отдельных кнопках и на окне вкладки (на верхней рамке), при нажатии падает и снова нарастает ---------- */
   .tile.snowy { overflow:visible; }
-  .tile > .snow-wrap { position:absolute; left:8%; right:8%; top:-13px; height:26px; z-index:8; pointer-events:none; }
+  .tile > .snow-wrap { position:absolute; left:7%; right:7%; top:-21px; height:24px; z-index:8; pointer-events:none; }
   .snow-wrap svg.snow-cap { width:100%; height:100%; display:block; overflow:visible; }
-  .tab-snow { position:absolute; left:22px; width:136px; top:-14px; height:26px; z-index:8; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .tab-snow { position:absolute; left:24px; width:140px; top:-21px; height:24px; z-index:8; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .tab-snow svg.snow-cap { width:100%; height:100%; display:block; overflow:visible; }
   .window.tab-snow-falling > .tab-snow { cursor:default; }
   .window.tab-snow-falling > .tab-snow .snow-cap { animation:tabSnowDrop .72s cubic-bezier(.5,0,.86,.42) forwards; }
@@ -1572,7 +1574,7 @@
     100% { transform:translateY(175px) rotate(-18deg) scale(.8); opacity:0; }
   }
   .snow-bits { position:absolute; left:0; top:8px; width:100%; height:12px; }
-  .snow-bits i { position:absolute; top:0; left:var(--sx,50%); width:6px; height:6px; border-radius:50%; background:#fff; border:1.2px solid var(--ink); opacity:0; }
+  .snow-bits i { position:absolute; top:0; left:var(--sx,50%); width:6px; height:6px; border-radius:50%; background:#fff; border:1.2px solid var(--snow-line); opacity:0; }
   .snow-falling .snow-cap { animation:snowDrop .68s cubic-bezier(.52,0,.88,.42) forwards; transform-origin:center bottom; }
   @keyframes snowDrop {
     0% { transform:translateY(0) rotate(0deg) scale(1); opacity:1; }
@@ -1647,7 +1649,7 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v1.6</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v1.7</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
@@ -1995,8 +1997,8 @@
 
   function snowCapHtml() {
     return '<span class="snow-wrap"><svg class="snow-cap" viewBox="0 0 200 28" fill="none" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M3 25 C7 15 19 12 29 15 C38 6 55 5 65 13 C76 8 91 9 99 15 C111 6 131 7 141 14 C153 9 171 11 179 16 C187 13 195 16 197 25 C170 23 149 26 125 24 C95 27 70 23 40 26 C24 27 12 24 3 25 Z" fill="#ffffff" stroke="var(--ink)" stroke-width="2.2"/>' +
-      '<path d="M31 19c7-2.5 14-2 20 .5M114 19c7-2.5 14-2 20 .5" stroke="var(--ink)" stroke-opacity=".28" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<path d="M3 25 C7 15 19 12 29 15 C38 6 55 5 65 13 C76 8 91 9 99 15 C111 6 131 7 141 14 C153 9 171 11 179 16 C187 13 195 16 197 25 C170 23 149 26 125 24 C95 27 70 23 40 26 C24 27 12 24 3 25 Z" fill="#ffffff" stroke="var(--snow-line)" stroke-width="2.4"/>' +
+      '<path d="M31 19c7-2.5 14-2 20 .5M114 19c7-2.5 14-2 20 .5" stroke="var(--snow-line)" stroke-opacity=".32" stroke-width="1.5" stroke-linecap="round"/>' +
       '</svg>' +
       '<span class="snow-bits"><i></i><i></i><i></i><i></i><i></i></span></span>';
   }

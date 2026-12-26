@@ -363,6 +363,100 @@ def import_characters(p: dict[str, Any], ids: Any) -> dict[str, Any]:
     return {"ok": True, "added": added}
 
 
+# ---------- Защищённый снапшот прогресса (переживает очистку диска Render) ----------
+
+SNAPSHOT_FIELDS = [
+    "id", "created", "level", "xp", "coins", "energy", "max_energy", "last_energy_ts",
+    "pickaxe", "energy_lvl", "crystals", "mined", "mined_value", "last_bonus",
+    "characters", "equipped", "factories", "factory_ts", "factory_bank",
+    "sold_total", "rolls_total", "collected_total", "bonuses_total", "pickaxe_buys", "quests",
+]
+
+
+def _snap_norm(obj: Any) -> Any:
+    """Нормализация чисел/структур, чтобы подпись не зависела от формата JSON в JS (0.0 vs 0)."""
+    if isinstance(obj, float):
+        return int(obj) if obj.is_integer() else round(obj, 6)
+    if isinstance(obj, dict):
+        return {str(k): _snap_norm(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_snap_norm(v) for v in obj]
+    return obj
+
+
+def _snap_sig(fields: dict[str, Any], secret: bytes) -> str:
+    import hashlib
+    import hmac
+    body = json.dumps(_snap_norm(fields), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hmac.new(secret, body.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def make_snapshot(p: dict[str, Any], secret: bytes) -> dict[str, Any]:
+    fields = {k: p.get(k) for k in SNAPSHOT_FIELDS}
+    fields["saved_at"] = time.time()
+    snap = dict(fields)
+    snap["sig"] = _snap_sig(fields, secret)
+    return snap
+
+
+def verify_snapshot(snap: Any, secret: bytes) -> dict[str, Any] | None:
+    import hmac
+    if not isinstance(snap, dict) or "sig" not in snap:
+        return None
+    fields = {k: snap[k] for k in SNAPSHOT_FIELDS + ["saved_at"] if k in snap}
+    if "created" not in fields or "id" not in fields:
+        return None
+    expected = _snap_sig(fields, secret)
+    if not hmac.compare_digest(str(snap.get("sig") or ""), expected):
+        return None
+    return fields
+
+
+def apply_snapshot(p: dict[str, Any], snap: dict[str, Any]) -> dict[str, Any]:
+    """Применяет проверенный снапшот к игроку (не сбрасывая кулдаун бонуса сервера)."""
+    defaults = new_player(int(p.get("id") or snap.get("id") or 0), p.get("name") or "Игрок", p.get("username"))
+    for k in SNAPSHOT_FIELDS:
+        if k in snap:
+            p[k] = snap[k]
+    for k, v in defaults.items():
+        if k not in p or p[k] is None:
+            p[k] = v
+    p["id"] = int(p["id"])
+    # числа и типы приводим аккуратно, без доверия мусору
+    for k in ("level", "xp", "coins", "max_energy", "pickaxe", "energy_lvl", "mined", "mined_value",
+              "sold_total", "rolls_total", "collected_total", "bonuses_total", "pickaxe_buys"):
+        try:
+            p[k] = max(0, int(p.get(k) or 0))
+        except (TypeError, ValueError):
+            p[k] = defaults.get(k, 0)
+    p["level"] = max(1, p["level"])
+    p["pickaxe"] = max(1, p["pickaxe"])
+    p["max_energy"] = max(1, p["max_energy"])
+    try:
+        p["energy"] = max(0, min(p["max_energy"], int(p.get("energy") or 0)))
+    except (TypeError, ValueError):
+        p["energy"] = p["max_energy"]
+    try:
+        p["last_bonus"] = max(0.0, float(p.get("last_bonus") or 0.0))
+    except (TypeError, ValueError):
+        p["last_bonus"] = 0.0
+    try:
+        p["created"] = float(p.get("created") or time.time())
+    except (TypeError, ValueError):
+        p["created"] = time.time()
+    if not isinstance(p.get("crystals"), dict):
+        p["crystals"] = {}
+    p["crystals"] = {k: max(0, int(v)) for k, v in p["crystals"].items()
+                     if k in RARITY_BY_ID and isinstance(v, (int, float)) and v > 0}
+    p["characters"] = owned_characters(p)
+    if not isinstance(p.get("factories"), list) or not p["factories"]:
+        p["factories"] = [{"level": 1}]
+    if not isinstance(p.get("quests"), dict) or not isinstance(p.get("quests").get("claimed"), list):
+        p["quests"] = {"claimed": []}
+    apply_regen(p)
+    return p
+
+
 # ---------- Заводы (пассивный доход) ----------
 FACTORY_MAX = 6                 # максимум заводов у игрока
 FACTORY_MAX_LEVEL = 10          # максимальный уровень одного завода

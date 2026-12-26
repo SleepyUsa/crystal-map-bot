@@ -563,6 +563,34 @@ def shop_info(p: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def mine_info(p: dict[str, Any]) -> dict[str, Any]:
+    """Локации шахты с ценой, шансами и статусом для Mini App."""
+    apply_regen(p)
+    level = int(p.get("level", 1))
+    pickaxe = int(p.get("pickaxe", 1))
+    locs: list[dict[str, Any]] = []
+    for i, loc in enumerate(LOCATIONS):
+        chances = rarity_chances(pickaxe, i)
+        locs.append({
+            "id": loc["id"],
+            "name": loc["name"],
+            "level": loc["level"],
+            "cost": loc["cost"],
+            "xp_mult": loc["xp_mult"],
+            "luck": loc["luck"],
+            "unlocked": level >= loc["level"],
+            "chances": {k: round(v * 100, 2) for k, v in chances.items()},
+            "index": i,
+        })
+    return {
+        "locations": locs,
+        "energy": int(p.get("energy", 0)),
+        "max_energy": int(p.get("max_energy", BASE_MAX_ENERGY)),
+        "energy_next_in": seconds_to_next_energy(p),
+        "double_chance": round(min(0.45, 0.12 + 0.04 * (pickaxe - 1)) * 100, 1),
+    }
+
+
 def leaderboard(players: dict[str, dict[str, Any]], limit: int = 10) -> list[dict[str, Any]]:
     rows = sorted(
         players.values(),

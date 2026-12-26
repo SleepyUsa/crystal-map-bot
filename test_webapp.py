@@ -156,11 +156,63 @@ check(
     and isinstance(pp2["inventory"].get("value"), int),
 )
 
-# 11. Новые маршруты Mini App зарегистрированы
+# 11. Шахта в payload и /api/mine
+mp = game.new_player(77, "Шахтёр")
+mi = bot.player_payload(mp)["mine"]
+check(
+    "payload отдаёт шахту с локациями и шансами",
+    len(mi["locations"]) == len(game.LOCATIONS)
+    and mi["locations"][0]["id"] == "cave"
+    and mi["locations"][0]["unlocked"] is True
+    and mi["locations"][-1]["unlocked"] is False
+    and abs(sum(mi["locations"][0]["chances"].values()) - 100.0) < 0.2,
+)
+
 routes = {r.resource.canonical for r in bot.build_web_app(bot.Bot("123456:TEST_TOKEN"), bot.Dispatcher()).router.routes()}
 check(
     "все API-маршруты зарегистрированы",
-    {"/api/me", "/api/bonus", "/api/factories", "/api/characters", "/api/inventory", "/api/shop", "/api/quests"}.issubset(routes),
+    {"/api/me", "/api/bonus", "/api/factories", "/api/characters", "/api/inventory", "/api/shop", "/api/quests", "/api/mine"}.issubset(routes),
 )
+
+import asyncio  # noqa: E402
+from aiohttp import web  # noqa: E402
+
+
+class _FakeMineRequest:
+    def __init__(self, init_data: str, payload: dict):
+        self.headers = {"X-Telegram-Init-Data": init_data}
+        self.query = {}
+        self._payload = payload
+
+    async def json(self):
+        return self._payload
+
+
+async def _mine_endpoint_check():
+    bot.store.players["42"] = game.new_player(42, "Тест", "test_user")
+    bot.store.save_safe()
+    # без подписи — 401
+    r0 = await bot.api_mine(_FakeMineRequest("", {"action": "dig", "loc": "cave"}))
+    check("/api/mine без подписи возвращает 401", r0.status == 401)
+    # с валидной подписью — копка и сохранение
+    r1 = await bot.api_mine(_FakeMineRequest(make_init_data(user, bot.BOT_TOKEN), {"action": "dig", "loc": "cave"}))
+    data = json.loads(r1.text)
+    check(
+        "/api/mine с подписью копит кристалл и тратит энергию",
+        data["ok"] is True
+        and data["result"]["crystal"]["id"] in game.RARITY_BY_ID
+        and data["player"]["energy"] == 20 - game.LOCATION_BY_ID["cave"]["cost"]
+        and data["player"]["mined"] >= 1,
+    )
+    # неизвестная локация не ломает запрос
+    r2 = await bot.api_mine(_FakeMineRequest(make_init_data(user, bot.BOT_TOKEN), {"action": "dig", "loc": "nope"}))
+    check("/api/mine отклоняет неизвестную локацию", json.loads(r2.text)["ok"] is False)
+
+
+asyncio.run(_mine_endpoint_check())
+
+html = open(os.path.join(os.path.dirname(__file__), "webapp", "index.html"), encoding="utf-8").read()
+check("в Mini App есть вкладка Шахта и 9 плиток", 'id: "mine"' in html and html.count('live: true') == 9)
+check("в Mini App есть API шахты и сцена забоя", '"/api/mine"' in html and "mineSceneHtml" in html)
 
 print("\nВсе проверки Mini App пройдены ✅")

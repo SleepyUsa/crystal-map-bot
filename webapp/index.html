@@ -1476,6 +1476,73 @@
   .f-pip.on { background:var(--ink); }
   .b-prog { margin:8px 0 2px; }
 
+  /* ---------- Шахта: разрез, локации, забой ---------- */
+  .mn-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .mn-title { font-size:16px; font-weight:800; line-height:1.2; }
+  .mn-sub { font-size:11.5px; color:var(--ink-soft); margin-top:3px; }
+  .mn-energy { display:flex; align-items:center; gap:5px; font-size:13px; font-weight:800; white-space:nowrap; padding:5px 8px; border:1.5px solid var(--ink); border-radius:7px 10px 8px 9px; }
+  .mn-energy svg { width:15px; height:15px; }
+
+  .mn-scene { padding:6px; overflow:hidden; --r1:14px 20px 16px 18px / 18px 14px 20px 16px; --r2:20px 14px 18px 16px / 16px 20px 14px 18px; }
+  .mn-scene-wrap { position:relative; z-index:1; }
+  .mn-scene svg.mn-art { width:100%; height:auto; display:block; }
+  .mn-badge { position:absolute; top:8px; left:8px; font-size:9.5px; font-weight:800; letter-spacing:.5px; padding:3px 7px; background:var(--bg); border:1.4px solid var(--ink); border-radius:4px 7px 5px 6px; }
+  .mn-badge.r { left:auto; right:8px; }
+  .mn-lamp { transform-origin:232px 118px; animation:mnFlicker 2.4s ease-in-out infinite; }
+  @keyframes mnFlicker { 0%,100%{opacity:.5} 50%{opacity:.9} }
+  .mn-cart { animation:mnCart 3.4s ease-in-out infinite; }
+  @keyframes mnCart { 0%,100%{transform:translateX(0)} 50%{transform:translateX(4px)} }
+  .mn-vein { animation:mnGlow 2.8s ease-in-out infinite; }
+  @keyframes mnGlow { 0%,100%{opacity:.78} 50%{opacity:1} }
+  .mn-pick { transform-origin:190px 178px; }
+  .mn-scene.hit .mn-pick { animation:mnSwing .55s ease-in-out; }
+  @keyframes mnSwing { 0%{transform:rotate(0)} 35%{transform:rotate(-44deg)} 65%{transform:rotate(16deg)} 100%{transform:rotate(0)} }
+  .mn-dust { opacity:0; transform-origin:206px 168px; }
+  .mn-scene.hit .mn-dust { animation:mnDust .6s ease-out; }
+  @keyframes mnDust { 0%{opacity:0;transform:scale(.4)} 25%{opacity:1} 100%{opacity:0;transform:scale(1.45)} }
+  .mn-crack { opacity:0; transition:opacity .1s; }
+  .mn-scene.hit .mn-crack { opacity:1; }
+
+  .mn-locs { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 9px; margin:10px -2px 4px; scrollbar-width:thin; }
+  .mn-loc { flex:0 0 108px; padding:7px 7px 8px; text-align:left; background:var(--bg); color:var(--ink); font:inherit; cursor:pointer; --r1:10px 15px 12px 13px / 14px 10px 13px 12px; --r2:15px 10px 13px 12px / 12px 15px 10px 13px; }
+  .mn-loc.active { background:var(--ink); color:var(--bg); }
+  .mn-loc.locked { opacity:.62; }
+  .mn-loc svg.mn-mini { width:100%; height:40px; margin-bottom:5px; }
+  .mn-loc b { display:block; font-size:11.5px; font-weight:800; line-height:1.15; }
+  .mn-loc span { display:block; font-size:10px; margin-top:3px; opacity:.88; }
+  .mn-loc .lk { display:inline-flex; align-items:center; gap:3px; }
+  .mn-loc span svg, .mn-loc .lk svg { width:11px; height:11px; display:inline-block; vertical-align:-2px; }
+
+  .mn-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0; }
+  .mn-stat { padding:8px 5px; text-align:center; --r1:10px 15px 12px 13px / 14px 10px 13px 12px; --r2:15px 10px 13px 12px / 12px 15px 10px 13px; }
+  .mn-stat span { display:block; font-size:10px; color:var(--ink-soft); }
+  .mn-stat b { display:block; font-size:14px; font-weight:800; margin-top:3px; }
+  .mn-stat b svg { width:12px; height:12px; display:inline-block; vertical-align:-2px; margin-right:1px; }
+
+  .mn-chances { padding:10px 12px; margin-top:10px; --r1:12px 16px 13px 15px / 16px 12px 15px 13px; --r2:16px 12px 15px 13px / 13px 16px 12px 15px; }
+  .mn-ch-head { display:flex; align-items:center; justify-content:space-between; font-size:11.5px; font-weight:800; color:var(--ink-soft); margin-bottom:7px; }
+  .mn-ch-row { display:flex; align-items:center; gap:7px; font-size:11.5px; margin:4px 0; }
+  .mn-ch-row .sw { width:10px; height:10px; flex:0 0 10px; border:1.3px solid var(--ink); border-radius:2px; }
+  .mn-ch-row .nm { flex:1; min-width:0; }
+  .mn-ch-row .pc { font-weight:800; }
+
+  .mn-dig { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; margin-top:12px; padding:13px 12px; background:var(--ink); color:var(--bg); border:none; font:inherit; font-size:15px; font-weight:800; cursor:pointer; --r1:12px 18px 14px 16px / 17px 12px 16px 14px; --r2:18px 12px 16px 14px / 14px 18px 12px 16px; }
+  .mn-dig > svg { width:19px; height:19px; flex:0 0 19px; }
+  .mn-dig span { white-space:nowrap; }
+  .mn-dig span svg { width:13px; height:13px; display:inline-block; vertical-align:-2px; margin-left:2px; }
+  .mn-dig:active { transform:scale(.98); }
+  .mn-dig[disabled] { opacity:.45; cursor:default; transform:none; }
+  .mn-dig.busy { opacity:.7; }
+
+  .mn-result { padding:12px; margin-top:12px; text-align:center; --r1:12px 18px 14px 16px / 17px 12px 16px 14px; --r2:18px 12px 16px 14px / 14px 18px 12px 16px; }
+  .mn-result svg.cr-big { width:64px; height:64px; margin:0 auto 5px; }
+  .mn-result h3 { margin:2px 0 3px; font-size:17px; font-weight:800; }
+  .mn-result .sub { font-size:11.5px; color:var(--ink-soft); }
+  .mn-result .chips { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; margin-top:9px; }
+  .mn-chip { padding:4px 8px; border:1.4px solid var(--ink); border-radius:6px 9px 7px 8px; font-size:11px; font-weight:800; }
+  .mn-note { display:flex; align-items:flex-start; gap:6px; margin-top:10px; font-size:11.5px; color:var(--ink-soft); line-height:1.4; }
+  .mn-note svg { width:15px; height:15px; flex:0 0 15px; margin-top:1px; }
+
 </style>
 </head>
 <body>
@@ -1532,7 +1599,7 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v1.0</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v1.1</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
@@ -1685,43 +1752,49 @@
       features: ["Достижения и звания", "Подробная статистика добычи", "Кастомизация аватара и рамок"]
     },
     {
-      id: "roll", num: "02", icon: "roll", live: true,
+      id: "mine", num: "02", icon: "mine", live: true,
+      title: "Шахта", sub: "копай и ищи жилы",
+      desc: "Подземные локации, жилы кристаллов и добыча киркой.",
+      features: ["Шесть глубин и локаций", "Жилы с разными шансами", "Двойная добыча и монеты в породе"]
+    },
+    {
+      id: "roll", num: "03", icon: "roll", live: true,
       title: "Крутка Персонажа", sub: "герои и редкость",
       desc: "Крутка персонажей: выбивай редких героев и собирай коллекцию.",
       features: ["Крутка за монеты и кристаллы", "Редкие и легендарные персонажи", "Гарантированный редкий герой за серию круток"]
     },
     {
-      id: "inventory", num: "03", icon: "inventory", live: true,
+      id: "inventory", num: "04", icon: "inventory", live: true,
       title: "Инвентарь", sub: "кристаллы и персонажи",
       desc: "Все добытые кристаллы и предметы в одном месте.",
       features: ["Коллекция кристаллов", "Редкие находки", "Быстрая продажа"]
     },
     {
-      id: "shop", num: "04", icon: "shop", live: true,
+      id: "shop", num: "05", icon: "shop", live: true,
       title: "Магазин", sub: "кирка и заряд энергии",
       desc: "Улучшения кирки, заряда и не только.",
       features: ["Кирки и буры", "Скины и рамки", "Бустеры на добычу"]
     },
     {
-      id: "bonus", num: "05", icon: "bonus", live: true,
+      id: "bonus", num: "06", icon: "bonus", live: true,
       title: "Бонус", sub: "ежедневные награды",
       desc: "Ежедневные подарки и награды за серии входов.",
       features: ["Ежедневный бонус", "Награда за серию", "Колесо фортуны"]
     },
     {
-      id: "factories", num: "06", icon: "factory", live: true,
+      id: "factories", num: "07", icon: "factory", live: true,
       title: "Заводы", sub: "фабрики монет",
       desc: "Твои заводы: каждый приносит монеты каждую минуту.",
       features: ["Пассивный доход каждую минуту", "Улучшение и новые заводы", "Копилка на 8 часов"]
     },
     {
-      id: "quests", num: "07", icon: "quests", live: true,
+      id: "quests", num: "08", icon: "quests", live: true,
       title: "Квесты", sub: "задания и награды",
       desc: "Задания, за которые дают монеты и редкие кристаллы.",
       features: ["Ежедневные квесты", "Цепочки заданий", "Награды за серии"]
     },
     {
-      id: "settings", num: "08", icon: "settings", live: true,
+      id: "settings", num: "09", icon: "settings", live: true,
       title: "Настройки", sub: "тема, вибрация, сохранение",
       desc: "Настрой бота под себя.",
       features: ["Уведомления", "Звуки и вибрация", "Смена имени"]
@@ -1810,13 +1883,15 @@
 
   // ---------- Кристаллы (для инвентаря) ----------
   var CRYSTALS = [
-    { id: "quartz",   name: "Кварц",           sell: 5,   cls: "c-quartz" },
-    { id: "amethyst", name: "Аметист",         sell: 14,  cls: "c-amethyst" },
-    { id: "emerald",  name: "Изумруд",         sell: 35,  cls: "c-emerald" },
-    { id: "ruby",     name: "Рубин",           sell: 80,  cls: "c-ruby" },
-    { id: "sapphire", name: "Сапфир",          sell: 180, cls: "c-sapphire" },
-    { id: "void",     name: "Кристалл Бездны", sell: 500, cls: "c-void" }
+    { id: "quartz",   name: "Кварц",           sell: 5,   cls: "c-quartz",   weight: 60.0, xp: 4 },
+    { id: "amethyst", name: "Аметист",         sell: 14,  cls: "c-amethyst", weight: 25.0, xp: 9 },
+    { id: "emerald",  name: "Изумруд",         sell: 35,  cls: "c-emerald",  weight: 10.0, xp: 18 },
+    { id: "ruby",     name: "Рубин",           sell: 80,  cls: "c-ruby",     weight: 4.0,  xp: 40 },
+    { id: "sapphire", name: "Сапфир",          sell: 180, cls: "c-sapphire", weight: 1.0,  xp: 90 },
+    { id: "void",     name: "Кристалл Бездны", sell: 500, cls: "c-void",     weight: 0.2,  xp: 250 }
   ];
+  var CRYSTAL_BY_ID = {};
+  CRYSTALS.forEach(function (c) { CRYSTAL_BY_ID[c.id] = c; });
 
   function esc(t) {
     return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -1900,6 +1975,7 @@
     if (!openId || !backdrop.classList.contains("open")) return;
     var keepScroll = winBody.scrollTop;
     if (openId === "profile") winBody.innerHTML = profileHtml();
+    else if (openId === "mine") { syncDemoMine(); winBody.innerHTML = mineHtml(); startMineTimer(); }
     else if (openId === "inventory") winBody.innerHTML = inventoryHtml();
     else if (openId === "shop") winBody.innerHTML = shopHtml();
     else if (openId === "bonus") { syncBonusFromPlayer(); winBody.innerHTML = bonusHtml(); updateBonusUi(); startBonusTimer(); }
@@ -1915,6 +1991,436 @@
       if (list) list.innerHTML = rowsHtml();
     }
     winBody.scrollTop = keepScroll;
+  }
+
+  // ---------- Шахта: локации, разрез забоя, копание ----------
+  var MINE_META = {
+    cave:    { name: "Пещера",            depth: "-12 м",  level: 1,  cost: 10, xp_mult: 1.0,  luck: 0.00 },
+    mines:   { name: "Кристальные шахты", depth: "-45 м",  level: 2,  cost: 12, xp_mult: 1.25, luck: 0.08 },
+    peak:    { name: "Ледяной пик",       depth: "-90 м",  level: 4,  cost: 15, xp_mult: 1.6,  luck: 0.18 },
+    volcano: { name: "Вулкан",            depth: "-160 м", level: 6,  cost: 18, xp_mult: 2.1,  luck: 0.30 },
+    temple:  { name: "Затерянный храм",   depth: "-240 м", level: 9,  cost: 22, xp_mult: 2.8,  luck: 0.45 },
+    abyss:   { name: "Бездна",            depth: "-400 м", level: 12, cost: 28, xp_mult: 3.8,  luck: 0.65 }
+  };
+  var MINE_IDS = ["cave", "mines", "peak", "volcano", "temple", "abyss"];
+  var mineState = { loc: "cave", busy: false, result: null, error: "", nextIn: 0, timer: 0, timers: [] };
+
+  function mineLocs() {
+    var srv = state.player.mine;
+    var list = (srv && Array.isArray(srv.locations) && srv.locations.length) ? srv.locations : null;
+    return MINE_IDS.map(function (id, i) {
+      var meta = MINE_META[id];
+      var s = list ? list.filter(function (x) { return x.id === id; })[0] : null;
+      return {
+        id: id,
+        name: meta.name,
+        depth: meta.depth,
+        level: meta.level,
+        cost: s && s.cost != null ? s.cost : meta.cost,
+        xp_mult: s && s.xp_mult != null ? s.xp_mult : meta.xp_mult,
+        luck: s && s.luck != null ? s.luck : meta.luck,
+        unlocked: s ? !!s.unlocked : (state.player.level || 1) >= meta.level,
+        chances: s && s.chances ? s.chances : mineChances(state.player.pickaxe || 1, i),
+        index: i
+      };
+    });
+  }
+
+  function mineInfo() {
+    var m = state.player.mine || {};
+    return {
+      energy: m.energy != null ? m.energy : state.player.energy,
+      max_energy: m.max_energy || state.player.max_energy || 20,
+      energy_next_in: m.energy_next_in || 0,
+      double_chance: m.double_chance != null ? m.double_chance : mineDoubleChance()
+    };
+  }
+
+  function mineDoubleChance() {
+    return Math.round(Math.min(45, 12 + 4 * ((state.player.pickaxe || 1) - 1)) * 10) / 10;
+  }
+
+  function mineChances(pickaxe, idx) {
+    var luck = 1 + 0.15 * (pickaxe - 1) + 0.06 * idx;
+    var out = {};
+    var total = 0;
+    CRYSTALS.forEach(function (c, i) {
+      var w = i === 0 ? c.weight : c.weight * Math.pow(luck, i);
+      out[c.id] = w;
+      total += w;
+    });
+    CRYSTALS.forEach(function (c) { out[c.id] = Math.round(out[c.id] / total * 10000) / 100; });
+    return out;
+  }
+
+  // серверный payload шахты для демо-режима (совпадает с game.mine_info)
+  function syncDemoMine() {
+    if (isTelegram) return;
+    var p = state.player;
+    p.xp_needed = 50 + ((p.level || 1) - 1) * 45;
+    p.mine = {
+      locations: MINE_IDS.map(function (id, i) {
+        var m = MINE_META[id];
+        return {
+          id: id, name: m.name, level: m.level, cost: m.cost,
+          xp_mult: m.xp_mult, luck: m.luck,
+          unlocked: (p.level || 1) >= m.level,
+          chances: mineChances(p.pickaxe || 1, i),
+          index: i
+        };
+      }),
+      energy: p.energy,
+      max_energy: p.max_energy,
+      energy_next_in: mineState.nextIn || 0,
+      double_chance: mineDoubleChance()
+    };
+  }
+
+  function crystalBigHtml(id) {
+    var c = CRYSTAL_BY_ID[id] || CRYSTALS[0];
+    return '<svg class="cr-big" viewBox="0 0 80 80" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M40 5 63 25 55 72H25L17 25z" fill="var(--c-' + c.id + ')" fill-opacity=".8"/>' +
+      '<path d="M17 25h46M40 5 30 25l10 47 10-47z" stroke-opacity=".9"/>' +
+      '<path d="M40 5 63 25 50 43 40 5z" fill="var(--bg)" fill-opacity=".3"/>' +
+      '<path d="M17 25 30 25 40 5 25 43z" fill="var(--bg)" fill-opacity=".16"/>' +
+      '<path d="M30 25 25 72M50 25 55 72" stroke-opacity=".45"/>' +
+      '</svg>';
+  }
+
+  function mineOverlaySvg(id) {
+    if (id === "cave") {
+      return '<g stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" fill="var(--ink)" fill-opacity=".07">' +
+        '<path d="M60 92l6 11 5-10 6 8 5-9M92 92l5 9 6-8 4 7"/>' +
+        '<path d="M116 152l5 10 6-9 5 8 5-9M180 152l5 8 5-7"/>' +
+        '</g>';
+    }
+    if (id === "mines") {
+      return '<g stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" fill="none">' +
+        '<path d="M64 116v-24M64 92l-6 24M64 92l6 24M164 116V92M164 92l-6 24M164 92l6 24"/>' +
+        '<path d="M96 205h28v11H96z" fill="var(--bg)" fill-opacity=".9"/>' +
+        '<path d="M100 211h20" stroke-opacity=".5"/>' +
+        '</g>';
+    }
+    if (id === "peak") {
+      return '<g stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" fill="var(--c-quartz)" fill-opacity=".45">' +
+        '<path d="M46 92l5 14 5-14M84 92l4 12 5-12M128 92l5 16 5-16M178 152l5 12 5-12M74 206l5 13 5-13"/>' +
+        '<path d="M6 40c18-9 34-5 52-9 18-4 34 3 50-2" fill="none" stroke-opacity=".5"/>' +
+        '</g>';
+    }
+    if (id === "volcano") {
+      return '<g stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round">' +
+        '<path d="M44 132c22 6 32-4 52 3s28 2 42-3" fill="none" stroke="var(--c-ruby)" stroke-width="2.4" stroke-opacity=".85"/>' +
+        '<path d="M92 190c24-5 38 6 58 1" fill="none" stroke="var(--c-ruby)" stroke-width="2.6" stroke-opacity=".85"/>' +
+        '<path d="M116 42c-6-8 6-11 0-19M142 42c-6-8 6-11 0-19" fill="none" stroke-opacity=".45"/>' +
+        '<circle cx="72" cy="128" r="2" fill="var(--c-ruby)"/><circle cx="144" cy="190" r="2" fill="var(--c-ruby)"/>' +
+        '</g>';
+    }
+    if (id === "temple") {
+      return '<g stroke="var(--ink)" stroke-width="1.5" fill="var(--ink)" fill-opacity=".05">' +
+        '<path d="M56 232v-24h12v24M58 208h8M56 214h12M56 220h12"/>' +
+        '<path d="M96 232v-24h12v24M98 208h8M96 214h12M96 220h12"/>' +
+        '<path d="M136 70c8-9 22-9 30 0M140 70v12M162 70v12"/>' +
+        '</g>';
+    }
+    return '<g stroke="var(--ink)" stroke-width="1.3" fill="none" stroke-opacity=".6">' +
+      '<circle cx="204" cy="166" r="24" stroke-dasharray="3 4"/>' +
+      '<circle cx="204" cy="166" r="35" stroke-dasharray="2 6"/>' +
+      '<path d="M62 138l7-4-2 9zM112 198l6-3-1 8z" fill="var(--c-void)" fill-opacity=".6"/>' +
+      '</g>';
+  }
+
+  function mineSceneHtml(locId) {
+    var frames = [58, 94, 130, 166, 202].map(function (y) {
+      return '<path d="M228 ' + y + 'h54M228 ' + y + 'v36M282 ' + y + 'v36M228 ' + y + 'l54 36M282 ' + y + 'l-54 36" stroke-opacity=".55" stroke-width="1.1"/>';
+    }).join("");
+    var rungs = "";
+    for (var ry = 64; ry <= 232; ry += 11) rungs += '<path d="M268 ' + ry + 'h10"/>';
+    var sleepers = "";
+    for (var sx = 44; sx <= 218; sx += 12) sleepers += '<path d="M' + sx + ' 225l-3 7" stroke-opacity=".5"/>';
+
+    return '<svg class="mn-art" viewBox="0 0 340 250" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<defs>' +
+        '<pattern id="mnHatch" width="14" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><path d="M0 0v12" stroke="var(--ink)" stroke-opacity=".14" stroke-width="1"/></pattern>' +
+        '<pattern id="mnCross" width="16" height="14" patternUnits="userSpaceOnUse"><path d="M0 14 16 0M-4 4 4 -4M12 18 20 10" stroke="var(--ink)" stroke-opacity=".1" stroke-width=".9"/></pattern>' +
+        '<radialGradient id="mnGlow"><stop offset="0" stop-color="var(--c-quartz)" stop-opacity=".6"/><stop offset="1" stop-color="var(--c-quartz)" stop-opacity="0"/></radialGradient>' +
+      '</defs>' +
+      // поверхность: небо, холмы, копёр, сарайчик
+      '<path d="M0 0h340v43c-26-7-46 5-72-2-24-7-48 4-72-2-20-5-40 4-62-1-18-4-36 2-56-2-26-5-50 5-78-1z" fill="var(--ink)" fill-opacity=".04" stroke="none"/>' +
+      '<path d="M0 43c26 6 52-4 78 1 20 4 38-2 56 2 22 5 42-4 62 1 24 6 48-5 72 2 26 7 46-5 72 2" stroke-width="1.8"/>' +
+      '<path d="M28 43V29l22-13 22 13v14M23 29 50 12 77 29M44 43V31h12v12" fill="var(--bg)" fill-opacity=".75" stroke-width="1.5"/>' +
+      '<path d="M234 43 251 9h16l17 34M239 30h38M259 9v34" stroke-width="1.6"/>' +
+      '<circle cx="259" cy="10" r="6.5" fill="var(--bg)"/><path d="M259 3.5v13M252.5 10h13"/>' +
+      '<path d="M259 10v124" stroke-dasharray="3 2.5" stroke-opacity=".7"/>' +
+      '<rect x="249" y="134" width="20" height="20" rx="2" fill="var(--bg)" fill-opacity=".9"/><path d="M249 144h20"/>' +
+      // породы и слои
+      '<path d="M0 43c26 6 52-4 78 1 20 4 38-2 56 2 22 5 42-4 62 1 24 6 48-5 72 2 26 7 46-5 72 2v199H0z" fill="url(#mnHatch)" stroke="none"/>' +
+      '<path d="M0 78c48 8 88-9 138 0s112 7 202-4M0 124c42-7 96 9 150 1s108-8 190 4M0 172c52 7 92-7 146 1s114 7 194-3M0 216c44-6 94 8 148 0s106-6 192 5" stroke-opacity=".45" stroke-width="1.2"/>' +
+      '<path d="M0 124c42-7 96 9 150 1s108-8 190 4v48c-80-10-140 10-194 3S42 165 0 172z" fill="url(#mnCross)" stroke="none"/>' +
+      // штреки (горизонтальные выработки)
+      '<path d="M36 116v-11a11 11 0 0 1 11-11h181v24H47a11 11 0 0 1-11-11z" fill="var(--bg)" fill-opacity=".92" stroke-width="1.7"/>' +
+      '<path d="M70 182v-15a15 15 0 0 1 15-15h143v32H85a15 15 0 0 1-15-15z" fill="var(--bg)" fill-opacity=".92" stroke-width="1.7"/>' +
+      '<path d="M36 232v-12a12 12 0 0 1 12-12h180v26H48a12 12 0 0 1-12-12z" fill="var(--bg)" fill-opacity=".92" stroke-width="1.7"/>' +
+      // крепи штреков
+      '<g stroke-opacity=".6" stroke-width="1.2">' +
+        '<path d="M62 94v22M104 94v22M146 94v22M188 94v22"/>' +
+        '<path d="M100 152v30M144 152v30M188 152v30"/>' +
+        '<path d="M62 208v24M104 208v24M188 208v24"/>' +
+      '</g>' +
+      // вертикальный ствол с крепью и лестницей
+      '<rect x="228" y="43" width="54" height="197" fill="var(--bg)" fill-opacity=".9" stroke-width="1.8"/>' +
+      '<g stroke-width="1.2">' + frames + '</g>' +
+      '<g stroke-width="1" stroke-opacity=".55"><path d="M268 60v172M278 60v172"/>' + rungs + '</g>' +
+      // рельсы и вагонетка
+      '<path d="M40 226h186M40 230h186" stroke-width="1.2"/>' + sleepers +
+      '<g class="mn-cart">' +
+        '<path d="M124 211h38l-4 14h-30z" fill="var(--ink)" fill-opacity=".08" stroke-width="1.6"/>' +
+        '<path d="M126 211l4-7 8 4 5-8 8 6 6-4 5 9" fill="none" stroke-width="1.3"/>' +
+        '<path d="M129 206l4-6 5 6z" fill="var(--c-amethyst)" fill-opacity=".8"/>' +
+        '<path d="M142 208l4-7 5 7z" fill="var(--c-emerald)" fill-opacity=".8"/>' +
+        '<circle cx="134" cy="228" r="3.4" fill="var(--bg)"/><circle cx="153" cy="228" r="3.4" fill="var(--bg)"/>' +
+      '</g>' +
+      // жилы кристаллов в породе
+      '<g class="mn-vein">' +
+        '<path d="M58 136l7-11 8 11-8 5z" fill="var(--c-quartz)" fill-opacity=".85" stroke-width="1.3"/>' +
+        '<path d="M70 138l4-6 4 6-4 3z" fill="var(--c-amethyst)" fill-opacity=".85" stroke-width="1.1"/>' +
+        '<path d="M148 75l6-10 7 10-7 4z" fill="var(--c-emerald)" fill-opacity=".85" stroke-width="1.2"/>' +
+        '<path d="M294 156l7-12 8 12-8 6z" fill="var(--c-sapphire)" fill-opacity=".8" stroke-width="1.2"/>' +
+        '<path d="M106 192l5-8 6 8-6 4z" fill="var(--c-ruby)" fill-opacity=".8" stroke-width="1.1"/>' +
+        '<path d="M202 164l7-13 8 13-8 5z" fill="var(--c-amethyst)" fill-opacity=".9" stroke-width="1.4"/>' +
+        '<path d="M213 166l5-9 6 9-6 4z" fill="var(--c-emerald)" fill-opacity=".9" stroke-width="1.2"/>' +
+      '</g>' +
+      // фонарь в стволе
+      '<circle class="mn-lamp" cx="232" cy="118" r="30" fill="url(#mnGlow)" stroke="none"/>' +
+      '<path d="M232 104v7M228 111h8l-1 11h-6z" fill="var(--bg)" stroke-width="1.3"/>' +
+      '<path d="M230 114h4" stroke-opacity=".5"/>' +
+      // шахтёр с каской и лампой
+      '<g stroke-width="1.5">' +
+        '<circle cx="180" cy="159" r="6" fill="var(--bg)"/>' +
+        '<path d="M173 157a7 7 0 0 1 14 0z" fill="var(--ink)" fill-opacity=".14"/>' +
+        '<circle cx="187" cy="156" r="2" fill="var(--c-quartz)" stroke-width="1"/>' +
+        '<path d="M180 165v15M180 170l-8 7M180 170l8 6M180 180l-6 11M180 180l6 11"/>' +
+      '</g>' +
+      // трещина и пыль от удара
+      '<g class="mn-crack" stroke-width="1.5"><path d="M208 158l-5 4 4 4-6 5M210 155l4-3"/></g>' +
+      '<g class="mn-dust" fill="var(--ink)" fill-opacity=".35" stroke="none">' +
+        '<circle cx="205" cy="166" r="2.6"/><circle cx="212" cy="162" r="1.8"/><circle cx="200" cy="171" r="1.5"/>' +
+      '</g>' +
+      // кирка (анимируется при ударе)
+      '<g class="mn-pick" stroke-width="1.7">' +
+        '<path d="M186 190 198 161"/>' +
+        '<path d="M191 157c4-4 10-4 15 0M191 157l-5-4"/>' +
+      '</g>' +
+      mineOverlaySvg(locId) +
+      // отметки глубины
+      '<g fill="var(--ink-soft)" stroke="none" font-size="8.5" font-weight="700" font-family="system-ui, sans-serif">' +
+        '<text x="290" y="72">-10 м</text><text x="290" y="118">-25 м</text>' +
+        '<text x="290" y="172">-40 м</text><text x="290" y="224">-60 м</text>' +
+      '</g>' +
+      '</svg>';
+  }
+
+  function mineMiniSvg(id) {
+    var inner = {
+      cave: '<path d="M6 36V22a14 14 0 0 1 28 0v14z"/><path d="M16 16l3 7 4-7M27 16l3 7"/>',
+      mines: '<path d="M6 36V10h28v26M6 18h28M6 27h28M16 36v-8h8v8"/><circle cx="20" cy="11" r="3"/>',
+      peak: '<path d="M4 36 19 8l10 15 6-9 11 22z"/><path d="M15 15l4 4 4-6"/>',
+      volcano: '<path d="M4 36 14 14h12l10 22z"/><path d="M17 14c2-6 4-8 3-11M22 14c2-5 4-7 3-10"/><path d="M14 26c5-3 9 2 14-1" stroke="var(--c-ruby)"/>',
+      temple: '<path d="M6 12h28M9 12v24M21 12v24M33 12v24M5 36h30M11 18h8M23 18h8"/>',
+      abyss: '<circle cx="20" cy="22" r="13"/><circle cx="20" cy="22" r="7" stroke-dasharray="3 3"/><path d="M20 13l5 9-5 9-5-9z" fill="var(--c-void)" fill-opacity=".6"/>'
+    }[id] || "";
+    return '<svg class="mn-mini" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  }
+
+  function mineResultHtml(r) {
+    if (!r || !r.ok) return "";
+    var c = CRYSTAL_BY_ID[r.crystal && r.crystal.id] || CRYSTALS[0];
+    var chips = [];
+    chips.push('<span class="mn-chip" style="color:var(--c-' + c.id + ')">' + esc(c.name) + ' ×' + r.qty + '</span>');
+    chips.push('<span class="mn-chip">' + ICONS.coin + ' ' + r.value + '</span>');
+    chips.push('<span class="mn-chip">+' + r.xp + ' XP</span>');
+    if (r.coins_bonus) chips.push('<span class="mn-chip">+' + r.coins_bonus + ' монет в породе</span>');
+    if (r.doubled) chips.push('<span class="mn-chip">двойная жила</span>');
+    if (r.levels_gained) chips.push('<span class="mn-chip">новый ур. ' + r.new_level + '</span>');
+    return '<div class="mn-result sk">' +
+      crystalBigHtml(c.id) +
+      '<h3 style="color:var(--c-' + c.id + ')">' + (r.doubled ? 'Двойная жила!' : 'Находка в забое') + '</h3>' +
+      '<div class="sub">' + esc(c.name) + ' · продажная цена ' + r.value + ' монет</div>' +
+      '<div class="chips">' + chips.join("") + '</div>' +
+      '<div style="margin-top:10px"><button class="mini-btn" type="button" data-open="inventory">' + ICONS.inventory + ' Инвентарь</button></div>' +
+      '</div>';
+  }
+
+  function mineHtml() {
+    var info = mineInfo();
+    var locs = mineLocs();
+    var loc = locs.filter(function (l) { return l.id === mineState.loc; })[0] || locs[0];
+    if (!loc.unlocked) {
+      var firstOpen = locs.filter(function (l) { return l.unlocked; })[0] || locs[0];
+      mineState.loc = firstOpen.id;
+      loc = firstOpen;
+    }
+    var can = loc.unlocked && info.energy >= loc.cost && !mineState.busy;
+    var btnText = mineState.busy ? 'удар по породе…'
+      : !loc.unlocked ? 'откроется на ' + loc.level + ' ур.'
+      : info.energy < loc.cost ? 'мало энергии (' + loc.cost + ICONS.bolt + ')'
+      : 'Копать · ' + loc.cost + ICONS.bolt;
+    var cards = locs.map(function (l) {
+      return '<button class="mn-loc sk' + (l.id === loc.id ? ' active' : '') + (l.unlocked ? '' : ' locked') + '" type="button" data-loc="' + l.id + '">' +
+        mineMiniSvg(l.id) +
+        '<b>' + esc(l.name) + '</b>' +
+        '<span>' + (l.unlocked
+          ? (ICONS.bolt + ' ' + l.cost + ' · ' + l.depth)
+          : '<span class="lk">' + ICONS.lock + ' ур. ' + l.level + '</span>') +
+        '</span></button>';
+    }).join("");
+    var chances = CRYSTALS.map(function (c) {
+      var pct = loc.chances[c.id] != null ? loc.chances[c.id] : 0;
+      return '<div class="mn-ch-row"><i class="sw" style="background:var(--c-' + c.id + ')"></i>' +
+        '<span class="nm">' + esc(c.name) + '</span><span class="pc">' + fmtChance(pct) + '</span></div>';
+    }).join("");
+    var bar = '<div class="g-bar">' + CRYSTALS.map(function (c) {
+      var pct = loc.chances[c.id] != null ? loc.chances[c.id] : 0;
+      return '<i style="width:' + pct + '%;background:var(--c-' + c.id + ')"></i>';
+    }).join("") + '</div>';
+
+    return '<div class="mn-top">' +
+        '<div><div class="mn-title">' + esc(loc.name) + '</div><div class="mn-sub">глубина ' + loc.depth + ' · удача +' + Math.round(loc.luck * 100) + '%</div></div>' +
+        '<div class="mn-energy">' + ICONS.bolt + '<span>' + info.energy + '/' + info.max_energy + '</span></div>' +
+      '</div>' +
+      '<div class="mn-scene sk' + (mineState.busy ? ' hit' : '') + '" id="mnScene">' +
+        '<div class="mn-scene-wrap">' +
+          '<span class="mn-badge">ЗАБОЙ · ' + loc.depth + '</span>' +
+          '<span class="mn-badge r">ур. ' + loc.level + '+</span>' +
+          mineSceneHtml(loc.id) +
+        '</div>' +
+      '</div>' +
+      '<div class="mn-locs">' + cards + '</div>' +
+      '<div class="mn-stats">' +
+        '<div class="mn-stat sk"><span>расход</span><b>' + ICONS.bolt + loc.cost + '</b></div>' +
+        '<div class="mn-stat sk"><span>опыт</span><b>×' + loc.xp_mult + '</b></div>' +
+        '<div class="mn-stat sk"><span>двойная жила</span><b>' + fmtChance(info.double_chance) + '</b></div>' +
+      '</div>' +
+      '<div class="mn-chances sk">' +
+        '<div class="mn-ch-head"><span>шансы кристаллов в породе</span><span>кирка ур. ' + (state.player.pickaxe || 1) + '</span></div>' +
+        bar + chances +
+      '</div>' +
+      '<button class="mn-dig sk' + (mineState.busy ? ' busy' : '') + '" type="button" id="mnDig"' + (can ? '' : ' disabled') + '>' +
+        ICONS.pick + '<span>' + btnText + '</span>' +
+      '</button>' +
+      (mineState.error ? '<div class="mn-note" style="color:var(--c-ruby)">' + ICONS.info + '<span>' + esc(mineState.error) + '</span></div>' : '') +
+      mineResultHtml(mineState.result) +
+      '<div class="mn-note">' + ICONS.info + '<span>Энергия восстанавливается сама: +1 каждые 45 секунд' +
+        (info.energy < info.max_energy ? ' · следующая через <b id="mnNext">' + info.energy_next_in + ' с</b>' : ' · сейчас полная') +
+        '. Улучши кирку в магазине, чтобы чаще находить редкие жилы.</span></div>';
+  }
+
+  function clearMineTimers() {
+    mineState.timers.forEach(function (id) { clearTimeout(id); });
+    mineState.timers = [];
+    if (mineState.timer) { clearInterval(mineState.timer); mineState.timer = 0; }
+  }
+
+  function startMineTimer() {
+    if (mineState.timer) clearInterval(mineState.timer);
+    mineState.nextIn = mineInfo().energy_next_in || 0;
+    mineState.timer = setInterval(function () {
+      if (mineState.nextIn > 0) mineState.nextIn -= 1;
+      var el = document.getElementById("mnNext");
+      if (el) el.textContent = mineState.nextIn + " с";
+      if (mineState.nextIn <= 0) {
+        clearInterval(mineState.timer);
+        mineState.timer = 0;
+        if (isTelegram) loadPlayer(0);
+        syncDemoMine();
+        refreshOpenModal();
+      }
+    }, 1000);
+  }
+
+  function applyDemoDig(loc) {
+    var p = state.player;
+    var chances = loc.chances;
+    var roll = Math.random();
+    var acc = 0;
+    var crystal = CRYSTALS[0];
+    for (var i = 0; i < CRYSTALS.length; i++) {
+      acc += (chances[CRYSTALS[i].id] || 0) / 100;
+      if (roll <= acc) { crystal = CRYSTALS[i]; break; }
+    }
+    var dbl = Math.random() < Math.min(0.45, 0.12 + 0.04 * ((p.pickaxe || 1) - 1));
+    var qty = dbl ? 2 : 1;
+    var value = crystal.sell * qty;
+    var xpGain = Math.round(crystal.xp * loc.xp_mult) * qty;
+    var coinsBonus = Math.random() < 0.12 ? Math.round((8 + 4 * loc.index) * (1 + 0.15 * ((p.level || 1) - 1))) : 0;
+    p.energy = Math.max(0, (p.energy || 0) - loc.cost);
+    p.crystals[crystal.id] = (p.crystals[crystal.id] || 0) + qty;
+    p.mined = (p.mined || 0) + qty;
+    p.mined_value = (p.mined_value || 0) + value;
+    p.coins = (p.coins || 0) + coinsBonus;
+    p.xp = (p.xp || 0) + xpGain;
+    var levels = 0;
+    while (p.xp >= (50 + ((p.level || 1) - 1) * 45)) {
+      p.xp -= 50 + ((p.level || 1) - 1) * 45;
+      p.level = (p.level || 1) + 1;
+      levels += 1;
+    }
+    p.last_energy_ts = Date.now() / 1000;
+    mineState.nextIn = p.energy >= p.max_energy ? 0 : 45;
+    syncDemoMine();
+    saveDemoPlayer();
+    return {
+      ok: true, location: loc, crystal: crystal, qty: qty, value: value,
+      xp: xpGain, doubled: dbl, coins_bonus: coinsBonus,
+      levels_gained: levels, new_level: p.level, energy: p.energy
+    };
+  }
+
+  function doDig() {
+    if (mineState.busy || busyAction) return;
+    if (isTelegram && !playerReady) return;
+    var info = mineInfo();
+    var loc = mineLocs().filter(function (l) { return l.id === mineState.loc; })[0];
+    if (!loc || !loc.unlocked || info.energy < loc.cost) { haptic("rigid"); return; }
+    mineState.busy = true;
+    mineState.result = null;
+    mineState.error = "";
+    haptic("medium");
+    var scene = document.getElementById("mnScene");
+    if (scene) scene.classList.add("hit");
+    var digBtn = document.getElementById("mnDig");
+    if (digBtn) { digBtn.disabled = true; digBtn.classList.add("busy"); }
+
+    var done = function (res) {
+      mineState.busy = false;
+      mineState.result = res && res.ok ? res : null;
+      mineState.error = mineState.result ? "" : ((res && res.error) || "не удалось раскопать");
+      renderHero();
+      if (openId === "mine") {
+        syncDemoMine();
+        winBody.innerHTML = mineHtml();
+        if (mineState.result) {
+          var resEl = winBody.querySelector(".mn-result");
+          if (resEl) winBody.scrollTop = Math.max(0, resEl.offsetTop - 24);
+        }
+        startMineTimer();
+      }
+    };
+
+    if (isTelegram) {
+      fetch("/api/mine", {
+        method: "POST",
+        headers: { "X-Telegram-Init-Data": tg ? (tg.initData || "") : "", "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "dig", loc: loc.id })
+      }).then(function (r) { return r.json(); }).then(function (data) {
+        if (data && data.player) state.player = data.player;
+        mineState.nextIn = (data && data.player && data.player.mine) ? (data.player.mine.energy_next_in || 0) : 0;
+        mineState.timers.push(setTimeout(function () { done(data && data.result ? data.result : { ok: false, error: (data && data.error) || "не удалось раскопать" }); }, 460));
+      }).catch(function () {
+        mineState.timers.push(setTimeout(function () { done({ ok: false, error: "ошибка связи с шахтой" }); }, 260));
+      });
+      return;
+    }
+    mineState.timers.push(setTimeout(function () { done(applyDemoDig(loc)); }, 460));
   }
 
   function profileHtml(p) {
@@ -3026,6 +3532,7 @@
       '<div class="p-block">' + locs + '</div>' +
       '<div class="v-head">быстрый переход</div>' +
       '<div class="p-actions">' +
+        '<button class="p-act" type="button" data-open="mine">' + ICONS.mine + '<span>Шахта</span></button>' +
         '<button class="p-act" type="button" data-open="roll">' + ICONS.roll + '<span>Крутка</span></button>' +
         '<button class="p-act" type="button" data-open="inventory">' + ICONS.inventory + '<span>Инвентарь</span></button>' +
         '<button class="p-act" type="button" data-open="shop">' + ICONS.shop + '<span>Магазин</span></button>' +
@@ -3085,7 +3592,7 @@
           '<button class="mini-btn' + (canEnergy ? ' primary' : ' poor') + '" type="button" data-buy="energy"' + (canEnergy ? '' : ' disabled') + '>Улучшить</button>' +
         '</div>' +
       '</div>' +
-      '<div class="set-note sk">' + ICONS.info + ' <b>Полезно:</b> монеты на улучшения можно заработать в шахте через бота, забрать ежедневный бонус или собрать с заводов.</div>';
+      '<div class="set-note sk">' + ICONS.info + ' <b>Полезно:</b> монеты на улучшения можно заработать продажей кристаллов из шахты, забрать ежедневный бонус или собрать с заводов.</div>';
   }
 
   // ---------- Вкладка 07: Квесты ----------
@@ -3198,7 +3705,11 @@
       '<span class="name">' + s.title + '</span>' +
       '<button class="win-close sk" type="button" id="winClose" aria-label="Закрыть">' + ICONS.close + '</button>';
 
-    if (s.id === "roll") {
+    if (s.id === "mine") {
+      syncDemoMine();
+      winBody.innerHTML = mineHtml();
+      startMineTimer();
+    } else if (s.id === "roll") {
       openRoll();
     } else if (s.id === "bonus") {
       openBonus();
@@ -3231,6 +3742,7 @@
     if (!backdrop.classList.contains("open")) return;
     stopBonusTimer();
     stopFactoriesTimer();
+    clearMineTimers();
     var wasRollOpen = (openId === "roll");
     openId = null;
     if (rollState.busy) {
@@ -3364,6 +3876,8 @@
       rollState.ring = 0;
       bonusState = { ready: true, remaining: 0, reward: 0, claiming: false, timer: 0 };
       factState = { list: [{ level: 1 }], ts: Date.now() / 1000, bank: 0, timer: 0, msgTimer: 0 };
+      mineState = { loc: "cave", busy: false, result: null, error: "", nextIn: 0, timer: 0, timers: [] };
+      syncDemoMine();
       renderHero();
       refreshOpenModal();
     }
@@ -3373,6 +3887,18 @@
     var t = e.target;
     if (!t || !t.closest) return;
     if (t.closest("#gSpin")) { haptic("light"); spin(); return; }
+    if (t.closest("#mnDig")) { doDig(); return; }
+    var locBtn = t.closest("[data-loc]");
+    if (locBtn) {
+      mineState.loc = locBtn.getAttribute("data-loc");
+      mineState.result = null;
+      mineState.error = "";
+      haptic("light");
+      winBody.innerHTML = mineHtml();
+      winBody.scrollTop = 0;
+      startMineTimer();
+      return;
+    }
     if (t.closest("#bClaim")) { claimBonus(); return; }
     if (t.closest("#invSell")) { doSellCrystals(); return; }
     var buyBtn = t.closest("[data-buy]");
@@ -3464,6 +3990,7 @@
       state.player = data;
       playerReady = true;
       syncBonusFromPlayer();
+      syncDemoMine();
       renderHero();
       migrateOldCollection();
       refreshOpenModal();

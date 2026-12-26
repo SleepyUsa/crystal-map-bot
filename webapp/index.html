@@ -549,6 +549,7 @@
     --epic: #7b3fd4;
     --mythic: #d92d20;
     --legend: #9a6700;
+    --divine: #b0178f;
   }
 
   [data-theme="dark"] {
@@ -556,12 +557,14 @@
     --epic: #cba8ff;
     --mythic: #ff7b72;
     --legend: #ffd75e;
+    --divine: #ff8ae2;
   }
 
   .r-rare { color: var(--rare); }
   .r-epic { color: var(--epic); }
   .r-mythic { color: var(--mythic); }
   .r-legend { color: var(--legend); }
+  .r-divine { color: var(--divine); }
 
   /* цветная «нарисованная» рамка — как .sk, но цветом редкости */
   .skc::before, .skc::after { border-color: var(--rc, var(--ink)); }
@@ -678,6 +681,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
+  .g-stage.many { --tok: clamp(34px, 9.2vw, 40px); }
+  .g-stage.many .g-tok-nm { display: none; }
+  .g-stage.many .g-tok-ic svg { width: calc(var(--tok) * 0.56); height: calc(var(--tok) * 0.56); }
 
   .g-tok.near .g-tok-in { transform: scale(1.07); }
 
@@ -1649,7 +1656,7 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v1.7</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v1.8</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
@@ -1713,6 +1720,13 @@
     miner: S('<path d="M5.2 15.2a6.8 6.8 0 0 1 13.6 0"/><path d="M3.8 15.2h16.4"/><circle cx="12" cy="11.4" r="2.1"/><path d="M12 4.6v1.4"/>'),
     lumberjack: S('<path d="M5.4 19.8 15.4 8.4"/><path d="M13.4 4.8c2.8-.2 5.2 1.2 6.6 3.8-2.3.5-4.2 1.8-5.6 3.8-1.8-2-2.2-5-1-7.6z"/>'),
     chessmaster: S('<path d="M12 3.6v3.4M10.3 5.3h3.4"/><path d="M8.8 12.4c0-2 1.4-3.5 3.2-3.5s3.2 1.5 3.2 3.5c0 1.5-.7 2.5-1.5 3.5h-3.4c-.8-1-1.5-2-1.5-3.5z"/><path d="M8 19.8h8M8.8 16h6.4l.8 3.8H8z"/>'),
+    geologist: S('<circle cx="10.6" cy="10.4" r="5.6"/><path d="M14.8 14.6 19.8 19.6"/><path d="M10.6 7.4 13 10.4 10.6 13.4 8.2 10.4z"/>'),
+    shaman: S('<path d="M12 3.4v17.2"/><circle cx="12" cy="7.2" r="2.5"/><path d="M8.4 13.2c1.2-1 2.4-1 3.6 0s2.4 1 3.6 0"/><path d="M8.8 20.6h6.4"/>'),
+    golem: S('<rect x="6.2" y="5.4" width="11.6" height="8.6" rx="2.2"/><path d="M8.4 14v5.4h7.2V14"/><path d="M9.4 9h1.4M13.2 9h1.4"/><path d="M4 9.6 6.2 10M20 9.6 17.8 10"/>'),
+    dragon: S('<path d="M4.6 17.6c1.4-5.6 5-9 10.2-10.2l3.6-3.4-.6 4.4 2.4 2.6-4 .6c-1 1.8-2.4 3.2-4.2 4.2"/><circle cx="13.8" cy="8.6" r=".9" fill="currentColor" stroke="none"/><path d="M6.6 18c2.4.4 4.6-.2 6.4-1.8"/>'),
+    timekeeper: S('<path d="M7 4h10M7 20h10"/><path d="M8 4c0 3.4 1.6 5.4 4 8-2.4 2.6-4 4.6-4 8M16 4c0 3.4-1.6 5.4-4 8 2.4 2.6 4 4.6 4 8"/><path d="M9.8 18.2h4.4"/>'),
+    magnate: S('<path d="M8.2 10.2c0-2.4 1.7-4 3.8-4s3.8 1.6 3.8 4l2 6.4c.4 1.2-.5 2.2-1.7 2.2H7.9c-1.2 0-2.1-1-1.7-2.2z"/><path d="M8.4 10.2h7.2"/><path d="M10.4 14.4h3.2M12 13v3"/>'),
+    demiurge: S('<path d="M5 9.4 7.6 4.8l2.8 3 1.6-3.8 1.6 3.8 2.8-3L19 9.4"/><path d="M5 9.4h14l-1.4 3.4H6.4z"/><path d="M12 13.4 15.2 16.2 12 19.8 8.8 16.2z"/>'),
     factory: S('<path d="M4 19.4V9.8l4.6 2.6V9.8l4.6 2.6V9.8l4.6 2.6v7z"/><path d="M17.8 12.4V5.2h2.6v14.2"/><path d="M6.8 16.6h1.8M10.4 16.6h1.8M14 16.6h1.8"/>'),
     gem: S('<path d="M12 3.2 19 8.2l-2.8 11.6H7.8L5 8.2z"/><path d="M5 8.2h14M9.2 8.2 12 3.2l2.8 5M9.2 8.2l1.6 11.6M14.8 8.2l-1.6 11.6"/>'),
     mine: S('<path d="M4 20h16"/><path d="M7 20V9l5 3V9l5 3v8"/><path d="M9 5.5 15 4.5M12 3v4"/>'),
@@ -1857,10 +1871,11 @@
   // ---------- Крутка персонажа: редкости, герои, шансы ----------
   // weight — общий шанс редкости в процентах (сумма = 100). Внутри редкости шанс делится поровну между героями.
   var RARITY = {
-    rare:   { key: "rare",   label: "Редкий",      cls: "r-rare",   weight: 60 },
-    epic:   { key: "epic",   label: "Эпик",        cls: "r-epic",   weight: 27 },
-    mythic: { key: "mythic", label: "Мифик",       cls: "r-mythic", weight: 10 },
-    legend: { key: "legend", label: "Легендарный", cls: "r-legend", weight: 3 }
+    rare:   { key: "rare",   label: "Редкий",       cls: "r-rare",   weight: 65.5 },
+    epic:   { key: "epic",   label: "Эпик",         cls: "r-epic",   weight: 25 },
+    mythic: { key: "mythic", label: "Мифик",        cls: "r-mythic", weight: 7 },
+    legend: { key: "legend", label: "Легендарный",  cls: "r-legend", weight: 2.2 },
+    divine: { key: "divine", label: "Божественный", cls: "r-divine", weight: 0.3 }
   };
 
   var CHARACTERS = [
@@ -1880,6 +1895,11 @@
       ability: { name: "Тяжёлый тесак", text: "+10% монет за продажу кристаллов." }
     },
     {
+      id: "geologist", name: "Геолог", rarity: "rare", icon: "geologist",
+      desc: "Ходит с лупой по обвалам и по одному цвету породы определяет, где прячется вторая жила.",
+      ability: { name: "Чутьё на жилы", text: "+8% шанс найти второй кристалл за копку." }
+    },
+    {
       id: "phantom", name: "Фантом", rarity: "epic", icon: "phantom",
       desc: "Полупрозрачный силуэт, который появляется в шахте только тогда, когда никто не смотрит.",
       ability: { name: "Сквозь камень", text: "12% шанс не потратить энергию при копке." }
@@ -1895,6 +1915,16 @@
       ability: { name: "Сбой системы", text: "8% шанс удвоить добычу за копку." }
     },
     {
+      id: "alchemist", name: "Алхимик", rarity: "epic", icon: "flask",
+      desc: "Переплавляет кристаллическую крошку в чистые слитки. Говорит, что нашёл формулу идеальной продажи.",
+      ability: { name: "Философский камень", text: "+15% к продаже редких кристаллов." }
+    },
+    {
+      id: "shaman", name: "Шаман", rarity: "epic", icon: "shaman",
+      desc: "Стучит в бубен над забоем и просит духов пещеры подсказать, куда бить киркой.",
+      ability: { name: "Зов духов", text: "+12% опыта за добычу и +6% монет за продажу." }
+    },
+    {
       id: "miner", name: "Шахтёр", rarity: "mythic", icon: "miner",
       desc: "Провёл под землёй больше лет, чем наверху. Знает все жилы наизусть.",
       ability: { name: "Крепкая кирка", text: "+25% к скорости добычи и +2 к максимуму энергии." }
@@ -1905,9 +1935,34 @@
       ability: { name: "Взмах топора", text: "+30% опыта за добычу." }
     },
     {
+      id: "golem", name: "Голем", rarity: "mythic", icon: "golem",
+      desc: "Оживший кусок породы. Идёт напролом через любой обвал и почти не устаёт.",
+      ability: { name: "Каменная кожа", text: "−20% расход энергии в глубоких локациях и +15% к прочности кирки." }
+    },
+    {
       id: "chessmaster", name: "Шахматер", rarity: "legend", icon: "chessmaster",
       desc: "Легенда шахт. Просчитывает партию на десять ходов вперёд и знает, где удача ждёт именно тебя.",
       ability: { name: "Матовая комбинация", text: "Раз в день гарантированно самый редкий кристалл локации." }
+    },
+    {
+      id: "dragon", name: "Дракон", rarity: "legend", icon: "dragon",
+      desc: "Спящий под вулканом дракон. Просыпается, чтобы прогреть жилы и выжечь лишнюю породу одним вдохом.",
+      ability: { name: "Драконье пламя", text: "+40% к добыче редких кристаллов и +20% опыта за копку." }
+    },
+    {
+      id: "timekeeper", name: "Хранитель Времени", rarity: "legend", icon: "timekeeper",
+      desc: "Следит за песочными часами шахты. Может растянуть удачный миг настолько, чтобы успеть ещё раз.",
+      ability: { name: "Остановка времени", text: "Раз в день +10 энергии и −15% ко времени восстановления энергии." }
+    },
+    {
+      id: "magnate", name: "Магнат", rarity: "legend", icon: "magnate",
+      desc: "Скупил половину шахт и теперь считает кристаллы не штуками, а вагонами.",
+      ability: { name: "Золотая жила", text: "+25% монет за продажу всех кристаллов и +20% монет с заводов." }
+    },
+    {
+      id: "demiurge", name: "Демиург", rarity: "divine", icon: "demiurge",
+      desc: "Тот, кто создал сами жилы. Ему не нужно искать кристаллы — он просто решает, что они здесь есть.",
+      ability: { name: "Владыка недр", text: "Раз в день даёт кристалл Бездны, +50% опыта за добычу и +30% монет за продажу." }
     }
   ];
 
@@ -2775,7 +2830,7 @@
       '<div class="g-bar-l"><span>шансы редкостей</span><span>всего 100%</span></div>' +
       '<div class="g-coll-wrap"><div class="prog"><span>коллекция героев</span><b>' + ownedIds().length + ' / ' + CHARACTERS.length + '</b></div>' +
         '<div class="bar sk slim"><i style="width:' + Math.round(ownedIds().length / CHARACTERS.length * 100) + '%"></i></div></div>' +
-      '<div class="g-stage" id="gStage">' +
+      '<div class="g-stage' + (CHARACTERS.length > 12 ? ' many' : '') + '" id="gStage">' +
         '<div class="g-halo"></div>' +
         '<svg class="g-track" viewBox="0 0 200 200" aria-hidden="true">' +
           '<circle class="dash" cx="100" cy="100" r="95" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1.5 6.5" stroke-linecap="round"/>' +

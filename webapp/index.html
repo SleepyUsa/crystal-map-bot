@@ -1543,6 +1543,36 @@
   .mn-note { display:flex; align-items:flex-start; gap:6px; margin-top:10px; font-size:11.5px; color:var(--ink-soft); line-height:1.4; }
   .mn-note svg { width:15px; height:15px; flex:0 0 15px; margin-top:1px; }
 
+  /* ---------- Фото аватарки из Telegram вместо буквы ---------- */
+  .emblem { overflow:hidden; }
+  .emblem > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:3; }
+
+  /* ---------- Снег на отдельных кнопках (не на всех): падает при нажатии ---------- */
+  .tile.snowy { overflow:visible; }
+  .tile.snow-gone .snow-wrap { display:none; }
+  .tile > .snow-wrap { position:absolute; left:8%; right:8%; top:-13px; height:26px; z-index:5; pointer-events:none; }
+  .snow-wrap svg.snow-cap { width:100%; height:100%; display:block; overflow:visible; }
+  .tile.snow-hud .snow-wrap { left:4px; right:auto; width:104px; top:-14px; }
+  .snow-bits { position:absolute; left:0; top:8px; width:100%; height:12px; }
+  .snow-bits i { position:absolute; top:0; left:var(--sx,50%); width:6px; height:6px; border-radius:50%; background:#fff; border:1.2px solid var(--ink); opacity:0; }
+  .snow-falling .snow-cap { animation:snowDrop .68s cubic-bezier(.52,0,.88,.42) forwards; transform-origin:center bottom; }
+  @keyframes snowDrop {
+    0% { transform:translateY(0) rotate(0deg) scale(1); opacity:1; }
+    22% { transform:translateY(-4px) rotate(-4deg) scale(1.02); opacity:1; }
+    100% { transform:translateY(118px) rotate(24deg) scale(.85); opacity:0; }
+  }
+  .snow-falling .snow-bits i { animation:snowBit .58s ease-out forwards; }
+  .snow-bits i:nth-child(1) { --sx:18%; --bx:-26px; --by:64px; }
+  .snow-bits i:nth-child(2) { --sx:36%; --bx:-12px; --by:96px; animation-delay:.03s; }
+  .snow-bits i:nth-child(3) { --sx:52%; --bx:8px; --by:118px; }
+  .snow-bits i:nth-child(4) { --sx:68%; --bx:24px; --by:80px; animation-delay:.05s; }
+  .snow-bits i:nth-child(5) { --sx:84%; --bx:34px; --by:54px; animation-delay:.04s; }
+  @keyframes snowBit {
+    0% { opacity:0; transform:translate(0,0) scale(.6); }
+    18% { opacity:1; }
+    100% { opacity:0; transform:translate(var(--bx,0), var(--by,80px)) scale(.4); }
+  }
+
 </style>
 </head>
 <body>
@@ -1567,7 +1597,7 @@
 <div class="wrap">
   <header class="hud sk">
     <div class="hud-top">
-      <div class="emblem sk"><span id="avatar">К</span></div>
+      <div class="emblem sk"><span id="avatar">К</span><img id="avatarPhoto" alt="" style="display:none"></div>
       <div class="who">
         <div class="name" id="playerName">Игрок</div>
         <div class="role"><span id="roleLabel">старатель</span> · <b id="roleLevel">ур. 1</b></div>
@@ -1594,12 +1624,12 @@
 
   <div class="head">
     <h2>разделы</h2>
-    <span class="hint">8 окошек</span>
+    <span class="hint">9 оконек</span>
   </div>
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v1.2</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v1.3</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
@@ -1913,11 +1943,45 @@
     if (el) el.textContent = value;
   }
 
+  // ---------- Снег на части кнопок (не на всех), при нажатии падает ----------
+  var SNOW_TILES = { profile: true, roll: true, shop: true, quests: true };
+  var SNOW_DAY_KEY = "cm_snow_fallen_" + new Date().toISOString().slice(0, 10);
+
+  function snowFallenSet() {
+    try { return JSON.parse(localStorage.getItem(SNOW_DAY_KEY) || "[]") || []; } catch (e) { return []; }
+  }
+
+  function snowCapHtml() {
+    return '<span class="snow-wrap"><svg class="snow-cap" viewBox="0 0 200 28" fill="none" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M3 25 C7 15 19 12 29 15 C38 6 55 5 65 13 C76 8 91 9 99 15 C111 6 131 7 141 14 C153 9 171 11 179 16 C187 13 195 16 197 25 C170 23 149 26 125 24 C95 27 70 23 40 26 C24 27 12 24 3 25 Z" fill="#ffffff" stroke="var(--ink)" stroke-width="2.2"/>' +
+      '<path d="M31 19c7-2.5 14-2 20 .5M114 19c7-2.5 14-2 20 .5" stroke="var(--ink)" stroke-opacity=".28" stroke-width="1.5" stroke-linecap="round"/>' +
+      '</svg>' +
+      '<span class="snow-bits"><i></i><i></i><i></i><i></i><i></i></span></span>';
+  }
+
+  function dropTileSnow(el) {
+    if (!el || !el.classList.contains("snowy") || el.classList.contains("snow-gone") || el.classList.contains("snow-falling")) return;
+    el.classList.add("snow-falling");
+    var id = el.getAttribute("data-id");
+    try {
+      var arr = snowFallenSet();
+      if (arr.indexOf(id) === -1) arr.push(id);
+      localStorage.setItem(SNOW_DAY_KEY, JSON.stringify(arr));
+    } catch (e) {}
+    setTimeout(function () {
+      el.classList.remove("snow-falling");
+      el.classList.add("snow-gone");
+    }, 720);
+  }
+
   function renderGrid() {
+    var fallen = snowFallenSet();
     var html = "";
     SECTIONS.forEach(function (s, i) {
+      var hasSnow = !!SNOW_TILES[s.id] && fallen.indexOf(s.id) === -1;
       html +=
-        '<button class="tile sk" type="button" data-id="' + s.id + '" style="animation-delay:' + (i * 35) + 'ms">' +
+        '<button class="tile sk' + (SNOW_TILES[s.id] ? " snowy" : "") + (hasSnow ? "" : (SNOW_TILES[s.id] ? " snow-gone" : "")) + '" type="button" data-id="' + s.id + '" style="animation-delay:' + (i * 35) + 'ms">' +
+          (SNOW_TILES[s.id] ? snowCapHtml() : "") +
           '<span class="num">' + s.num + '</span>' +
           '<span class="ic pen">' + ICONS[s.icon] + '</span>' +
           '<span class="tt">' + s.title + '</span>' +
@@ -1927,11 +1991,34 @@
     });
     grid.innerHTML = html;
     Array.prototype.forEach.call(grid.querySelectorAll(".tile"), function (el) {
+      el.addEventListener("pointerdown", function () {
+        dropTileSnow(el);
+      });
+      el.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") dropTileSnow(el);
+      });
       el.addEventListener("click", function () {
+        dropTileSnow(el);
         haptic("light");
         openModal(el.getAttribute("data-id"));
       });
     });
+  }
+
+  // ---------- Настоящая аватарка Telegram в шапке ----------
+  var avatarTried = false;
+  function applyTelegramAvatar() {
+    if (avatarTried) return;
+    var url = null;
+    try { url = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.photo_url; } catch (e) {}
+    if (!url) return;
+    avatarTried = true;
+    var img = document.getElementById("avatarPhoto");
+    var txt = document.getElementById("avatar");
+    if (!img || !txt) return;
+    img.onload = function () { img.style.display = "block"; txt.style.display = "none"; };
+    img.onerror = function () { img.style.display = "none"; txt.style.display = ""; };
+    img.src = url;
   }
 
   function renderHero() {
@@ -4075,6 +4162,7 @@
   }
 
   renderGrid();
+  applyTelegramAvatar();
   renderHero();
 
   loadPlayer().then(function (data) {

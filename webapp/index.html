@@ -1599,7 +1599,7 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v1.1</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v1.2</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
@@ -1949,6 +1949,79 @@
     xpFill.style.width = Math.max(0, Math.min(100, Math.round(p.xp / Math.max(1, p.xp_needed) * 100))) + "%";
     energyFill.style.width = Math.max(0, Math.min(100, Math.round(p.energy / Math.max(1, p.max_energy) * 100))) + "%";
     saveDemoPlayer();
+    saveServerSnapshot();
+  }
+
+  // ---------- Снапшот прогресса: Telegram CloudStorage + localStorage (переживает редеплой Render) ----------
+  var SNAP_KEY = "cm_snap_v1";
+  function saveServerSnapshot() {
+    try {
+      var s = state.player && state.player.snap;
+      if (!isTelegram || !playerReady || !s || typeof s !== "object" || !s.sig) return;
+      var txt = JSON.stringify(s);
+      try { localStorage.setItem(SNAP_KEY, txt); } catch (e) {}
+      if (tg && tg.CloudStorage && tg.CloudStorage.setItem) {
+        tg.CloudStorage.setItem(SNAP_KEY, txt, function () {});
+      }
+    } catch (e) {}
+  }
+
+  function readServerSnapshot() {
+    var localSnap = null;
+    try {
+      localSnap = JSON.parse(localStorage.getItem(SNAP_KEY) || "null");
+    } catch (e) {}
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish(cloudVal) {
+        if (done) return;
+        done = true;
+        var cs = null;
+        try { cs = typeof cloudVal === "string" ? JSON.parse(cloudVal) : cloudVal; } catch (e) {}
+        var best = null;
+        if (localSnap && localSnap.sig) best = localSnap;
+        if (cs && cs.sig && (!best || Number(cs.saved_at || 0) >= Number(best.saved_at || 0))) best = cs;
+        resolve(best);
+      }
+      var t = setTimeout(function () { finish(null); }, 1800);
+      try {
+        if (tg && tg.CloudStorage && tg.CloudStorage.getItem) {
+          tg.CloudStorage.getItem(SNAP_KEY, function (err, val) {
+            clearTimeout(t);
+            finish(err ? null : val);
+          });
+        } else {
+          clearTimeout(t);
+          finish(null);
+        }
+      } catch (e) { clearTimeout(t); finish(null); }
+    });
+  }
+
+  function snapshotNeeded(data, snap) {
+    if (!snap || !snap.sig) return false;
+    if (data && data.fresh) return true;
+    var cServer = Number(data.created || 0), cSnap = Number(snap.created || 0);
+    if (cSnap && (!cServer || Math.abs(cServer - cSnap) > 1)) return true;
+    var sc = (snap.characters && typeof snap.characters === "object") ? snap.characters : {};
+    var dc = (data.characters && typeof data.characters === "object") ? data.characters : {};
+    return Object.keys(sc).some(function (k) { return (dc[k] || 0) < sc[k]; });
+  }
+
+  function restoreSnapshotIfNeeded(data) {
+    return readServerSnapshot().then(function (snap) {
+      if (!snapshotNeeded(data, snap)) return data;
+      var cServer = Number((data && data.created) || 0), cSnap = Number(snap.created || 0);
+      var force = !!(data && data.fresh) || !!(cSnap && (!cServer || Math.abs(cServer - cSnap) > 1));
+      return fetch("/api/sync", {
+        method: "POST",
+        headers: { "X-Telegram-Init-Data": tg ? (tg.initData || "") : "", "Content-Type": "application/json" },
+        body: JSON.stringify({ snap: snap, force: force })
+      }).then(function (r) { return r.json(); }).then(function (res) {
+        if (res && res.ok && res.player) return res.player;
+        return data;
+      }).catch(function () { return data; });
+    });
   }
 
   // Единый запрос к серверу с подписью initData; обновляет игрока и перерисовывает открытое окно
@@ -2998,10 +3071,19 @@
         return res.json();
       }).then(function (data) {
         if (data && data.player) state.player = data.player;
-        bonusState.ready = false;
-        bonusState.remaining = (data && typeof data.remaining === "number" && data.remaining > 0) ? data.remaining : BONUS_COOLDOWN;
-        if (data && data.player && data.player.bonus_reward) bonusState.reward = data.player.bonus_reward;
-        applyBonusClaimed((data && data.coins) ? data.coins : bonusState.reward);
+        var ok = !!(data && data.ok);
+        if (ok) {
+          bonusState.ready = false;
+          bonusState.remaining = (data && typeof data.remaining === "number" && data.remaining > 0) ? data.remaining : BONUS_COOLDOWN;
+          if (data.player && data.player.bonus_reward) bonusState.reward = data.player.bonus_reward;
+          applyBonusClaimed((data && data.coins) ? data.coins : bonusState.reward);
+        } else {
+          bonusState.claiming = false;
+          bonusState.remaining = (data && typeof data.remaining === "number" && data.remaining > 0) ? data.remaining : (bonusState.remaining || BONUS_COOLDOWN);
+          bonusState.ready = bonusState.remaining <= 0;
+          renderHero();
+          updateBonusUi();
+        }
       }).catch(function () {
         bonusState.claiming = false;
         var btn = document.getElementById("bClaim");
@@ -3860,7 +3942,13 @@
       if (openId === "settings") winBody.innerHTML = settingsHtml();
     } else if (action === "refresh") {
       loadPlayer(0).then(function (data) {
-        if (data && typeof data.level === "number") { state.player = data; playerReady = true; syncBonusFromPlayer(); }
+        if (data && typeof data.level === "number") {
+          return restoreSnapshotIfNeeded(data).then(function (p) {
+            state.player = p; playerReady = true; syncBonusFromPlayer();
+            renderHero();
+            refreshOpenModal();
+          });
+        }
         renderHero();
         refreshOpenModal();
       });
@@ -3967,17 +4055,21 @@
   // Одноразовый перенос старой коллекции, которая раньше хранилась только в браузере
   function migrateOldCollection() {
     try {
-      if (localStorage.getItem("cm_chars_migrated") === "1") return;
       var old = JSON.parse(localStorage.getItem("cm_roll_v1") || "null");
       var ids = old && Array.isArray(old.owned) ? old.owned : [];
-      localStorage.setItem("cm_chars_migrated", "1");
       if (!ids.length || !playerReady) return;
+      var srvOwned = (state.player.characters && typeof state.player.characters === "object") ? Object.keys(state.player.characters).length : 0;
+      var flagged = localStorage.getItem("cm_chars_migrated") === "1";
+      if (flagged && srvOwned >= ids.length) return;
       fetch("/api/characters", {
         method: "POST",
         headers: { "X-Telegram-Init-Data": tg.initData || "", "Content-Type": "application/json" },
         body: JSON.stringify({ action: "import", ids: ids })
       }).then(function (r) { return r.json(); }).then(function (d) {
-        if (d && d.player) { state.player = d.player; renderHero(); refreshInv(); }
+        if (d && d.player) {
+          try { localStorage.setItem("cm_chars_migrated", "1"); } catch (e) {}
+          state.player = d.player; renderHero(); refreshInv(); refreshOpenModal();
+        }
       }).catch(function () {});
     } catch (e) {}
   }
@@ -3987,13 +4079,15 @@
 
   loadPlayer().then(function (data) {
     if (data && typeof data.level === "number") {
-      state.player = data;
-      playerReady = true;
-      syncBonusFromPlayer();
-      syncDemoMine();
-      renderHero();
-      migrateOldCollection();
-      refreshOpenModal();
+      restoreSnapshotIfNeeded(data).then(function (p) {
+        state.player = p;
+        playerReady = true;
+        syncBonusFromPlayer();
+        syncDemoMine();
+        renderHero();
+        migrateOldCollection();
+        refreshOpenModal();
+      });
     }
   });
 })();

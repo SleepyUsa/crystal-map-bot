@@ -1543,16 +1543,30 @@
   .mn-note { display:flex; align-items:flex-start; gap:6px; margin-top:10px; font-size:11.5px; color:var(--ink-soft); line-height:1.4; }
   .mn-note svg { width:15px; height:15px; flex:0 0 15px; margin-top:1px; }
 
-  /* ---------- Фото аватарки из Telegram вместо буквы ---------- */
-  .emblem { overflow:hidden; }
-  .emblem > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:3; }
+  /* ---------- Фото аватарки из Telegram вместо буквы (скруглённое, внутри рамки) ---------- */
+  .emblem { overflow:hidden; border-radius:14px 18px 15px 17px / 18px 14px 17px 15px; }
+  .emblem > img {
+    position:absolute; left:3px; top:3px; width:calc(100% - 6px); height:calc(100% - 6px);
+    object-fit:cover; z-index:3;
+    border-radius:11px 14px 12px 15px / 14px 11px 15px 12px;
+  }
 
-  /* ---------- Снег на отдельных кнопках (не на всех): падает при нажатии ---------- */
+  /* ---------- Снег на отдельных кнопках и внутри отдельных вкладок: падает при нажатии ---------- */
   .tile.snowy { overflow:visible; }
   .tile.snow-gone .snow-wrap { display:none; }
-  .tile > .snow-wrap { position:absolute; left:8%; right:8%; top:-13px; height:26px; z-index:5; pointer-events:none; }
+  .tile > .snow-wrap { position:absolute; left:8%; right:8%; top:-11px; height:26px; z-index:5; pointer-events:none; }
   .snow-wrap svg.snow-cap { width:100%; height:100%; display:block; overflow:visible; }
-  .tile.snow-hud .snow-wrap { left:4px; right:auto; width:104px; top:-14px; }
+  .tab-snow { position:absolute; left:20px; width:132px; top:40px; height:23px; z-index:4; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .tab-snow svg.snow-cap { width:100%; height:100%; display:block; overflow:visible; }
+  .window.tab-snow-gone > .tab-snow, .window.tab-snow-falling > .tab-snow .tab-snow-hide { display:none; }
+  .window.tab-snow-falling > .tab-snow { cursor:default; }
+  .window.tab-snow-falling > .tab-snow .snow-cap { animation:tabSnowDrop .72s cubic-bezier(.5,0,.86,.42) forwards; }
+  .window.tab-snow-falling > .tab-snow .snow-bits i { animation:snowBit .62s ease-out forwards; }
+  @keyframes tabSnowDrop {
+    0% { transform:translateY(0) rotate(0deg) scale(1); opacity:1; }
+    20% { transform:translateY(-3px) rotate(3deg) scale(1.03); opacity:1; }
+    100% { transform:translateY(175px) rotate(-18deg) scale(.8); opacity:0; }
+  }
   .snow-bits { position:absolute; left:0; top:8px; width:100%; height:12px; }
   .snow-bits i { position:absolute; top:0; left:var(--sx,50%); width:6px; height:6px; border-radius:50%; background:#fff; border:1.2px solid var(--ink); opacity:0; }
   .snow-falling .snow-cap { animation:snowDrop .68s cubic-bezier(.52,0,.88,.42) forwards; transform-origin:center bottom; }
@@ -1629,11 +1643,11 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v1.3</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v1.4</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
-  <div class="window sk" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="window sk" id="winModal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <div class="win-bar" id="winBar"></div>
     <div class="squig"></div>
     <div class="win-body" id="winBody"></div>
@@ -1943,12 +1957,51 @@
     if (el) el.textContent = value;
   }
 
-  // ---------- Снег на части кнопок (не на всех), при нажатии падает ----------
-  var SNOW_TILES = { profile: true, roll: true, shop: true, quests: true };
-  var SNOW_DAY_KEY = "cm_snow_fallen_" + new Date().toISOString().slice(0, 10);
+  // ---------- Снег на части кнопок и внутри части вкладок (не на всех), при нажатии падает ----------
+  var SNOW_TILES = { profile: true, mine: true, roll: true, quests: true };
+  var TAB_SNOW = { profile: true, mine: true, roll: true, quests: true };
+  var SNOW_DAY = new Date().toISOString().slice(0, 10);
+  var SNOW_DAY_KEY = "cm_snow_fallen_" + SNOW_DAY;
+  var TAB_SNOW_KEY = "cm_tab_snow_fallen_" + SNOW_DAY;
+  var winModalEl = document.getElementById("winModal");
 
-  function snowFallenSet() {
-    try { return JSON.parse(localStorage.getItem(SNOW_DAY_KEY) || "[]") || []; } catch (e) { return []; }
+  function readFallenKey(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "[]") || []; } catch (e) { return []; }
+  }
+  function markFallenKey(key, id) {
+    try {
+      var arr = readFallenKey(key);
+      if (arr.indexOf(id) === -1) arr.push(id);
+      localStorage.setItem(key, JSON.stringify(arr));
+    } catch (e) {}
+  }
+  function snowFallenSet() { return readFallenKey(SNOW_DAY_KEY); }
+
+  function renderTabSnow(id) {
+    if (!winModalEl) return;
+    winModalEl.classList.remove("tab-snow-falling", "tab-snow-gone");
+    var old = winModalEl.querySelector(".tab-snow");
+    if (old) old.parentNode.removeChild(old);
+    if (!TAB_SNOW[id] || readFallenKey(TAB_SNOW_KEY).indexOf(id) !== -1) return;
+    winModalEl.insertAdjacentHTML("beforeend", snowCapHtml().replace("snow-wrap", "tab-snow"));
+    var el = winModalEl.querySelector(".tab-snow");
+    if (el) {
+      el.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); dropTabSnow(id); });
+      el.addEventListener("click", function (ev) { ev.stopPropagation(); dropTabSnow(id); });
+    }
+  }
+
+  function dropTabSnow(id) {
+    if (!winModalEl || !TAB_SNOW[id]) return;
+    if (winModalEl.classList.contains("tab-snow-falling") || winModalEl.classList.contains("tab-snow-gone")) return;
+    winModalEl.classList.add("tab-snow-falling");
+    markFallenKey(TAB_SNOW_KEY, id);
+    setTimeout(function () {
+      if (openId === id) {
+        winModalEl.classList.remove("tab-snow-falling");
+        winModalEl.classList.add("tab-snow-gone");
+      }
+    }, 760);
   }
 
   function snowCapHtml() {
@@ -3899,6 +3952,7 @@
     }
     openId = s.id;
     winBody.scrollTop = 0;
+    renderTabSnow(s.id);
 
     backdrop.classList.add("open");
     backdrop.setAttribute("aria-hidden", "false");

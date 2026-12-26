@@ -279,7 +279,7 @@ CHAR_RARITIES: dict[str, dict[str, Any]] = {
     "epic":   {"label": "Эпик",         "weight": 25.0},
     "mythic": {"label": "Мифик",        "weight": 7.0},
     "legend": {"label": "Легендарный",  "weight": 2.2},
-    "divine": {"label": "Божественный", "weight": 0.3},
+    "divine": {"label": "Запредельный", "weight": 0.3},
 }
 CHAR_POOL: list[tuple[str, str]] = [
     ("archer", "rare"), ("doctor", "rare"), ("butcher", "rare"), ("geologist", "rare"),

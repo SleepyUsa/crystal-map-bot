@@ -542,6 +542,10 @@ def validate_init_data(init_data: str, max_age: int = 86400) -> dict | None:
     return user
 
 
+def _snap_secret() -> bytes:
+    return hashlib.sha256(("cm-snap-v1:" + BOT_TOKEN).encode("utf-8")).digest()
+
+
 def player_payload(p: dict) -> dict:
     """Данные игрока для Mini App (/api/me)."""
     return {
@@ -572,6 +576,9 @@ def player_payload(p: dict) -> dict:
         "rolls_total": int(p.get("rolls_total", 0)),
         "collected_total": int(p.get("collected_total", 0)),
         "bonuses_total": int(p.get("bonuses_total", 0)),
+        "created": p.get("created", 0),
+        "last_bonus": p.get("last_bonus", 0),
+        "snap": game.make_snapshot(p, _snap_secret()),
         "inventory": {
             "crystals": {k: int(v) for k, v in p["crystals"].items() if v > 0},
             "count": game.inventory_value(p)[0],
@@ -593,8 +600,12 @@ async def api_me(request: web.Request) -> web.Response:
     user = _webapp_user(request)
     if user is None:
         return web.json_response({"error": "unauthorized"}, status=401)
-    p = store.get(int(user["id"]), user.get("first_name") or "Игрок", user.get("username"))
-    return web.json_response(player_payload(p))
+    uid = int(user["id"])
+    is_new = str(uid) not in store.players
+    p = store.get(uid, user.get("first_name") or "Игрок", user.get("username"))
+    data = player_payload(p)
+    data["fresh"] = is_new
+    return web.json_response(data)
 
 
 async def api_bonus(request: web.Request) -> web.Response:
@@ -781,6 +792,53 @@ async def api_mine(request: web.Request) -> web.Response:
     })
 
 
+async def api_sync(request: web.Request) -> web.Response:
+    """Восстановление снапшота прогресса после очистки диска Render (подпись HMAC от BOT_TOKEN)."""
+    user = _webapp_user(request)
+    if user is None:
+        return web.json_response({"error": "unauthorized"}, status=401)
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001
+        body = {}
+    if not isinstance(body, dict):
+        body = {}
+    uid = int(user["id"])
+    fields = game.verify_snapshot(body.get("snap"), _snap_secret())
+    if fields is None or int(fields.get("id") or 0) != uid:
+        return web.json_response({"ok": False, "error": "bad_snapshot", "player": player_payload(store.get(uid, user.get("first_name") or "Игрок", user.get("username")))})
+    fresh = str(uid) not in store.players
+    p = store.get(uid, user.get("first_name") or "Игрок", user.get("username"))
+    try:
+        created_diff = abs(float(p.get("created") or 0) - float(fields.get("created") or 0)) > 1.0
+    except (TypeError, ValueError):
+        created_diff = True
+    force_flag = bool(body.get("force"))
+    restored = False
+    if fresh or created_diff or force_flag:
+        last_bonus_srv = float(p.get("last_bonus") or 0.0)
+        game.apply_snapshot(p, fields)
+        # кулдаун бонуса не откатываем назад, если бонус уже забирали на сервере
+        p["last_bonus"] = max(float(p.get("last_bonus") or 0.0), last_bonus_srv)
+        restored = True
+    # герои только добавляются — объединяем, чтобы не потерять выбитых ни при каких условиях
+    snap_chars = fields.get("characters") if isinstance(fields.get("characters"), dict) else {}
+    cur_chars = p.setdefault("characters", {})
+    for cid, cnt in (snap_chars or {}).items():
+        if cid in game.CHAR_IDS:
+            try:
+                n = int(cnt)
+            except (TypeError, ValueError):
+                continue
+            if n > 0 and int(cur_chars.get(cid, 0) or 0) < n:
+                cur_chars[cid] = n
+                restored = True
+    if restored and not game.equipped_character(p) and game.owned_characters(p):
+        p["equipped"] = next(iter(game.owned_characters(p)))
+    store.save_player(p)
+    return web.json_response({"ok": True, "restored": restored, "player": player_payload(p)})
+
+
 # ---------- запуск ----------
 
 async def set_commands(bot: Bot) -> None:
@@ -829,6 +887,7 @@ def build_web_app(bot: Bot, dp: Dispatcher) -> web.Application:
     app.router.add_post("/api/shop", api_shop)
     app.router.add_post("/api/quests", api_quests)
     app.router.add_post("/api/mine", api_mine)
+    app.router.add_post("/api/sync", api_sync)
     SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=WEBHOOK_SECRET).register(
         app, path=WEBHOOK_PATH
     )

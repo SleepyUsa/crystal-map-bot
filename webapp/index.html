@@ -1551,11 +1551,11 @@
     border-radius:11px 14px 12px 15px / 14px 11px 15px 12px;
   }
 
-  /* ---------- Снег на отдельных кнопках и внутри отдельных вкладок: лежит ВНУТРИ рамки, при нажатии падает и снова нарастает ---------- */
+  /* ---------- Снег лежит СВЕРХУ на отдельных кнопках и на окне вкладки (на верхней рамке), при нажатии падает и снова нарастает ---------- */
   .tile.snowy { overflow:visible; }
-  .tile > .snow-wrap { position:absolute; left:12px; right:44px; top:2px; height:15px; z-index:5; pointer-events:none; }
+  .tile > .snow-wrap { position:absolute; left:8%; right:8%; top:-13px; height:26px; z-index:8; pointer-events:none; }
   .snow-wrap svg.snow-cap { width:100%; height:100%; display:block; overflow:visible; }
-  .tab-snow { position:absolute; left:20px; width:132px; top:40px; height:23px; z-index:4; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .tab-snow { position:absolute; left:22px; width:136px; top:-14px; height:26px; z-index:8; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .tab-snow svg.snow-cap { width:100%; height:100%; display:block; overflow:visible; }
   .window.tab-snow-falling > .tab-snow { cursor:default; }
   .window.tab-snow-falling > .tab-snow .snow-cap { animation:tabSnowDrop .72s cubic-bezier(.5,0,.86,.42) forwards; }
@@ -1647,7 +1647,7 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v1.5</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v1.6</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">

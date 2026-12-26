@@ -275,16 +275,18 @@ def daily_bonus(p: dict[str, Any], now: float | None = None) -> dict[str, Any]:
 ROLL_COST = 25
 
 CHAR_RARITIES: dict[str, dict[str, Any]] = {
-    "rare":   {"label": "Редкий",      "weight": 60.0},
-    "epic":   {"label": "Эпик",        "weight": 27.0},
-    "mythic": {"label": "Мифик",       "weight": 10.0},
-    "legend": {"label": "Легендарный", "weight": 3.0},
+    "rare":   {"label": "Редкий",       "weight": 65.5},
+    "epic":   {"label": "Эпик",         "weight": 25.0},
+    "mythic": {"label": "Мифик",        "weight": 7.0},
+    "legend": {"label": "Легендарный",  "weight": 2.2},
+    "divine": {"label": "Божественный", "weight": 0.3},
 }
 CHAR_POOL: list[tuple[str, str]] = [
-    ("archer", "rare"), ("doctor", "rare"), ("butcher", "rare"),
-    ("phantom", "epic"), ("pyromancer", "epic"), ("glitch", "epic"),
-    ("miner", "mythic"), ("lumberjack", "mythic"),
-    ("chessmaster", "legend"),
+    ("archer", "rare"), ("doctor", "rare"), ("butcher", "rare"), ("geologist", "rare"),
+    ("phantom", "epic"), ("pyromancer", "epic"), ("glitch", "epic"), ("alchemist", "epic"), ("shaman", "epic"),
+    ("miner", "mythic"), ("lumberjack", "mythic"), ("golem", "mythic"),
+    ("chessmaster", "legend"), ("dragon", "legend"), ("timekeeper", "legend"), ("magnate", "legend"),
+    ("demiurge", "divine"),
 ]
 CHAR_IDS = {cid for cid, _ in CHAR_POOL}
 

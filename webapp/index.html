@@ -1551,17 +1551,21 @@
     border-radius:11px 14px 12px 15px / 14px 11px 15px 12px;
   }
 
-  /* ---------- Снег на отдельных кнопках и внутри отдельных вкладок: падает при нажатии ---------- */
+  /* ---------- Снег на отдельных кнопках и внутри отдельных вкладок: лежит ВНУТРИ рамки, при нажатии падает и снова нарастает ---------- */
   .tile.snowy { overflow:visible; }
-  .tile.snow-gone .snow-wrap { display:none; }
-  .tile > .snow-wrap { position:absolute; left:8%; right:8%; top:-11px; height:26px; z-index:5; pointer-events:none; }
+  .tile > .snow-wrap { position:absolute; left:12px; right:44px; top:2px; height:15px; z-index:5; pointer-events:none; }
   .snow-wrap svg.snow-cap { width:100%; height:100%; display:block; overflow:visible; }
   .tab-snow { position:absolute; left:20px; width:132px; top:40px; height:23px; z-index:4; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .tab-snow svg.snow-cap { width:100%; height:100%; display:block; overflow:visible; }
-  .window.tab-snow-gone > .tab-snow, .window.tab-snow-falling > .tab-snow .tab-snow-hide { display:none; }
   .window.tab-snow-falling > .tab-snow { cursor:default; }
   .window.tab-snow-falling > .tab-snow .snow-cap { animation:tabSnowDrop .72s cubic-bezier(.5,0,.86,.42) forwards; }
   .window.tab-snow-falling > .tab-snow .snow-bits i { animation:snowBit .62s ease-out forwards; }
+  .window.tab-snow-regrow > .tab-snow .snow-cap { animation:snowRegrow .5s cubic-bezier(.2,1.5,.4,1) both; transform-origin:center bottom; }
+  .tile.snow-regrow .snow-cap { animation:snowRegrow .5s cubic-bezier(.2,1.5,.4,1) both; transform-origin:center bottom; }
+  @keyframes snowRegrow {
+    0% { transform:scaleY(.12) scaleX(.82); opacity:.35; }
+    100% { transform:scaleY(1) scaleX(1); opacity:1; }
+  }
   @keyframes tabSnowDrop {
     0% { transform:translateY(0) rotate(0deg) scale(1); opacity:1; }
     20% { transform:translateY(-3px) rotate(3deg) scale(1.03); opacity:1; }
@@ -1643,7 +1647,7 @@
 
   <div class="grid" id="menuGrid"></div>
 
-  <div class="foot">Crystal Map · нарисовано от руки · v1.4</div>
+  <div class="foot">Crystal Map · нарисовано от руки · v1.5</div>
 </div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true">
@@ -1957,32 +1961,17 @@
     if (el) el.textContent = value;
   }
 
-  // ---------- Снег на части кнопок и внутри части вкладок (не на всех), при нажатии падает ----------
+  // ---------- Снег на части кнопок и внутри части вкладок (не на всех): при нажатии падает и снова нарастает ----------
   var SNOW_TILES = { profile: true, mine: true, roll: true, quests: true };
   var TAB_SNOW = { profile: true, mine: true, roll: true, quests: true };
-  var SNOW_DAY = new Date().toISOString().slice(0, 10);
-  var SNOW_DAY_KEY = "cm_snow_fallen_" + SNOW_DAY;
-  var TAB_SNOW_KEY = "cm_tab_snow_fallen_" + SNOW_DAY;
   var winModalEl = document.getElementById("winModal");
-
-  function readFallenKey(key) {
-    try { return JSON.parse(localStorage.getItem(key) || "[]") || []; } catch (e) { return []; }
-  }
-  function markFallenKey(key, id) {
-    try {
-      var arr = readFallenKey(key);
-      if (arr.indexOf(id) === -1) arr.push(id);
-      localStorage.setItem(key, JSON.stringify(arr));
-    } catch (e) {}
-  }
-  function snowFallenSet() { return readFallenKey(SNOW_DAY_KEY); }
 
   function renderTabSnow(id) {
     if (!winModalEl) return;
-    winModalEl.classList.remove("tab-snow-falling", "tab-snow-gone");
+    winModalEl.classList.remove("tab-snow-falling", "tab-snow-regrow");
     var old = winModalEl.querySelector(".tab-snow");
     if (old) old.parentNode.removeChild(old);
-    if (!TAB_SNOW[id] || readFallenKey(TAB_SNOW_KEY).indexOf(id) !== -1) return;
+    if (!TAB_SNOW[id]) return;
     winModalEl.insertAdjacentHTML("beforeend", snowCapHtml().replace("snow-wrap", "tab-snow"));
     var el = winModalEl.querySelector(".tab-snow");
     if (el) {
@@ -1993,15 +1982,15 @@
 
   function dropTabSnow(id) {
     if (!winModalEl || !TAB_SNOW[id]) return;
-    if (winModalEl.classList.contains("tab-snow-falling") || winModalEl.classList.contains("tab-snow-gone")) return;
+    if (winModalEl.classList.contains("tab-snow-falling")) return;
+    winModalEl.classList.remove("tab-snow-regrow");
     winModalEl.classList.add("tab-snow-falling");
-    markFallenKey(TAB_SNOW_KEY, id);
     setTimeout(function () {
-      if (openId === id) {
-        winModalEl.classList.remove("tab-snow-falling");
-        winModalEl.classList.add("tab-snow-gone");
-      }
-    }, 760);
+      winModalEl.classList.remove("tab-snow-falling");
+      if (openId !== id) return;
+      winModalEl.classList.add("tab-snow-regrow");
+      setTimeout(function () { winModalEl.classList.remove("tab-snow-regrow"); }, 520);
+    }, 740);
   }
 
   function snowCapHtml() {
@@ -2013,27 +2002,21 @@
   }
 
   function dropTileSnow(el) {
-    if (!el || !el.classList.contains("snowy") || el.classList.contains("snow-gone") || el.classList.contains("snow-falling")) return;
+    if (!el || !el.classList.contains("snowy") || el.classList.contains("snow-falling")) return;
+    el.classList.remove("snow-regrow");
     el.classList.add("snow-falling");
-    var id = el.getAttribute("data-id");
-    try {
-      var arr = snowFallenSet();
-      if (arr.indexOf(id) === -1) arr.push(id);
-      localStorage.setItem(SNOW_DAY_KEY, JSON.stringify(arr));
-    } catch (e) {}
     setTimeout(function () {
       el.classList.remove("snow-falling");
-      el.classList.add("snow-gone");
-    }, 720);
+      el.classList.add("snow-regrow");
+      setTimeout(function () { el.classList.remove("snow-regrow"); }, 520);
+    }, 700);
   }
 
   function renderGrid() {
-    var fallen = snowFallenSet();
     var html = "";
     SECTIONS.forEach(function (s, i) {
-      var hasSnow = !!SNOW_TILES[s.id] && fallen.indexOf(s.id) === -1;
       html +=
-        '<button class="tile sk' + (SNOW_TILES[s.id] ? " snowy" : "") + (hasSnow ? "" : (SNOW_TILES[s.id] ? " snow-gone" : "")) + '" type="button" data-id="' + s.id + '" style="animation-delay:' + (i * 35) + 'ms">' +
+        '<button class="tile sk' + (SNOW_TILES[s.id] ? " snowy" : "") + '" type="button" data-id="' + s.id + '" style="animation-delay:' + (i * 35) + 'ms">' +
           (SNOW_TILES[s.id] ? snowCapHtml() : "") +
           '<span class="num">' + s.num + '</span>' +
           '<span class="ic pen">' + ICONS[s.icon] + '</span>' +

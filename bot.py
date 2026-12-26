@@ -106,7 +106,7 @@ def menu_kb() -> InlineKeyboardMarkup:
         rows.append([InlineKeyboardButton(text="🌐 Открыть приложение", web_app=WebAppInfo(url=APP_URL))])
     rows += [
         [
-            InlineKeyboardButton(text="🗺 Карта", callback_data="map:list"),
+            InlineKeyboardButton(text="⛏ Шахта", callback_data="map:list"),
             InlineKeyboardButton(text="🎒 Инвентарь", callback_data="inv:view"),
         ],
         [
@@ -134,7 +134,7 @@ def menu_text(p: dict) -> str:
 
 def map_text(p: dict) -> str:
     return (
-        "🗺 <b>Карта кристаллов</b>\n\n"
+        "⛏ <b>Шахта и локации</b>\n\n"
         "Выбирай локацию и копай. Чем глубже — тем больше опыта и выше шанс редких кристаллов.\n"
         f"⚡ Энергия: {p['energy']}/{p['max_energy']}"
     )
@@ -187,7 +187,7 @@ def loc_kb(loc: dict) -> InlineKeyboardMarkup:
         inline_keyboard=[
             [InlineKeyboardButton(text=f"⛏ Копать ({loc['cost']}⚡)", callback_data=f"dig:{loc['id']}")],
             [
-                InlineKeyboardButton(text="⬅ К карте", callback_data="map:list"),
+                InlineKeyboardButton(text="⬅ К шахте", callback_data="map:list"),
                 InlineKeyboardButton(text="🏠 Меню", callback_data="menu:main"),
             ],
         ]
@@ -216,7 +216,7 @@ def result_kb(loc: dict) -> InlineKeyboardMarkup:
         inline_keyboard=[
             [InlineKeyboardButton(text=f"⛏ Ещё раз ({loc['cost']}⚡)", callback_data=f"dig:{loc['id']}")],
             [
-                InlineKeyboardButton(text="⬅ К карте", callback_data="map:list"),
+                InlineKeyboardButton(text="⬅ К шахте", callback_data="map:list"),
                 InlineKeyboardButton(text="🎒 Инвентарь", callback_data="inv:view"),
             ],
             [InlineKeyboardButton(text="🏠 Меню", callback_data="menu:main")],
@@ -299,7 +299,7 @@ async def cmd_start(message: Message) -> None:
 async def cmd_help(message: Message) -> None:
     await message.answer(
         "💎 <b>Crystal Map</b> — игра про добычу кристаллов.\n\n"
-        "• 🗺 <b>Карта</b> — выбирай локацию и копай (тратит энергию)\n"
+        "• ⛏ <b>Шахта</b> — выбирай локацию и копай (тратит энергию)\n"
         "• 🎒 <b>Инвентарь</b> — продавай кристаллы за монеты\n"
         "• 🛒 <b>Улучшения</b> — кирка (шанс редких) и заряд (макс. энергия)\n"
         "• 🎁 <b>Бонус</b> — раз в 24 часа монеты и полная энергия\n"
@@ -372,7 +372,7 @@ async def cb_dig(cb: CallbackQuery) -> None:
                     [InlineKeyboardButton(text="🛒 Улучшения", callback_data="shop:view")],
                     [InlineKeyboardButton(text="🎁 Бонус", callback_data="bonus:claim")],
                     [
-                        InlineKeyboardButton(text="⬅ К карте", callback_data="map:list"),
+                        InlineKeyboardButton(text="⬅ К шахте", callback_data="map:list"),
                         InlineKeyboardButton(text="🏠 Меню", callback_data="menu:main"),
                     ],
                 ]
@@ -567,6 +567,7 @@ def player_payload(p: dict) -> dict:
         "roll_cost": game.ROLL_COST,
         "shop": game.shop_info(p),
         "quests": game.quests_info(p),
+        "mine": game.mine_info(p),
         "sold_total": int(p.get("sold_total", 0)),
         "rolls_total": int(p.get("rolls_total", 0)),
         "collected_total": int(p.get("collected_total", 0)),
@@ -756,6 +757,30 @@ async def api_quests(request: web.Request) -> web.Response:
     })
 
 
+async def api_mine(request: web.Request) -> web.Response:
+    """Шахта из Mini App: копнуть в выбранной локации."""
+    user = _webapp_user(request)
+    if user is None:
+        return web.json_response({"error": "unauthorized"}, status=401)
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001
+        body = {}
+    if not isinstance(body, dict):
+        body = {}
+    p = store.get(int(user["id"]), user.get("first_name") or "Игрок", user.get("username"))
+    res = game.dig(p, str(body.get("loc") or "cave"))
+    if res.get("ok"):
+        store.save_player(p)
+    return web.json_response({
+        "ok": bool(res.get("ok")),
+        "error": res.get("error"),
+        "reason": res.get("reason"),
+        "result": res,
+        "player": player_payload(p),
+    })
+
+
 # ---------- запуск ----------
 
 async def set_commands(bot: Bot) -> None:
@@ -803,6 +828,7 @@ def build_web_app(bot: Bot, dp: Dispatcher) -> web.Application:
     app.router.add_post("/api/inventory", api_inventory)
     app.router.add_post("/api/shop", api_shop)
     app.router.add_post("/api/quests", api_quests)
+    app.router.add_post("/api/mine", api_mine)
     SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=WEBHOOK_SECRET).register(
         app, path=WEBHOOK_PATH
     )
